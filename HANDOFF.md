@@ -13,7 +13,13 @@
 - 아이콘 「က」 = talkverse.uk 세션이 넣음(mipmap 5밀도·적응형·iOS 1024 기본/다크/틴티드). 아랍어 `flutter_launcher_icons` 설정·의존성 제거, 옛 `drawable-*/ic_launcher_foreground.png` 삭제.
 - `dart analyze` 0건, `flutter test` 통과.
 
+### 2026-11-02 (이어서) — 회화 공통 원칙 적용 · 빌드 2
+- talkverse.uk 세션 전달(사용자 결정 14건, https://talkverse.uk/talkverse/dialogue-rules/)대로 회화를 다시 씀: 절벽 R1 7편 × 8턴 = 56턴, 편마다 반전 1회(`twist`), 1단어 단답 없음, 편 메타 `purpose/domain/region/scene/variant`, `status: draft`, 수위 플래그(`haggle`).
+- `tools/check_dialogues.py`(자동 검사, 오류 0) · `tools/make_review_prompts.py`(Grok·Gemini 프롬프트 → `docs/review/2026-11-02_prompt.md`, 결과 파일은 빈 틀) · `docs/DIALOGUE_RULES_MY.md`(링크 + 독음 표기표·턴 길이·성별판 규칙).
+- Android 빌드 2 Zealot 업로드 + PC 백업.
+
 ### 남은 일
+0. **Grok·Gemini 교차 검수(사용자)** — `app/docs/review/2026-11-02_prompt.md` 를 두 모델에 붙여 넣고 출력을 `…_result_grok.md`·`…_result_gemini.md` 에 저장 → 세션이 지적 반영. 세션엔 두 모델 API 키가 없다.
 1. **GitHub 저장소 `talkverselab/talkverse-my`(공개) 생성 — 사용자 결정 대기.** 만들면 `git remote add origin … && git push -u origin main`, 리포 시크릿 4개 등록(값은 Doppler), 앱 안 「앱 업데이트」가 동작하기 시작.
 2. App Store Connect 앱 레코드(번들 ID `com.talkverse.my`, 이름 미얀마어유니버스, 한국어, SKU) — 없으면 업로드 `missingApp`. 레코드 뒤 `bash tools/ios_release.sh --no-build`.
 3. 콘텐츠 확장(L2·L3 회화, 단어 500+, 표현 포인트) — `content_my.py` 에 추가. 미얀마어 독음 표기 규칙(된소리·장단)을 한 번 정리해 두면 좋다.

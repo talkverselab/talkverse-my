@@ -7,9 +7,10 @@
  "levels": {
   "L1": {
    "file": "L1.json",
-   "schema": "v2-L1-8turn",
-   "target_turns": 63,
-   "current_turns": 63,
+   "schema": "v3-R1-6to8turn",
+   "region": "R1",
+   "target_turns": 56,
+   "current_turns": 56,
    "status": "완료"
   },
   "L2": {
