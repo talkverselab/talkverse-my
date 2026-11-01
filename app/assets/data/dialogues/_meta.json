@@ -1,0 +1,40 @@
+{
+ "lang": "my",
+ "variety": "my_MM",
+ "label": "표준 미얀마어 (양곤)",
+ "version": "v1-2026-11-02",
+ "schema": "v1",
+ "levels": {
+  "L1": {
+   "file": "L1.json",
+   "schema": "v2-L1-8turn",
+   "target_turns": 63,
+   "current_turns": 63,
+   "status": "완료"
+  },
+  "L2": {
+   "file": null,
+   "schema": "TBD",
+   "target_turns": 300,
+   "status": "미착수"
+  },
+  "L3": {
+   "file": null,
+   "schema": "TBD",
+   "target_turns": 300,
+   "status": "미착수"
+  }
+ },
+ "characters_canonical": {
+  "A": {
+   "name": "민수",
+   "role": "한국인 학습자(남)",
+   "gender": "male"
+  },
+  "B": {
+   "name": "수수",
+   "role": "미얀마 현지인(여)",
+   "gender": "female"
+  }
+ }
+}

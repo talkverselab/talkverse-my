@@ -1,0 +1,53 @@
+# CLAUDE.md — talkverselab/talkverse-my (미얀마어유니버스)
+
+이 폴더에서 작업하는 모든 세션이 먼저 읽는 규칙. **빌드·배포를 건드리기 전에 반드시 확인할 것.**
+2026-11-02 아랍어앱(`~/talkverse/ar`, es형 템플릿)을 복사해 만들었다 — 화면·DB·기능은 de·es·fr·ar 등과 같다.
+
+## 1. 서명 (가장 자주 사고 나는 곳)
+
+- **자체 release 키**(2026-11-02 새로 만듦): `android/app/signing-key.jks`(alias `burmese`) + `android/key.properties` — 둘 다 gitignore, **커밋 금지**.
+- 인증서 SHA-1 `8B:13:25:3E:57:19:CD:5B:4F:AE:5D:40:09:BE:93:0F:31:06:34:A6`, SHA-256 `48:64:29:DA:…:3A:B4:EB`.
+- 백업 = Doppler `keys/prd` 의 `SIGNKEY_TALKVERSE_MY_ANDROID_APP_SIGNING_KEY_JKS`·`SIGNKEY_TALKVERSE_MY_ANDROID_KEY_PROPERTIES`(base64, `SIGNKEY_INDEX` 에 경로) + PC `D:\keys\talkverse-my\`. 다른 맥에서는 이 둘을 복원해 같은 경로에 둔다.
+- `build.gradle.kts` 는 `key.properties` 가 있을 때만 release 를 서명한다(없으면 debug 키 → 폰에 덮어 설치 안 됨).
+- **새 키스토어를 만들지 말 것.** 서명이 바뀌면 폰에서 앱을 지워야 하고 학습 기록이 사라진다. `~/.android/debug.keystore` 를 쓰는 다른 언어앱 안내를 이 앱에 따라 하지 말 것.
+- CI(`.github/workflows/release.yml`)는 리포 시크릿 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS`(=`burmese`)로 같은 키를 복원한다 — 저장소를 만들면 사용자가 등록(값은 Doppler 에서).
+- 설치 실패 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` → 앱을 지우지 말고 `apksigner verify --print-certs <apk> | grep SHA-1` 로 서명부터 확인(`8b13253e5719cd5b4fae5d4009be930f310634a6` 여야 한다).
+
+## 2. 이름·ID
+
+- pubspec `name: burmese_universe`, 표시 이름 「미얀마어유니버스」(`android:label`, `CFBundleDisplayName`).
+- Android `applicationId = com.talkverse.my`(namespace 는 템플릿 공용 `com.talkverse.app`), iOS 번들 ID `com.talkverse.my`(RunnerTests `com.talkverse.my.RunnerTests`), 팀 `QP8QRMA9CC`.
+- Drift DB 이름 `burmese_universe`. 대상어 칸 이름은 템플릿 그대로 `es`(회화)·`tx`(단어)·`tl`(표현) — "대상어"로 읽는다.
+- TTS/음성 인식 로캘 `my-MM`(`lib/services/tts_service.dart`). 번들 음성 파일 없음(`audio_manifest.json` 비어 있음) → 기기 TTS 에 의존. 폰에 미얀마어 TTS 음성이 없으면 소리가 안 난다(설정 → TTS 에서 설치).
+- 언어 배지색 `AppColors.lusa = #C59A3F`(talkverse.uk 미얀마어 카드 `--c`).
+
+## 3. 콘텐츠 — 자체 제작만
+
+- 생성기 **`tools/content_my.py`** 가 `assets/data/**`(회화 `dialogues/L1.json`·`_meta.json`, 표현 포인트 `grammar/lesson1.json`, 단어 `vocab/travel_words.json`·`travel_expressions.json`, 빈도 `freq/lang_es_top.csv`) 를 쓴다. 콘텐츠를 고치려면 이 스크립트를 고치고 다시 실행(`python3 tools/content_my.py`).
+- 등장인물 A 민수(한국인 학습자·남) · B 수수(미얀마 현지인·여). 표준 미얀마어 구어(양곤), 1인칭은 화자 성별에 맞춰 ကျွန်တော်/ကျွန်မ.
+- **저작권(사용자 지시 2026-11-02)**: 교재·자막 등 출판물 문장을 앱·저장소에 넣지 않는다. 책 이름·출처도 파일·커밋에 쓰지 않는다. 코퍼스는 빈도·순위 통계만. 참고 자료는 저장소 밖에 둔다.
+- `grammar/verbs_core.json` 은 없다(템플릿의 스페인어 동사 활용 화면은 비어 있음 — 미얀마어엔 활용표가 없으므로 그대로 둔다).
+
+## 4. 계정·데이터 — Supabase 금지
+
+- Supabase 는 쓰지 않는다(2026-10-26 공용 프로젝트 402 제한, 사용자 결정). 계정·로그인·구독 = **Talkverse ID**(`https://auth.talkverse.uk`, client_id `my`, 딥링크 `talkverse.my://auth` 등록됨 — 구현은 한자앱 `~/Hanja/hanja-app/lib/data/account.dart`·`purchase.dart` 를 복사), 학습 동기화 = 공용 D1 `talkverse-db`/`talkverse-api`(talkverse.uk 세션이 만들어 알림), 파일 = R2. 아직 앱에 로그인 화면은 없다(템플릿에 없음) — 넣을 때 위 구성으로.
+
+## 5. 아이콘·톤
+
+- 아이콘 = talkverse.uk 세션이 넣는다(`~/talkverse/branding/make_icon.py`, 글자 「က」, Noto Sans Myanmar Bold). **직접 만들지 말 것, `flutter_launcher_icons` 금지**(iOS 번들 ID 를 망가뜨림 — pubspec 에서 뺐다). iOS 는 `AppIcon.appiconset` 에 1024 기본·다크·틴티드 3장만.
+- 화면 톤 = `~/talkverse/branding/TONE.md`(아랍어앱에서 이미 적용된 상태로 복사됨).
+
+## 6. 배포
+
+- **Zealot 앱이름: 미얀마어유니버스** — `bash tools/zealot_push.sh ["변경 한 줄"]`(최근 release APK 를 올림, 서명 SHA-1 이 §1 과 다르면 거부). 빌드: `flutter build apk --release --build-number=<직전보다 큰 수>`; 첫 Zealot 빌드 번호 = 1(2026-11-02).
+- PC 백업: `D:\OneDrive\app project\burmese_universe\burmese_universe-latest.apk`(+ 판별 파일) — 빌드마다.
+- iOS: `bash tools/ios_release.sh` (아카이브 → 자동 서명 export → PC 백업 → App Store Connect 업로드). App Store Connect 에 앱 레코드(번들 ID `com.talkverse.my`)가 없으면 `missingApp` → 사용자가 레코드를 만든 뒤 `--no-build` 로 재실행.
+- GitHub 저장소 `talkverselab/talkverse-my`(공개) — **2026-11-02 아직 없음**(사용자 결정 대기). 생기면 `release.yml` 이 main 푸시마다 서명 APK 를 `latest` 릴리스에 올리고 앱 안 「앱 업데이트」가 받는다(`lib/services/update_service.dart` 의 repo 가 이 이름).
+- 공개 저장소 규칙: 출처(자막·말뭉치·책·영상 이름) 금지, 저작권 원문 금지. 커밋은 바꾼 파일만 경로 지정(`git add -A` 금지).
+
+## 7. 템플릿 공통 규칙(아랍어앱에서 그대로)
+
+- 표시 언어 4종(한국어/English/日本語/中文): UI 문구는 `tr('한국어')`/`trf()`, 번역은 `lib/core/l10n_dict.dart`(12개 앱 공용 원본 `_update_kit/l10n/l10n_dict.dart`). 콘텐츠는 번역 대상 아님. `const Text(tr(...))` 금지.
+- 플랫폼 판단은 `lib/core/platform.dart` 의 `isIOS`/`isAndroid` 만. 화면 아래 고정 버튼은 `bottomInset(context)` 를 더한다. iOS 오디오 카테고리(playback) 코드 지우지 말 것. 「앱 업데이트」 타일은 Android 전용.
+- `ios/Runner/Info.plist` 의 마이크·음성 인식 권한 문구를 지우면 iOS 크래시. `ITSAppUsesNonExemptEncryption=false` 있음.
+- 폰 케이블 설치는 `adb install --user 0 -r <apk>`(듀얼 메신저 프로필 복제 방지).
