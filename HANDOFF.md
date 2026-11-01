@@ -19,6 +19,7 @@
 - Android 빌드 2 Zealot 업로드 + PC 백업.
 
 ### 남은 일
+- ⛔ **콘텐츠 생성 금지 중**(2026-11-02 사용자 지시) — 아래 3·5번(콘텐츠 확장·음성)은 해제 뒤에. 지금 할 수 있는 것 = 저작권 정리·버그·문서·빌드·로그인/동기화.
 0. **Grok·Gemini 교차 검수(사용자)** — `app/docs/review/2026-11-02_prompt.md` 를 두 모델에 붙여 넣고 출력을 `…_result_grok.md`·`…_result_gemini.md` 에 저장 → 세션이 지적 반영. 세션엔 두 모델 API 키가 없다.
 1. **GitHub 저장소 `talkverselab/talkverse-my`(공개) 생성 — 사용자 결정 대기.** 만들면 `git remote add origin … && git push -u origin main`, 리포 시크릿 4개 등록(값은 Doppler), 앱 안 「앱 업데이트」가 동작하기 시작.
 2. App Store Connect 앱 레코드(번들 ID `com.talkverse.my`, 이름 미얀마어유니버스, 한국어, SKU) — 없으면 업로드 `missingApp`. 레코드 뒤 `bash tools/ios_release.sh --no-build`.
