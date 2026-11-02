@@ -1,29 +1,45 @@
-# HANDOFF — talkverse-my (미얀마어유니버스)
+# HANDOFF — talkverse-my (미얀마어유니버스) · 2026-11-03
 
-## 2026-11-02 — 앱 생성(아랍어앱 복사) · 첫 빌드
+> 이 세션은 사용자 지시(talkverse.uk 세션 전달)로 TestFlight 업로드 뒤 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_RULES_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`.
 
-사용자 지시: 아랍어앱(`~/talkverse/ar`)을 복사해 미얀마어 앱을 만들고 빌드. 아랍어 전용은 걷어내고 언어 데이터는 미얀마어로.
+## 상태 한눈에
 
-### 한 것
-- `~/talkverse/ar` 의 커밋 상태(`bc892f2`)를 `git archive` 로 복사(`arzen/`·`app/supabase/`·옛 브랜딩 png·아랍어 README/HANDOFF 제외). 아랍어앱은 RTL·Amiri 글꼴 코드가 없었고(es형 템플릿), 아랍어 흔적은 문구·로캘·메뉴 부제·l10n 사전 항목이라 전부 미얀마어로 바꿈(`grep -P '[\x{0600}-\x{06FF}]' lib` = 0).
-- 이름·ID: `burmese_universe` / 「미얀마어유니버스」 / `com.talkverse.my`(Android·iOS 동일), TTS `my-MM`, 배지색 `#C59A3F`.
-- 템플릿 잔재 고침: 업데이트 저장소가 `talkverse-de` 를 가리키던 것 → `talkverse-my`; TTS 음성 필터 `startsWith('de')` → `'my'`; 프로필의 `de-DE`·독일 테마 문구. (아랍어앱에도 같은 잔재가 남아 있음 — `lib/services/update_service.dart` 가 `talkverse-de` 릴리스를 받는다. 아랍어앱 세션에 알릴 것.)
-- 콘텐츠 자체 제작: `app/tools/content_my.py` → 회화 7편 63턴 · 표현 포인트 7 · 주제 단어 111 · 빈도 108. 출판물 문장·출처 없음.
-- 서명 키 새로 만듦(alias `burmese`) → Doppler `keys/prd` `SIGNKEY_TALKVERSE_MY_*` + `SIGNKEY_INDEX` 갱신, PC `D:\keys\talkverse-my\`. `release.yml` 은 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS` 시크릿으로 복원하게 바꿈.
-- 아이콘 「က」 = talkverse.uk 세션이 넣음(mipmap 5밀도·적응형·iOS 1024 기본/다크/틴티드). 아랍어 `flutter_launcher_icons` 설정·의존성 제거, 옛 `drawable-*/ic_launcher_foreground.png` 삭제.
-- `dart analyze` 0건, `flutter test` 통과.
+| 항목 | 상태 |
+|---|---|
+| 앱 | `~/talkverse/my`(git 루트) / Flutter `app/`, `burmese_universe` 「미얀마어유니버스」, ID `com.talkverse.my`(Android·iOS), 팀 QP8QRMA9CC |
+| Android | 빌드 3 Zealot https://apps.talkverse.uk/JoLGd/215 (빌드 1 /168, 2 /171) · PC `D:\OneDrive\app project\burmese_universe\` |
+| iOS | **TestFlight 업로드 성공 빌드 2611030130**(2026-11-03 01:33) · IPA PC `…\burmese_universe\ios\` · UIDeviceFamily 1·2 |
+| 서명 키 | alias `burmese`, SHA-1 `8b13253e…34a6`(PKCS12, 키 비번 = 스토어 비번) · Doppler `keys/prd` `SIGNKEY_TALKVERSE_MY_*` + `SIGNKEY_INDEX` · PC `D:\keys\talkverse-my\` · 커밋 금지 |
+| GitHub | **저장소 없음**(로컬 커밋만, 최신 `599d764`) — 사용자 결정 대기 |
+| ① 캐릭터 | v1 통과 2026-11-03 — `data/review/art/chars_my_v1.jpg`, 인물표 `CHARACTERS.md`(수수·메·코코·조·학습자 남/여, 포인트색 오커 #A8861C) |
+| ② UX | 시안 my-01(글, 이 세션 작성) + 그림 my-02 통과 2026-11-03 — `data/review/uxui/sian_my_01.md`·`sian_my_02.jpg`. **장면 컷 말풍선 없음**(사용자 결정) |
+| ③ 아이패드 빌드 | 완료 — 두 화면(레일·왼쪽 목록·오른쪽 상세), 시안 02 리더, 그림 카드, 성과 데스크, 학습자 프로필, **글자 조립 시트**, 로그인·이용권. 시뮬레이터 스크린샷 9장 넘침 0(스크래치, 커밋 안 함) |
+| ④ 회화 | **작성 금지 유지**(사용자 지시) — R1 7편 56턴 draft 그대로 |
+| 그림 단어 | `talkverselab/talkversehanja` 3db90f1 `talkverse_art/words/my.csv`(1,500)·`my_food.csv`(50) → `/art/my/manifest` 533개(다른 언어 그림 개념 공유), 나머지는 uk 세션 대기열 |
 
-### 2026-11-02 (이어서) — 회화 공통 원칙 적용 · 빌드 2
-- talkverse.uk 세션 전달(사용자 결정 14건, https://talkverse.uk/talkverse/dialogue-rules/)대로 회화를 다시 씀: 절벽 R1 7편 × 8턴 = 56턴, 편마다 반전 1회(`twist`), 1단어 단답 없음, 편 메타 `purpose/domain/region/scene/variant`, `status: draft`, 수위 플래그(`haggle`).
-- `tools/check_dialogues.py`(자동 검사, 오류 0) · `tools/make_review_prompts.py`(Grok·Gemini 프롬프트 → `docs/review/2026-11-02_prompt.md`, 결과 파일은 빈 틀) · `docs/DIALOGUE_RULES_MY.md`(링크 + 독음 표기표·턴 길이·성별판 규칙).
-- Android 빌드 2 Zealot 업로드 + PC 백업.
+## 이번에 만든 것(커밋 순)
+- `b627911`·`32d506c` 첫 판(아랍어앱 복사)·회화 공통 원칙 R1 56턴(draft) — 이후 콘텐츠 생성 금지.
+- `0b111f3`·`5ede9b5` Talkverse ID 로그인·평생 이용권(한자 앱 방식): `lib/data/account.dart`·`purchase.dart`·`entitlement.dart`, `screens/login_screen.dart`·`paywall_screen.dart`, 프로필 계정 칸, Android `CallbackActivity`(talkverse.my), iOS `Runner.entitlements` + pbxproj 3곳. `flutter_secure_storage ^10.3.4`(package_info_plus 8 과 충돌 회피). **잠근 콘텐츠 없음**(무엇을 유료로 할지 사용자 결정).
+- `3df0220` 아이패드 두 화면 + 시안 02 리더(인도네시아어앱 1차 복제 기준): `core/pane.dart`, `services/dialogue_service.dart`(L1.json 을 읽기만), `learner_prefs`·`achievement_service`·`art_service`(art/my, 낱말 단위), `screens/dialogue_screen`·`dialogue_card_screen`, `widgets/episode_play_pane`·`achievement_desk`, `integration_test/dialogue_pane_test.dart`·`tools/pane_shots.py`.
+- `68f125a` 글자 조립 시트: `services/my_script.dart`(음절 분리·조각 분류 표)·`widgets/glyph_sheet.dart`, 리더 미얀마어 글자 탭 → 시트, 「본 글자」 성과 기록. 겹자음(မင်္ဂ·ကိစ္စ·ဒုက္ခ)은 한 카드. A(학습자) 목소리 남자 고정(데이터 A 대사가 남성 말투 — 성별판 데이터가 생기면 프로필 성별로).
+- `599d764` 스크린샷에서 찾은 것: 프로필 ListTile Material 단언, 템플릿 잔재 문구(¡Hola!·PRINCIPIANTE·Minjun & Lucía·Día·rr·turn), 빈 「핵심 동사」 카드 숨김.
+- 절벽(공개 자막 텍스트 260만 줄 기준, 누적 50/60/70/80%): R1 1~42 · R2 43~72 · R3 73~162 · R4 163~486위, 그 뒤 R5 — `app/docs/DIALOGUE_RULES_MY.md` §절벽.
 
-### 남은 일
-- ⛔ **콘텐츠 생성 금지 중**(2026-11-02 사용자 지시) — 아래 3·5번(콘텐츠 확장·음성)은 해제 뒤에. 지금 할 수 있는 것 = 저작권 정리·버그·문서·빌드·로그인/동기화.
-0. **Grok·Gemini 교차 검수(사용자)** — `app/docs/review/2026-11-02_prompt.md` 를 두 모델에 붙여 넣고 출력을 `…_result_grok.md`·`…_result_gemini.md` 에 저장 → 세션이 지적 반영. 세션엔 두 모델 API 키가 없다.
-1. **GitHub 저장소 `talkverselab/talkverse-my`(공개) 생성 — 사용자 결정 대기.** 만들면 `git remote add origin … && git push -u origin main`, 리포 시크릿 4개 등록(값은 Doppler), 앱 안 「앱 업데이트」가 동작하기 시작.
-2. App Store Connect 앱 레코드(번들 ID `com.talkverse.my`, 이름 미얀마어유니버스, 한국어, SKU) — 없으면 업로드 `missingApp`. 레코드 뒤 `bash tools/ios_release.sh --no-build`.
-3. 콘텐츠 확장(L2·L3 회화, 단어 500+, 표현 포인트) — `content_my.py` 에 추가. 미얀마어 독음 표기 규칙(된소리·장단)을 한 번 정리해 두면 좋다.
-4. Talkverse ID 로그인·평생 이용권 결제 — **착수 보류**(2026-11-02 talkverse.uk 세션 정정: 사용자가 한자 앱 TestFlight 50 에서 먼저 검증한 뒤 재공지). 가이드 `~/talkverse/TALKVERSE_ID_APP_GUIDE.md`. 보류 전 옮겨 둔 코드 = 브랜치 `wip/talkverse-id`(커밋 1ef32f1, pub get·빌드 전): account·purchase·entitlement·login·paywall + 프로필 계정 칸 + main 초기화 + Android 콜백 + iOS entitlements·pbxproj 3곳 + pubspec 의존성. 값: client_id my · talkverse.my://auth · lang my(iOS com.talkverse.my.lifetime / Android lang_my) · 번들 com.talkverse.my — talkverse.uk 세션에 보냄. 재개 = `git merge wip/talkverse-id` → pub get·analyze·빌드. 잠글 콘텐츠는 아직 없음(무엇을 유료로 할지 사용자 결정). 사용자 몫: 포털 App ID 에 Sign in with Apple capability, 스토어 상품 등록.
-4-1. **2026-11-02 착수 재개 → M6 과부하로 중단**: `wip/talkverse-id` main 에 병합(0b111f3), `flutter_secure_storage` 11→`^10.3.4`(package_info_plus 8 과 win32 충돌), dart analyze 0·test 통과. 안드로이드 빌드 3 은 `GeneratedPluginRegistrant.java` 컴파일 오류 1건(원인 미확인) → `flutter clean` 뒤 재빌드 도중 M6 메모리 부족으로 talkverse.uk 세션 지시에 따라 종료. 재개 = `flutter build apk --release --build-number=3` 부터(오류 나면 `GeneratedPluginRegistrant.java` 54행 주변의 없는 심볼 확인). Zealot·PC 백업·iOS 는 그 뒤.
-5. 폰에서 미얀마어 TTS 음성 유무 확인(없으면 소리 없음) — 필요하면 R2 에 음성 파일을 올리고 `audio_manifest.json` 연결.
+## 사용자가 할 일 / 결정 대기
+1. **Sign in with Apple capability** — 업로드된 IPA 서명에 `com.apple.developer.applesignin` 이 **빠져 있다**(프로파일에 없음 — 한자 앱과 같은 원인). 개발자 포털 → Identifiers → `com.talkverse.my` → Sign in with Apple 켜기(Services ID 는 "Group with existing primary"). 그 뒤 `bash app/tools/ios_release.sh` 다시(새 빌드 번호). 그 전 TestFlight 판에서 Apple 로그인은 실패, 구글·카카오·네이버·이메일은 정상.
+2. TestFlight 내부 테스트 그룹에 이 앱 추가(처리 5~15분 뒤 보임).
+3. GitHub `talkverselab/talkverse-my`(공개) 생성 여부 — 만들면 push + 리포 시크릿 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS`(값은 Doppler) → 앱 안 「앱 업데이트」 동작.
+4. 평생 이용권으로 잠글 범위(없음 / R2 이상) + 스토어 상품 등록(iOS `com.talkverse.my.lifetime` / Android `lang_my`).
+5. 그림 단어 level `R5`(487위 이후) 표기를 그대로 둘지.
+6. 회화 작성 허가(④) — 풀리면 `LANG_APP_REPLICATE_PROMPT.md` §12 + Gemini 검수(DIALOGUE_RULES_MY.md).
+
+## 다음 세션이 할 일
+- 위 1번이 끝나면 iOS 재업로드 → `security cms -D -i Payload/Runner.app/embedded.mobileprovision | grep applesignin` 확인.
+- 장면 컷(편당 4장)은 회화 approved 뒤 — 한자 세션 경유 Grok 요청(캐릭터 시트 첨부, 말풍선·글자 없음).
+- 남/여 말투 칩은 성별판 데이터가 생기면 켠다(지금 숨김).
+
+## 공통 절차 메모
+- M6 자원: 빌드 전 `pgrep -f flutter_tools.snapshot | wc -l` < 3, 시뮬레이터는 자기 것 1대만 켜고 끝나면 `xcrun simctl shutdown <UDID>`(이번엔 iPad Pro 11 M5 `ACEBB37E…`).
+- 빌드 뒤 `app/linux|macos|windows` 의 플러그인 등록 파일 5개는 잡음 → `git checkout --`.
+- Grok·그림 요청은 한자 세션 경유(그림만, 글 시안은 각 세션이 직접). 결과 이름은 글 파일과 겹치지 않게(`_img.md`).
+- 사용자 결정이 필요하면 PushNotification(무엇을 정할지 + 보기).
