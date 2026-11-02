@@ -52,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        tr('Día 1 · 입문 (A1)'),
+                        tr('초급 · R1'),
                         style: TextStyle(
                           color: AppColors.gualdaBright,
                           fontSize: 13,
@@ -147,12 +147,14 @@ class _SettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cal,
+    // ListTile 은 가장 가까운 Material 에 바탕·물결을 그린다 — 색 있는 상자 안이면 Material 로 감싼다(디버그 단언 방지).
+    return Material(
+      color: AppColors.cal,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.gualda.withValues(alpha: 0.5)),
+        side: BorderSide(color: AppColors.gualda.withValues(alpha: 0.5)),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[

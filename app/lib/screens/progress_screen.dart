@@ -72,14 +72,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   color: AppColors.rojo,
                 ),
                 const SizedBox(height: 10),
-                _StatCard(
-                  label: tr('핵심 동사'),
-                  badge: 'V',
-                  done: _verbsKnown,
-                  total: _verbsTotal,
-                  color: AppColors.irregular,
-                ),
-                const SizedBox(height: 10),
+                // 미얀마어에는 동사 활용표가 없다 — 데이터가 생기기 전까지 숨김
+                if (_verbsTotal > 0) ...[
+                  _StatCard(
+                    label: tr('핵심 동사'),
+                    badge: 'V',
+                    done: _verbsKnown,
+                    total: _verbsTotal,
+                    color: AppColors.irregular,
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 _StatCard(
                   label: tr('빈도 단어 (DB)'),
                   badge: 'W',

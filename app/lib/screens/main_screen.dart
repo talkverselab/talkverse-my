@@ -203,7 +203,7 @@ class HomeScreen extends StatelessWidget {
                           Row(
                             children: const [
                               Text(
-                                '¡Hola!',
+                                'မင်္ဂလာပါ!',
                                 style: TextStyle(
                                   fontSize: 28,
                                   fontWeight: FontWeight.w700,
@@ -366,7 +366,7 @@ class _TodayMissionState extends State<_TodayMission> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              meta.level == 'L1' ? 'PRINCIPIANTE 1' : meta.level,
+              meta.level == 'L1' ? tr('초급 1') : meta.level,
               style: const TextStyle(
                 color: AppColors.gualdaBright,
                 fontSize: 11,
@@ -385,7 +385,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 2),
             Text(
-              trf('Minjun & Lucía 스토리 {0}', [meta.emoji]),
+              trf('민수 & 수수 이야기 {0}', [meta.emoji]),
               style: TextStyle(color: AppColors.cal.withValues(alpha: 0.85), fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -400,7 +400,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 6),
             Text(
-              '$_learned / $_total turn',
+              trf('{0} / {1}턴', [_learned, _total]),
               style: const TextStyle(color: AppColors.cal, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
@@ -434,8 +434,8 @@ class _MenuGrid extends StatelessWidget {
             asset: 'assets/data/vocab/travel_expressions.json')),
       _MenuItem(label: tr('빈도 단어'), sub: 'အကြိမ်ရေ', badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
-      _MenuItem(label: tr('발음'), sub: 'အသံထွက်', badge: 'rr', color: AppColors.er,
-        builder: (_) => _ComingSoon(title: tr('발음 (rr · ñ · 강세)'))),
+      _MenuItem(label: tr('발음'), sub: 'အသံထွက်', badge: 'ါး', color: AppColors.er,
+        builder: (_) => _ComingSoon(title: tr('발음 · 성조'))),
       _MenuItem(label: tr('단어 카드'), sub: 'ကတ်', badge: 'R', color: AppColors.gualdaDeep,
         builder: (_) => const WordFlashcardScreen()),
     ];
@@ -529,7 +529,7 @@ class _ComingSoon extends StatelessWidget {
       appBar: AppBar(title: Text(title)),
       body: Center(
         child: Text(
-          tr('Próximamente · 준비 중'),
+          tr('준비 중'),
           style: TextStyle(color: AppColors.tintaLight, letterSpacing: 2),
         ),
       ),
