@@ -64,3 +64,7 @@ String trf(String template, List<Object?> args) {
   }
   return s;
 }
+
+/// 한국어/영어 두 갈래 문구 — Talkverse ID 로그인·결제 화면(한자 앱에서 옮김, 2026-11-02).
+/// 한국어가 아니면 영어(ja·zh 표시 언어도 영어로 보인다 — 계정·결제 문구는 스토어 심사 기준 한/영만 둔다).
+String t2(String ko, String en) => AppLangPrefs.isKo ? ko : en;
