@@ -24,5 +24,5 @@
 1. **GitHub 저장소 `talkverselab/talkverse-my`(공개) 생성 — 사용자 결정 대기.** 만들면 `git remote add origin … && git push -u origin main`, 리포 시크릿 4개 등록(값은 Doppler), 앱 안 「앱 업데이트」가 동작하기 시작.
 2. App Store Connect 앱 레코드(번들 ID `com.talkverse.my`, 이름 미얀마어유니버스, 한국어, SKU) — 없으면 업로드 `missingApp`. 레코드 뒤 `bash tools/ios_release.sh --no-build`.
 3. 콘텐츠 확장(L2·L3 회화, 단어 500+, 표현 포인트) — `content_my.py` 에 추가. 미얀마어 독음 표기 규칙(된소리·장단)을 한 번 정리해 두면 좋다.
-4. Talkverse ID 로그인·D1 동기화 붙이기(`app/CLAUDE.md` §4) — talkverse.uk 세션이 `talkverse-api` 를 알리면.
+4. Talkverse ID 로그인·평생 이용권 결제 — **착수 보류**(2026-11-02 talkverse.uk 세션 정정: 사용자가 한자 앱 TestFlight 50 에서 먼저 검증한 뒤 재공지). 가이드 `~/talkverse/TALKVERSE_ID_APP_GUIDE.md`. 보류 전 옮겨 둔 코드 = 브랜치 `wip/talkverse-id`(커밋 1ef32f1, pub get·빌드 전): account·purchase·entitlement·login·paywall + 프로필 계정 칸 + main 초기화 + Android 콜백 + iOS entitlements·pbxproj 3곳 + pubspec 의존성. 값: client_id my · talkverse.my://auth · lang my(iOS com.talkverse.my.lifetime / Android lang_my) · 번들 com.talkverse.my — talkverse.uk 세션에 보냄. 재개 = `git merge wip/talkverse-id` → pub get·analyze·빌드. 잠글 콘텐츠는 아직 없음(무엇을 유료로 할지 사용자 결정). 사용자 몫: 포털 App ID 에 Sign in with Apple capability, 스토어 상품 등록.
 5. 폰에서 미얀마어 TTS 음성 유무 확인(없으면 소리 없음) — 필요하면 R2 에 음성 파일을 올리고 `audio_manifest.json` 연결.
