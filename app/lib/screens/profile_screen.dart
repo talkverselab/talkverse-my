@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import 'login_screen.dart';
 import 'update_screen.dart';
 
 import '../core/theme.dart';
 import '../widgets/spanish_decor.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
+import '../data/account.dart';
+import '../data/entitlement.dart';
+import '../data/purchase.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -61,6 +65,10 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 18),
+          _SectionTitle(t2('계정', 'Account')),
+          const SizedBox(height: 8),
+          const _AccountSection(),
           const SizedBox(height: 18),
           _SectionTitle(tr('설정')),
           const SizedBox(height: 8),
@@ -175,4 +183,72 @@ class _SettingItem {
   final String subtitle;
   final VoidCallback? onTap;
   _SettingItem({required this.icon, required this.title, required this.subtitle, this.onTap});
+}
+
+
+/// 계정 칸 — Talkverse ID 로그인(선택)·로그아웃·계정 삭제 + 평생 이용권·구매 복원 (한자 앱 me_screen `_account` 방식, 2026-11-02).
+class _AccountSection extends StatelessWidget {
+  const _AccountSection();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Map<String, dynamic>?>(
+        valueListenable: Account.user,
+        builder: (context, u, _) => ValueListenableBuilder<Set<String>>(
+          valueListenable: Purchase.owned,
+          builder: (context, _, __) => _SettingsGroup(items: [
+            if (u == null)
+              _SettingItem(
+                  icon: Icons.account_circle_outlined,
+                  title: t2('로그인', 'Sign in'),
+                  subtitle: t2('선택 · Talkverse 계정 하나로 모든 앱에서', 'Optional · one Talkverse account for every app'),
+                  onTap: () => LoginScreen.open(context))
+            else ...[
+              _SettingItem(
+                  icon: Icons.account_circle,
+                  title: (u['display_name'] as String?) ?? t2('이름 없음', 'No name'),
+                  subtitle: (u['email'] as String?) ?? t2('Talkverse 계정', 'Talkverse account')),
+              _SettingItem(icon: Icons.logout, title: t2('로그아웃', 'Sign out'), subtitle: '', onTap: () => Account.signOut()),
+              _SettingItem(
+                  icon: Icons.person_remove_outlined,
+                  title: t2('계정 삭제', 'Delete account'),
+                  subtitle: t2('모든 기기에서 계정과 로그인 정보를 지웁니다', 'Erase your account and sign-in on every device'),
+                  onTap: () => _confirmDelete(context)),
+            ],
+            _SettingItem(
+                icon: Icons.workspace_premium_outlined,
+                title: t2('평생 이용권', 'Lifetime Pass'),
+                subtitle: Entitlement.premium ? t2('이용 중', 'Active') : t2('가격 보기 · 구매', 'See price · buy'),
+                onTap: () => Entitlement.showPaywall(context)),
+            _SettingItem(
+                icon: Icons.restore,
+                title: t2('구매 복원', 'Restore purchases'),
+                subtitle: t2('이전에 산 평생 이용권을 이 기기에서 다시 엽니다', 'Unlock a lifetime pass you bought before'),
+                onTap: () => Purchase.restore()),
+          ]),
+        ),
+      );
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(t2('계정을 삭제할까요?', 'Delete your account?')),
+        content: Text(t2(
+            'Talkverse 계정과 이름·이메일·로그인 정보가 지워지고 모든 기기에서 로그아웃됩니다. 이 기기의 학습 기록은 그대로 남습니다. 되돌릴 수 없습니다.',
+            'Your Talkverse account, name, email and sign-in methods will be erased and you will be signed out on every device. Study progress on this device stays. This cannot be undone.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t2('취소', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t2('삭제', 'Delete'), style: const TextStyle(color: Colors.redAccent))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await Account.deleteAccount();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t2('삭제하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.', 'Could not delete. Check your connection and try again.'))));
+      }
+    }
+  }
 }
