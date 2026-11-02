@@ -36,7 +36,7 @@ class PaywallScreen extends StatelessWidget {
         final busy = st == 'pending';
         return ValueListenableBuilder<Map<String, dynamic>>(
           valueListenable: Purchase.products,
-          builder: (c, _, __) {
+          builder: (c, _, _) {
             final storePrice = Purchase.price(Entitlement.lang);
             final price = storePrice ?? '₩${Entitlement.lifetimePriceKrw.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},')}';
             return SafeArea(

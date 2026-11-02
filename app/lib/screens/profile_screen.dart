@@ -195,7 +195,7 @@ class _AccountSection extends StatelessWidget {
         valueListenable: Account.user,
         builder: (context, u, _) => ValueListenableBuilder<Set<String>>(
           valueListenable: Purchase.owned,
-          builder: (context, _, __) => _SettingsGroup(items: [
+          builder: (context, _, _) => _SettingsGroup(items: [
             if (u == null)
               _SettingItem(
                   icon: Icons.account_circle_outlined,
