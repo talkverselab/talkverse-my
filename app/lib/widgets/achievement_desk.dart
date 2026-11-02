@@ -52,7 +52,7 @@ class _AchievementDeskState extends State<AchievementDesk> {
             ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 5, child: left), const SizedBox(width: 14), Expanded(flex: 7, child: right)])
             : Column(children: [left, const SizedBox(height: 12), right]),
         const SizedBox(height: 6),
-        Text(tr('센다: 편 완주 · 그림 카드 맞음  /  안 센다: 앱 오픈 · 스트릭 · 포인트 · 순위'),
+        Text(tr('센다: 편 완주 · 그림 카드 맞음 · 본 글자  /  안 센다: 앱 오픈 · 스트릭 · 포인트 · 순위'),
             style: const TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.4)),
       ]);
     });
@@ -85,6 +85,7 @@ class _WeekLine extends StatelessWidget {
         Text(line, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.4)),
         const SizedBox(height: 4),
         Text(trf('편 {0} 완주 · 그림 카드 {1}장 맞음', [e, c]), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+        if (a.glyphsSeen > 0) Text(trf('본 글자 {0}', [a.glyphsSeen]), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
       ]),
     );
   }

@@ -13,13 +13,14 @@ import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import 'achievement_desk.dart';
+import 'glyph_sheet.dart';
 
 /// 「모든 문장 듣기」 재생 패널 — 일본어앱 Grok UXUI 시안 02 「만화책 읽기형」을 옮김(2026-11-02, 일본어앱 `data/review/uxui/sian_02.md`).
 ///
 /// 장면 컷이 주인공. 아이패드(가로 720 이상): 왼쪽 = 대화 스크립트 목록(번호·화자·미얀마어·독음·한국어), 오른쪽 = 큰 장면 컷 + 현재 문장 캡션.
 /// 컷 위 말풍선은 그리지 않는다(사용자 결정 2026-11-03) — 현재 턴 문장은 스크립트 강조와 컷 아래 캡션으로만.
 /// 폰: 장면 컷이 위(화면 대부분), 스크립트가 아래. 하단 고정 컨트롤 = ▶ 재생 · 진행 슬라이더 · 속도 · 자막 단계(미얀마어/단어 뜻/독음/한국어).
-/// TODO(시안 my-01 통과 뒤): 글자 조립 시트·남/여 말투 칩 — UX 미승인이라 아직 넣지 않는다.
+/// 스크립트 줄의 미얀마어를 탭하면 글자 조립 시트(`glyph_sheet.dart`, 시안 my-01 ①). 남/여 말투 칩은 성별판 데이터가 없어 숨김.
 /// 컷 전환은 400ms 페이드. 그림: 턴 `art`(장면 그림) → 핵심 단어 그림 → 장면 카드. 장면 그림은 나중에 JSON `art` 에 채운다.
 /// `autoPlay: false` 면 편 화면(읽기 모드)으로도 쓴다 — 같은 레이아웃에서 ▶ 를 누르면 순차 재생.
 class EpisodePlayPane extends StatefulWidget {
@@ -111,7 +112,13 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
     return t.tl.replaceAll(RegExp(r'\([^)]*\)'), '').replaceAll(RegExp(r'\{[a-z_]+\}'), '').trim();
   }
 
-  String _gender(String sp) => d.voiceGender(sp); // A = 프로필 성별, B 수수 = 데이터의 성별(여)
+  // A = 지금은 남자 고정(데이터 A 줄이 남성 말투 — 성별판 데이터가 생기면 프로필 성별로, `Dialogue.voiceGender`), B 수수 = 데이터의 성별(여)
+  String _gender(String sp) => d.voiceGender(sp);
+
+  void _openGlyphs(DialogueTurn t) {
+    if (_playing) _pause();
+    GlyphSheet.show(context, d, t);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +132,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
       showKo: _showKo,
       onTap: (i) => _goto(i, play: true),
       onSpeak: _speakOne,
+      onGlyphs: _openGlyphs,
     );
     final cut = _CutPanel(d: d, turn: turn, showGloss: _showGloss, showRd: _showRd, showKo: _showKo, onSpeak: () => _speakOne(turn));
     final controls = _ControlBar(
@@ -188,7 +196,8 @@ class _Script extends StatelessWidget {
   final bool showGloss, showRd, showKo;
   final void Function(int) onTap;
   final void Function(DialogueTurn) onSpeak;
-  const _Script({required this.d, required this.current, required this.keys, required this.showGloss, required this.showRd, required this.showKo, required this.onTap, required this.onSpeak});
+  final void Function(DialogueTurn) onGlyphs; // 미얀마어 글자 탭 → 글자 조립 시트
+  const _Script({required this.d, required this.current, required this.keys, required this.showGloss, required this.showRd, required this.showKo, required this.onTap, required this.onSpeak, required this.onGlyphs});
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +247,10 @@ class _Script extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(LearnerPrefs.fill(t.tl), style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
+                        GestureDetector(
+                          onTap: () => onGlyphs(t),
+                          child: Text(LearnerPrefs.fill(t.tl), style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
+                        ),
                         if (showGloss && t.gloss.isNotEmpty && t.gloss != t.tl) Text(t.gloss, style: const TextStyle(fontSize: 11, color: AppColors.ai, fontWeight: FontWeight.w600)),
                         if (showRd && t.rd.isNotEmpty) Text(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
                         if (showKo) Text(LearnerPrefs.fill(t.ko, ko: true), style: const TextStyle(fontSize: 12.5, color: AppColors.sumiLight, height: 1.35)),

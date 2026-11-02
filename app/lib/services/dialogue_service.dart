@@ -11,7 +11,7 @@ import 'learner_prefs.dart';
 /// 회화 콘텐츠는 바꾸지 않는다(사용자 지시 2026-11-02 "회화는 아직 하지마") — 새 구조(R0~R4·주제별 편 파일)는 회화 작성이 풀리면.
 /// 칸: tl = 미얀마어(데이터의 `es` 칸 — 템플릿에서 온 이름), gloss = 단어별 뜻(아직 없음), rd = 한글 독음, ko = 한국어.
 /// 화자: A = 학습자(남, 데이터 이름 민수) → 프로필 이름·성별, B = 수수(여, 데이터 성별 고정).
-/// TODO(시안 my-01 통과 뒤): 글자 조립 시트(자음+모음+성조 기호), 남/여 말투 칩(ခင်ဗျာ↔ရှင် 등) — UX 미승인이라 아직 넣지 않는다.
+/// 글자 조립 시트는 `widgets/glyph_sheet.dart`(시안 my-01 ①). 남/여 말투 칩(ခင်ဗျာ↔ရှင် 등)은 성별판 데이터가 없어 아직 숨김.
 class DialogueTurn {
   final int num;
   final String speaker; // A·B
@@ -94,8 +94,10 @@ class Dialogue {
     return raw.replaceAll(RegExp(r'[{}]'), '');
   }
 
-  /// 목소리 성별 — A(학습자)는 프로필 성별, 그 밖(B 수수 여)은 데이터의 성별.
-  String voiceGender(String sp) => sp == 'A' ? LearnerPrefs.gender.value : (genders[sp] ?? LearnerPrefs.voiceGender(sp));
+  /// 목소리 성별 — A(학습자)는 지금 남자 목소리 고정(사용자 승인 기본값 2026-11-03: 데이터 A 줄이 남성 말투 ကျွန်တော်·ခင်ဗျာ 라서),
+  /// 그 밖(B 수수 여)은 데이터의 성별.
+  /// TODO: 성별판(여성 말투) 데이터가 생기면 A 는 프로필 성별(`LearnerPrefs.gender.value`)로 되돌린다.
+  String voiceGender(String sp) => sp == 'A' ? 'male' : (genders[sp] ?? LearnerPrefs.voiceGender(sp));
 }
 
 class DialogueService {

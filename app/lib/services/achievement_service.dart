@@ -7,7 +7,7 @@ import 'dialogue_service.dart';
 
 /// 성과 기록·집계 — 일본어앱 `achievement_service.dart`(Grok UXUI 시안 02 §5)를 옮김, 2026-11-02.
 ///
-/// **센다**: 편 완주(「모든 문장 듣기」 끝까지) · 그림 카드 맞음. (라이트너 단계·빈도 커버율은 복습 엔진을 옮긴 뒤.)
+/// **센다**: 편 완주(「모든 문장 듣기」 끝까지) · 그림 카드 맞음 · 본 글자(글자 조립 시트에서 연 서로 다른 음절, 시안 my-01 ①). (라이트너 단계·빈도 커버율은 복습 엔진을 옮긴 뒤.)
 /// **안 센다**: 앱 오픈·스트릭·포인트·순위. 저장은 SharedPreferences `achievements_v1`(JSON 하나).
 class AchievementService {
   AchievementService._();
@@ -16,7 +16,8 @@ class AchievementService {
 
   final Map<String, String> _episodes = {}; // 편 id → 처음 완주한 날(yyyy-mm-dd)
   final Map<String, List<int>> _cards = {}; // 편 id → [맞음, 전체] (마지막 세션)
-  final Map<String, Map<String, int>> _daily = {}; // 날짜 → {episodes, cards}
+  final Map<String, Map<String, int>> _daily = {}; // 날짜 → {episodes, cards, glyphs}
+  final Set<String> _glyphs = {}; // 본 글자(음절)
   final ValueNotifier<int> changes = ValueNotifier(0);
   bool _loaded = false;
 
@@ -31,6 +32,7 @@ class AchievementService {
         final j = json.decode(raw) as Map<String, dynamic>;
         (j['episodes'] as Map<String, dynamic>? ?? {}).forEach((k, v) => _episodes[k] = v.toString());
         (j['cards'] as Map<String, dynamic>? ?? {}).forEach((k, v) => _cards[k] = (v as List).cast<int>());
+        _glyphs.addAll((j['glyphs'] as List? ?? const []).map((e) => e.toString()));
         (j['daily'] as Map<String, dynamic>? ?? {}).forEach((k, v) => _daily[k] = (v as Map).map((a, b) => MapEntry(a.toString(), (b as num).toInt())));
       }
     } catch (e) {
@@ -41,7 +43,7 @@ class AchievementService {
 
   Future<void> _save() async {
     changes.value++;
-    final data = json.encode({'episodes': _episodes, 'cards': _cards, 'daily': _daily});
+    final data = json.encode({'episodes': _episodes, 'cards': _cards, 'daily': _daily, 'glyphs': _glyphs.toList()});
     (await SharedPreferences.getInstance()).setString(_key, data);
   }
 
@@ -69,6 +71,21 @@ class AchievementService {
     _bump('cards', right);
     await _save();
   }
+
+  /// 글자 조립 시트에서 본 음절들. 처음 본 것만 세고, 새로 센 개수를 돌려준다.
+  Future<int> markGlyphs(Iterable<String> syllables) async {
+    await load();
+    final before = _glyphs.length;
+    _glyphs.addAll(syllables.where((s) => s.isNotEmpty));
+    final added = _glyphs.length - before;
+    if (added > 0) {
+      _bump('glyphs', added);
+      await _save();
+    }
+    return added;
+  }
+
+  int get glyphsSeen => _glyphs.length;
 
   bool isDone(String id) => _episodes.containsKey(id);
   int get episodesDone => _episodes.length;

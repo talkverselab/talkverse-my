@@ -31,7 +31,7 @@ void main() {
     expect(d.speakerName('A'), '나'); // 프로필 이름 없음
     expect(d.speakerName('B'), '수수');
     expect(d.voiceGender('B'), 'female');
-    expect(d.voiceGender('A'), LearnerPrefs.gender.value);
+    expect(d.voiceGender('A'), 'male'); // 성별판 데이터 전까지 남자 고정
     expect(svc.islandsOf('R1').toSet(), {'friends', 'life', 'travel'});
   });
 
