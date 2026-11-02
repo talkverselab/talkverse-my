@@ -10,6 +10,7 @@ import '../core/platform.dart';
 import '../data/account.dart';
 import '../data/entitlement.dart';
 import '../data/purchase.dart';
+import '../services/learner_prefs.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -65,6 +66,11 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 18),
+          // 학습자 프로필(일본어앱 learner_prefs) — 이름 → 회화의 학습자(A) 이름, 성별 → A 의 목소리(나중엔 장면 그림의 A 도)
+          _SectionTitle(tr('학습자 프로필')),
+          const SizedBox(height: 8),
+          const _LearnerSection(),
           const SizedBox(height: 18),
           _SectionTitle(t2('계정', 'Account')),
           const SizedBox(height: 8),
@@ -250,5 +256,46 @@ class _AccountSection extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t2('삭제하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.', 'Could not delete. Check your connection and try again.'))));
       }
     }
+  }
+}
+
+/// 학습자 프로필 — 이름(회화 속 학습자 A)·성별(A 의 목소리). 일본어앱·인도네시아어앱과 같은 칸.
+class _LearnerSection extends StatelessWidget {
+  const _LearnerSection();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+        valueListenable: LearnerPrefs.name,
+        builder: (context, name, _) => ValueListenableBuilder<String>(
+          valueListenable: LearnerPrefs.gender,
+          builder: (context, gender, _) => _SettingsGroup(items: [
+            _SettingItem(
+                icon: Icons.badge_outlined,
+                title: tr('이름'),
+                subtitle: name.isNotEmpty ? trf('{0} — 회화 속 「나」로 나와요', [name]) : tr('없음 — 회화에서 「나」로 보여요'),
+                onTap: () => _editName(context)),
+            _SettingItem(
+                icon: gender == 'female' ? Icons.face_3 : Icons.face,
+                title: tr('성별'),
+                subtitle: gender == 'female' ? tr('여성 — 학습자 대사를 여성 목소리로 · 탭하면 남성') : tr('남성 — 학습자 대사를 남성 목소리로 · 탭하면 여성'),
+                onTap: () => LearnerPrefs.setGender(gender == 'female' ? 'male' : 'female')),
+          ]),
+        ),
+      );
+
+  Future<void> _editName(BuildContext context) async {
+    final c = TextEditingController(text: LearnerPrefs.name.value);
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('이름')),
+        content: TextField(controller: c, autofocus: true, decoration: InputDecoration(hintText: tr('회화에서 불릴 이름'))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('취소'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(tr('저장'))),
+        ],
+      ),
+    );
+    if (v != null) await LearnerPrefs.setName(v);
   }
 }

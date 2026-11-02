@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../core/pane.dart';
 import '../core/theme.dart';
 import '../main.dart';
 import '../widgets/spanish_decor.dart';
 import 'episode_screen.dart';
 import '../core/l10n.dart';
 
-/// 회화 허브 — 레벨별 에피소드 목록 + 진행도.
+/// 「회화 노트」 — 레벨별 에피소드 목록 + 턴 학습 진행도(옛 회화 화면). 「회화」 메뉴는 만화책 읽기 리더(dialogue_screen.dart).
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({super.key});
 
@@ -81,10 +82,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         meta: meta,
                         progress: _progress['${meta.level}/${meta.id}'] ?? (0, 0),
                         onTap: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => EpisodeScreen(meta: meta)),
-                          );
+                          await openPane(context, (_) => EpisodeScreen(meta: meta));
                           _load();
                         },
                       ),

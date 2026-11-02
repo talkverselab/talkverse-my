@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../core/pane.dart';
+import '../core/platform.dart';
 import '../core/theme.dart';
 import '../main.dart';
 import '../widgets/spanish_decor.dart';
 import 'chunk_search_screen.dart';
 import 'conversation_screen.dart';
+import 'dialogue_screen.dart';
 import 'episode_screen.dart';
 import 'grammar_lesson_screen.dart';
 import 'profile_screen.dart';
@@ -28,7 +31,7 @@ class _MainScreenState extends State<MainScreen> {
 
   static const List<Widget> _screens = [
     HomeScreen(),
-    ConversationScreen(),
+    LearnScreen(),
     ProgressScreen(),
     ProfileScreen(),
   ];
@@ -40,14 +43,137 @@ class _MainScreenState extends State<MainScreen> {
     NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tr('프로필')),
   ];
 
+  final _pane = GlobalKey<NavigatorState>();
+
   @override
   Widget build(BuildContext context) {
+    final stack = IndexedStack(index: _index, children: _screens);
+    // 폰(한 화면): 하단 탭 + 내용 전체 화면
+    if (!isWide(context)) {
+      return Scaffold(
+        body: stack,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: _tabs,
+        ),
+      );
+    }
+    // 넓은 화면(아이패드·태블릿·폴드 펼침): 레일 + 왼쪽 칸(탭 화면) | 오른쪽 칸(연 화면) — 일본어앱 main_screen 과 같은 구조(2026-11-03).
+    // 회화 재생·카드 같은 학습은 openFull 로 전체 화면.
+    final w = MediaQuery.sizeOf(context).width;
+    final left = (w * 0.34).clamp(300.0, 440.0);
+    final tabs = _tabs;
+    return Pane(
+      navKey: _pane,
+      child: NavigatorPopHandler(
+        onPopWithResult: (_) => _pane.currentState?.maybePop(),
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _index,
+                  onDestinationSelected: (i) => setState(() => _index = i),
+                  labelType: w >= 900 ? NavigationRailLabelType.all : NavigationRailLabelType.selected,
+                  backgroundColor: AppColors.washiDeep,
+                  indicatorColor: AppColors.beni.withValues(alpha: 0.14),
+                  selectedIconTheme: const IconThemeData(color: AppColors.beniDeep),
+                  unselectedIconTheme: const IconThemeData(color: AppColors.muted),
+                  selectedLabelTextStyle: const TextStyle(color: AppColors.beniDeep, fontSize: 11, fontWeight: FontWeight.w600),
+                  unselectedLabelTextStyle: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w600),
+                  destinations: [
+                    for (final t in tabs)
+                      NavigationRailDestination(icon: t.icon, selectedIcon: t.selectedIcon, label: Text(t.label)),
+                  ],
+                ),
+                const VerticalDivider(width: 1, thickness: 1, color: AppColors.line),
+                SizedBox(width: left, child: stack),
+                const VerticalDivider(width: 1, thickness: 1, color: AppColors.line),
+                Expanded(
+                  child: ClipRect(
+                    child: Navigator(
+                      key: _pane,
+                      onGenerateInitialRoutes: (_, _) => [MaterialPageRoute(builder: (_) => const _PanePlaceholder())],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 오른쪽 칸이 비어 있을 때.
+class _PanePlaceholder extends StatelessWidget {
+  const _PanePlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.washi,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const TileBadge(text: 'က', size: 56, color: AppColors.beni),
+                const SizedBox(height: 14),
+                Text(
+                  tr('왼쪽에서 고르면 여기에 열립니다 · 회화 재생·카드는 전체 화면'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// 학습 탭 — 메뉴 목록. 「회화」 = 만화책 읽기 리더, 옛 회화 화면은 「회화 노트」로 남긴다(2026-11-03).
+class LearnScreen extends StatelessWidget {
+  const LearnScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <(String, String, IconData, Color, WidgetBuilder)>[
+      (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
+      (tr('회화 노트'), tr('편별 턴 학습 · 진행도'), Icons.chat_bubble_outline, AppColors.rojo, (_) => const ConversationScreen()),
+      (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
+      (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
+      (tr('말하기'), 'ပြောဆို', Icons.mic_none, AppColors.rojo, (_) => const SpeakingPracticeScreen()),
+      (tr('단어'), 'ဝေါဟာရ', Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
+      (tr('빈도 단어'), 'အကြိမ်ရေ', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
+      (tr('단어 카드'), 'ကတ်', Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
+    ];
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: _tabs,
+      backgroundColor: AppColors.cal,
+      appBar: AppBar(title: Text(tr('학습'))),
+      body: ListView.separated(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomInset(context)),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        itemBuilder: (context, i) {
+          final (title, sub, icon, color, builder) = items[i];
+          return Container(
+            decoration: BoxDecoration(color: AppColors.washi, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(14), boxShadow: kCardShadow),
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                onTap: () => openPane(context, builder),
+                leading: Icon(icon, color: color),
+                title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                subtitle: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -220,10 +346,7 @@ class _TodayMissionState extends State<_TodayMission> {
     final ratio = _total == 0 ? 0.0 : _learned / _total;
     return InkWell(
       onTap: () async {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => EpisodeScreen(meta: meta)),
-        );
+        await openPane(context, (_) => EpisodeScreen(meta: meta));
         _load();
       },
       child: Container(
@@ -291,7 +414,9 @@ class _MenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_MenuItem>[
-      _MenuItem(label: tr('회화'), sub: 'စကားပြော', badge: 'Ch', color: AppColors.rojo,
+      _MenuItem(label: tr('회화'), sub: 'စကားပြော', badge: 'Ch', color: AppColors.beni,
+        builder: (_) => const DialogueHomeScreen()),
+      _MenuItem(label: tr('회화 노트'), sub: 'မှတ်စု', badge: 'N', color: AppColors.rojo,
         builder: (_) => const ConversationScreen()),
       _MenuItem(label: tr('문법'), sub: 'သဒ္ဒါ', badge: 'G', color: AppColors.rojoDeep,
         builder: (_) => const GrammarHubScreen()),
@@ -322,7 +447,7 @@ class _MenuGrid extends StatelessWidget {
         crossAxisCount: 3,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 0.95,
+        mainAxisExtent: 136, // 고정 높이 — 아이패드 왼쪽 좁은 칸(300~440)에서 비율로 잡으면 아래가 넘친다
       ),
       itemCount: items.length,
       itemBuilder: (context, i) => _MenuTile(item: items[i]),
@@ -352,7 +477,7 @@ class _MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: item.builder)),
+      onTap: () => openPane(context, item.builder),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         decoration: BoxDecoration(
