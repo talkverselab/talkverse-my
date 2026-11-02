@@ -38,5 +38,7 @@
 ## 검수 (공통 §13)
 ① `python3 tools/check_dialogues.py` 오류 0 → ② `python3 tools/make_review_prompts.py` 로 프롬프트를 만들고 **사용자가 Grok·Gemini 에 붙여 넣어** 결과를 `docs/review/<날짜>_result_*.md` 에 저장(세션에 두 모델 API 키 없음, 2026-11-02 확인) → ③ 지적 반영 → 원어민 검수 전까지 편 `status: draft`.
 
+- **Gemini 검수 추가(사용자 지시 2026-11-02, 일본어앱 세션 전달)**: 회화 작업이 풀리면 Grok 재작성 뒤 Gemini 검수도 받는다 — 틀 `~/talkverse/ja/tools/prompts/review_gemini.md`, 결과 `data/review/<편id>_gemini.md`. 몇 편 해 보고 품질이 별로면 중단하고 사용자에게 "몇 편 해 봤고 이래서 중단" 한 줄 보고. 나머지는 `~/talkverse/LANG_APP_REPLICATE_PROMPT.md` §12 대로.
+
 ## 현황
 - 2026-11-02 L1(R1) 7편 56턴 자체 제작, 자동 검사 통과, 교차 검수 대기(`docs/review/2026-11-02_prompt.md`). 템플릿 잔재(칸 이름 `es`, `_meta` lang)는 `lang: my`·`variety: my_MM` 로 정리됨; 칸 이름 `es` 는 공용 DB 내보내기 변환기에서 `tl` 로 바꾼다(공통 §12).
