@@ -66,7 +66,7 @@ class PaywallScreen extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 16),
-                  _row(Icons.check_circle, t2('앞으로 추가되는 중급·고급(R2~R4) 회화·단어·표현 전체', 'All intermediate/advanced (R2–R4) dialogues, words and expressions as they are added')),
+                  _row(Icons.check_circle, t2('앞으로 추가되는 중급·고급(R2~R3) 회화·단어·표현 전체', 'All intermediate/advanced (R2–R3) dialogues, words and expressions as they are added')),
                   _row(Icons.check_circle, t2('한 번 사면 추가 결제 없이 계속', 'Buy once — no extra payments later')),
                   _row(Icons.check_circle, t2('Talkverse 계정으로 로그인하면 다른 기기에서도', 'Sign in with Talkverse to use it on other devices')),
                   _row(Icons.check_circle_outline, t2('지금 있는 초급(R1) 과정은 계속 무료', 'The current beginner (R1) course stays free'), muted: true),

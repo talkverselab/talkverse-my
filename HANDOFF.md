@@ -30,7 +30,7 @@
 2. TestFlight 내부 테스트 그룹에 이 앱 추가(처리 5~15분 뒤 보임).
 3. GitHub `talkverselab/talkverse-my`(공개) 생성 여부 — 만들면 push + 리포 시크릿 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS`(값은 Doppler) → 앱 안 「앱 업데이트」 동작.
 4. 평생 이용권으로 잠글 범위(없음 / R2 이상) + 스토어 상품 등록(iOS `com.talkverse.my.lifetime` / Android `lang_my`).
-5. **결제 화면 문구에 R4 노출** — `paywall_screen.dart` 혜택 줄 「중급·고급(R2~R4)」 → 숨기거나 「R2~R3」로 바꿀지(사용자 결정). 리더·목록은 데이터에 R4 가 없어 노출 없음.
+5. 결제 화면 혜택 줄 「R2~R4」 → 「R2~R3」(사용자 결정 2026-11-03, 커밋됨 — 다음 빌드에 반영, 아직 Zealot·TestFlight 에는 옛 문구).
 5-1. 그림 단어 level `R5`(487위 이후) 표기를 그대로 둘지.
 6. 회화 작성 허가(④) — 풀리면 150편·R1~R3 상한 안에서(`app/docs/DIALOGUE_RULES_MY.md` §편수·레벨 상한), `LANG_APP_REPLICATE_PROMPT.md` §12 + Gemini 검수(DIALOGUE_RULES_MY.md).
 
