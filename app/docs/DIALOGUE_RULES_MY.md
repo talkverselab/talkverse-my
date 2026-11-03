@@ -54,6 +54,7 @@
 - 편마다 `twist_type` 하나: chaos · slip · reveal · emotion · ignore. **chaos 30% 이상**(150편이면 45편+), 심쿵(연애·플러팅 편마다 설레는 한 줄) 많이, 여성이 먼저 다가가는 편을 더 많이. 새 편은 왕초보·초급 위주.
 - 지금 R1 7편(draft)은 `twist` 태그만 있고 `twist_type` 이 없다 — 회화 작업이 풀리면 붙인다(그때 chaos 비율 맞춤).
 - 장면 그림 = A·B 대화 한 쌍당 1컷, 말풍선·글자 없음, 인물 기준 그림(`data/review/art/chars_my_v1.jpg`, 주인공+조연) 첨부.
+- **Grok 대기(사용자 지시 2026-11-03)**: 사용자가 따로 지시할 때까지 Grok 작업을 시작하지 않는다. M4 Grok 은 새 계정(원본 `~/chrome-grok`, 9222 — 프로젝트·챗·GitHub 커넥터 없음, 옛 계정은 11/9 까지 한도). 시작할 때: ① 쿠키를 M4 안에서 `~/chrome-grok` 에서 다시 복사 ② 샘플 1~2개 먼저 ③ 결과를 PushNotification 으로 통과 요청 ④ 통과 뒤 본작업.
 - Grok·Gemini: 이 앱은 그림 요청을 한자 세션 경유로 한다. 직접 써야 할 때는 M4 `~/chrome-grok-my`(쿠키 복사는 M4 안에서)·자기 포트(`GROK_CHROME_PORTS.md`)·M6 에서 ssh 터널 — 상세 `/Users/talkverse/talkverse/GROK_M4_LOGIN.md`. 사용자 지시가 있을 때만 켜고, 탭은 건마다 닫고, 끝나면 Chrome 도 끈다.
 
 ## 절벽 구간 (2026-11-03, 사용자 지시 "opus 로 절벽구간 만들어서 1500단어만")
