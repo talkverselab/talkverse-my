@@ -10,6 +10,8 @@ import 'package:burmese_universe/services/achievement_service.dart';
 import 'package:burmese_universe/services/dialogue_service.dart';
 import 'package:burmese_universe/services/learner_prefs.dart';
 import 'package:burmese_universe/widgets/achievement_desk.dart';
+import 'package:burmese_universe/widgets/episode_play_pane.dart';
+import 'package:burmese_universe/widgets/learner_setup_dialog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +31,8 @@ void main() {
     expect(d.turns.length, 8);
     expect(d.turns.every((t) => t.tl.isNotEmpty && t.ko.isNotEmpty), isTrue);
     expect(d.speakerName('A'), '나'); // 프로필 이름 없음
+    expect(LearnerPrefs.fill('{name}: hi'), '나: hi'); // ○○ 자리표시는 쓰지 않는다(2026-11-04)
+    expect(d.turns.first.lemmas, isNotEmpty); // 턴 `lemmas`(tools/add_lemmas.py)
     expect(d.speakerName('B'), '수수');
     expect(d.voiceGender('B'), 'female');
     expect(d.voiceGender('A'), 'male'); // 성별판 데이터 전까지 남자 고정
@@ -48,10 +52,21 @@ void main() {
       final d = DialogueService.instance.all.first;
       await pumpAt(t, size, const DialogueHomeScreen());
       await pumpAt(t, size, DialogueListScreen(region: 'R1', island: 'friends'));
+      // 회화를 열면 이름이 비어 있을 때 한 번 이름·성별 창(2026-11-04) — 「나중에」로 닫고 계속
+      resetLearnerPromptForTest();
       await pumpAt(t, size, DialogueScreen(dialogue: d));
+      final hasReader = find.byType(EpisodePlayPane).evaluate().isNotEmpty; // 넓은 화면은 리더가 바로 열린다
+      expect(find.text('회화 속 「나」 이름'), hasReader ? findsOneWidget : findsNothing);
+      if (hasReader) {
+        await t.tap(find.text('나중에'));
+        await t.pump(const Duration(milliseconds: 400));
+        expect(find.text('회화 속 「나」 이름'), findsNothing);
+      }
       await pumpAt(t, size, DialogueCardScreen(dialogue: d));
+      expect(find.text('이 말을 미얀마어로 해 보세요'), findsOneWidget); // 앞면 = 그림 + 한국어 뜻
       await t.tap(find.text('탭해서 확인'));
       await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('이 말을 미얀마어로 해 보세요'), findsNothing); // 뒷면
       await pumpAt(t, size, const Scaffold(body: SingleChildScrollView(child: AchievementDesk())));
       expect(t.takeException(), isNull);
     });

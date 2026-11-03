@@ -1,0 +1,45 @@
+// DB 업데이트 번호(version.json `db`) — 번들 번호와 저장 번호가 다르면 단어·회화를 전부 다시 채우고, 옛 키(db_seeded_v2·words_cliff_v1)는 지운다.
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:burmese_universe/data/db/app_database.dart';
+import 'package:burmese_universe/data/db/seed_loader.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('번들 version.json 의 db 번호를 읽는다', () async {
+    expect(await SeedLoader.bundledVersion(), greaterThanOrEqualTo(1));
+  });
+
+  test('옛 키만 있는 설치 → 번호 없음 → 다시 채우고 옛 키 제거, 같은 번호면 건너뜀', () async {
+    SharedPreferences.setMockInitialValues({'db_seeded_v2': true, 'words_cliff_v1': true});
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final loader = SeedLoader(db);
+    final bundled = await SeedLoader.bundledVersion();
+
+    await loader.seedIfNeeded();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt(SeedLoader.kDbVersionKey), bundled);
+    expect(prefs.containsKey('db_seeded_v2'), isFalse);
+    expect(prefs.containsKey('words_cliff_v1'), isFalse);
+    final words = await loader.wordCount();
+    final turns = await loader.turnCount();
+    expect(words, 1500);
+    expect(turns, 56);
+
+    // 번호가 다르면(앱 업데이트) 전부 다시 — 중복 없이 같은 수
+    await prefs.setInt(SeedLoader.kDbVersionKey, bundled - 1);
+    await loader.seedIfNeeded();
+    expect(await loader.wordCount(), words);
+    expect(await loader.turnCount(), turns);
+    expect(prefs.getInt(SeedLoader.kDbVersionKey), bundled);
+
+    // 같은 번호면 건너뜀(표를 비워 두고 불러도 그대로)
+    await db.delete(db.words).go();
+    await loader.seedIfNeeded();
+    expect(await loader.wordCount(), 0);
+  });
+}

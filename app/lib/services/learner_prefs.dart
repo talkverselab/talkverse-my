@@ -32,10 +32,10 @@ class LearnerPrefs {
   /// 화자 코드 → 목소리 성별. A = 학습자(프로필), C = 남성 조연, 그 밖(B·D) = 여성.
   static String voiceGender(String speaker) => speaker == 'A' ? gender.value : (speaker == 'C' ? 'male' : 'female');
 
-  /// 본문의 `{name}` 치환. 이름이 없으면 「○○」.
+  /// 본문의 `{name}` 치환. 이름이 없으면 「나」(○○ 같은 빈 자리표시는 쓰지 않는다 — 사용자 지시 2026-11-04. 이름은 회화를 열 때 `ensureLearnerName` 이 묻는다).
   static String fill(String text, {bool ko = false}) {
     if (!text.contains('{')) return text;
-    final n = name.value.isNotEmpty ? name.value : '○○';
-    return text.replaceAll('{name}', n).replaceAll(RegExp(r'\{(country|city|lang)\}'), '○○');
+    final n = name.value.isNotEmpty ? name.value : '나';
+    return text.replaceAll('{name}', n).replaceAll(RegExp(r'\s?\{(country|city|lang)\}'), '');
   }
 }

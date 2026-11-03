@@ -93,6 +93,9 @@ class UserMemos extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+  /// 테스트용(메모리 DB 등 임의 연결).
+  AppDatabase.forTesting(super.e);
+
   @override
   int get schemaVersion => 2;
 

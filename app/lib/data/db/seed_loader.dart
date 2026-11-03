@@ -8,28 +8,38 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_database.dart';
 
 class SeedLoader {
-  // v1: 초기 시드 (L1 샘플 대화 + 빈도 단어 + 핵심 동사)
-  static const _kSeededKey = 'db_seeded_v2'; // v2: 독음(rd) + 회화 초안
-  static const _kWordsKey = 'words_cliff_v1'; // 빈도 단어 = 절벽 1,500단어
+  /// DB 업데이트 번호(2026-11-04, 일본어앱 방식): 번들 `assets/data/version.json` 의 `db` 와 저장된 번호가 다르면 단어·회화 DB 를 전부 다시 채운다.
+  /// 데이터를 바꿀 때는 version.json 의 번호만 올린다. 옛 키(`db_seeded_v2`·`words_cliff_v1`)는 더 쓰지 않는다 —
+  /// 옛 키만 있고 번호가 없는 설치는 "다시 채워야 함"으로 보고 옛 키를 지운다.
+  static const kDbVersionKey = 'db_version';
+  static const _legacyKeys = ['db_seeded_v2', 'words_cliff_v1'];
 
   final AppDatabase db;
   SeedLoader(this.db);
 
   Future<void> seedIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
-    // 빈도 단어만 따로 다시 채운다(절벽 1,500단어로 교체 2026-11-03) — 회화 진행 기록은 그대로 둔다.
-    if (prefs.getBool(_kWordsKey) != true && prefs.getBool(_kSeededKey) == true) {
-      await _seedWords();
-      await prefs.setBool(_kWordsKey, true);
-    }
-    if (prefs.getBool(_kSeededKey) == true) return;
+    final bundled = await bundledVersion();
+    if (prefs.getInt(kDbVersionKey) == bundled) return;
 
     await _seedWords();
     await _seedVerbs();
     await _seedTurns();
 
-    await prefs.setBool(_kSeededKey, true);
-    await prefs.setBool(_kWordsKey, true);
+    await prefs.setInt(kDbVersionKey, bundled);
+    for (final k in _legacyKeys) {
+      if (prefs.containsKey(k)) await prefs.remove(k);
+    }
+  }
+
+  /// 번들 `assets/data/version.json` 의 `db`. 읽기 실패면 0.
+  static Future<int> bundledVersion() async {
+    try {
+      final j = json.decode(await rootBundle.loadString('assets/data/version.json')) as Map<String, dynamic>;
+      return (j['db'] as num).toInt();
+    } catch (_) {
+      return 0;
+    }
   }
 
   static String? _s(dynamic v) {

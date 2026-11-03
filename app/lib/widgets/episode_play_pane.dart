@@ -9,16 +9,21 @@ import '../core/theme.dart';
 import '../screens/dialogue_card_screen.dart';
 import '../services/achievement_service.dart';
 import '../services/art_service.dart';
+import '../services/content_sync.dart';
 import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import 'achievement_desk.dart';
 import 'glyph_sheet.dart';
+import 'learner_setup_dialog.dart';
+import 'lemma_chips.dart';
 
 /// 「모든 문장 듣기」 재생 패널 — 일본어앱 Grok UXUI 시안 02 「만화책 읽기형」을 옮김(2026-11-02, 일본어앱 `data/review/uxui/sian_02.md`).
 ///
 /// 장면 컷이 주인공. 아이패드(가로 720 이상): 왼쪽 = 대화 스크립트 목록(번호·화자·미얀마어·독음·한국어), 오른쪽 = 큰 장면 컷 + 현재 문장 캡션.
 /// 컷 위 말풍선은 그리지 않는다(사용자 결정 2026-11-03) — 현재 턴 문장은 스크립트 강조와 컷 아래 캡션으로만.
+/// 회화 홈 「오늘의 컷」은 `SceneCut(bubble: true)` = 그림 **아래 띠**(화자 이름표 + 한 줄, 그림을 덮지 않음 — 2026-11-04).
+/// 회화를 열 때 학습자 이름이 비어 있으면 이름·성별을 한 번 묻는다(`ensureLearnerName`). 캡션·카드 뒷면에는 어절 칩(`LemmaChips`).
 /// 폰: 장면 컷이 위(화면 대부분), 스크립트가 아래. 하단 고정 컨트롤 = ▶ 재생 · 진행 슬라이더 · 속도 · 자막 단계(미얀마어/단어 뜻/독음/한국어).
 /// 스크립트 줄의 미얀마어를 탭하면 글자 조립 시트(`glyph_sheet.dart`, 시안 my-01 ①). 남/여 말투 칩은 성별판 데이터가 없어 숨김.
 /// 컷 전환은 400ms 페이드. 그림: 턴 `art`(장면 그림) → 핵심 단어 그림 → 장면 카드. 장면 그림은 나중에 JSON `art` 에 채운다.
@@ -51,7 +56,14 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
   @override
   void initState() {
     super.initState();
-    if (widget.autoPlay) WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      // 학습자(A) 대사가 있는데 이름이 없으면 먼저 묻는다(앱 켠 뒤 한 번, 「나중에」 가능)
+      await ensureLearnerName(context, needed: widget.dialogue.turns.any((t) => t.speaker == 'A' || t.tl.contains('{name}')));
+      if (!mounted) return;
+      setState(() {});
+      if (widget.autoPlay) _play();
+    });
   }
 
   @override
@@ -345,6 +357,7 @@ class _Caption extends StatelessWidget {
               if (showGloss && turn.gloss.isNotEmpty && turn.gloss != turn.tl) Text(turn.gloss, style: const TextStyle(fontSize: 12, color: AppColors.ai, fontWeight: FontWeight.w600)),
               if (showRd && turn.rd.isNotEmpty) Text(LearnerPrefs.fill(turn.rd, ko: true), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               if (showKo) Padding(padding: const EdgeInsets.only(top: 2), child: Text(LearnerPrefs.fill(turn.ko, ko: true), style: const TextStyle(fontSize: 13.5, color: AppColors.sumiLight, height: 1.35))),
+              if (turn.lemmas.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: LemmaChips(turn: turn, compact: !wide)),
             ]),
           ),
           IconButton(onPressed: onSpeak, icon: const Icon(Icons.volume_up, color: AppColors.beni, size: 26)),
@@ -452,13 +465,18 @@ class _ControlBar extends StatelessWidget {
   }
 }
 
-/// 장면 컷: 장면 그림 → 단어 그림 → 장면 카드. 둥근 틀, 컷 전환 400ms 페이드. 말풍선 오버레이는 없음(사용자 결정 2026-11-03).
+/// 장면 컷: 장면 컷(uk) → 턴 그림 → 단어 그림 → 장면 카드. 둥근 틀, 컷 전환 400ms 페이드. 말풍선 오버레이는 없음(사용자 결정 2026-11-03).
+/// `bubble` 이면 현재 대사를 그림 **아래 띠**(`_LineStrip`)로 — 그림을 덮지 않는다(2026-11-04, 회화 홈 「오늘의 컷」).
 class SceneCut extends StatelessWidget {
   final Dialogue dialogue;
   final DialogueTurn turn;
-  const SceneCut({super.key, required this.dialogue, required this.turn});
+  final bool bubble;
+  const SceneCut({super.key, required this.dialogue, required this.turn, this.bubble = false});
 
   Future<_ArtPick?> _pick() async {
+    // 1) 장면 컷(uk /art/my/scene, A·B 한 쌍당 1장) → 2) 턴 art → 3) 단어 그림 → 4) 장면 카드
+    final scene = await ArtService.instance.sceneCut(dialogue.id, turn.num, large: true);
+    if (scene != null) return _ArtPick(scene, null);
     if (turn.art != null) return _ArtPick(turn.art!, null);
     for (final w in turn.pictureWords) {
       final u = await ArtService.instance.urlFor(w);
@@ -472,38 +490,69 @@ class SceneCut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final me = turn.speaker == 'A';
     return FutureBuilder<_ArtPick?>(
       key: ValueKey('${dialogue.id}:${turn.num}'),
       future: _pick(),
       builder: (context, snap) {
         final p = snap.data;
-        return AnimatedSwitcher(
+        final pic = Stack(fit: StackFit.expand, children: [
+          if (p == null)
+            _SceneCard(dialogue: dialogue, turn: turn)
+          else
+            Image(image: artProvider(p.url), fit: p.word == null ? BoxFit.cover : BoxFit.contain, errorBuilder: (_, _, _) => _SceneCard(dialogue: dialogue, turn: turn)),
+          if (p?.word != null)
+            Positioned(
+              left: 10,
+              bottom: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.washi.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.line)),
+                child: Text(p!.word!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+              ),
+            ),
+        ]);
+        return LayoutBuilder(builder: (context, c) => AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           child: Container(
             key: ValueKey('${turn.num}:${p?.url}'),
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: AppColors.washiDeep, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(18), boxShadow: kCardShadow),
-            child: Stack(fit: StackFit.expand, children: [
-              if (p == null)
-                _SceneCard(dialogue: dialogue, turn: turn)
-              else
-                Image.network(p.url, fit: BoxFit.contain, errorBuilder: (_, _, _) => _SceneCard(dialogue: dialogue, turn: turn)),
-              if (p?.word != null)
-                Positioned(
-                  left: 10,
-                  bottom: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: AppColors.washi.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.line)),
-                    child: Text(p!.word!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
-                  ),
-                ),
-            ]),
+            child: bubble
+                ? Column(children: [
+                    Expanded(child: pic),
+                    _LineStrip(speaker: dialogue.speakerName(turn.speaker), me: me, text: LearnerPrefs.fill(turn.tl), small: c.maxHeight < 220),
+                  ])
+                : pic,
           ),
-        );
+        ));
       },
     );
   }
+}
+
+/// 그림 아래 대사 띠 — 화자 이름표(학습자 = 포인트색) + 한 줄. 그림을 덮지 않는다(일본어앱 `_LineStrip`).
+class _LineStrip extends StatelessWidget {
+  final String speaker;
+  final bool me;
+  final String text;
+  final bool small;
+  const _LineStrip({required this.speaker, required this.me, required this.text, this.small = false});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(12, small ? 6 : 8, 12, small ? 6 : 8),
+        decoration: const BoxDecoration(color: AppColors.washi, border: Border(top: BorderSide(color: AppColors.line))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            margin: const EdgeInsets.only(top: 3, right: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(color: me ? AppColors.beni : AppColors.ai, borderRadius: BorderRadius.circular(8)),
+            child: Text(speaker, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+          ),
+          Expanded(child: Text(text, maxLines: small ? 2 : 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: small ? 12.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35))),
+        ]),
+      );
 }
 
 class _ArtPick {

@@ -12,6 +12,12 @@ import 'learner_prefs.dart';
 /// 칸: tl = 미얀마어(데이터의 `es` 칸 — 템플릿에서 온 이름), gloss = 단어별 뜻(아직 없음), rd = 한글 독음, ko = 한국어.
 /// 화자: A = 학습자(남, 데이터 이름 민수) → 프로필 이름·성별, B = 수수(여, 데이터 성별 고정).
 /// 글자 조립 시트는 `widgets/glyph_sheet.dart`(시안 my-01 ①). 남/여 말투 칩(ခင်ဗျာ↔ရှင် 등)은 성별판 데이터가 없어 아직 숨김.
+/// 문장 어절 한 개(턴 `lemmas`, `tools/add_lemmas.py`): 표면형·기본형(미얀마어는 활용이 없어 = 표면형)·라틴 읽기(그림 단어 목록, 없으면 '').
+class Lemma {
+  final String surface, base, reading;
+  const Lemma(this.surface, this.base, this.reading);
+}
+
 class DialogueTurn {
   final int num;
   final String speaker; // A·B
@@ -23,6 +29,7 @@ class DialogueTurn {
   final List<String> tags;
   final String? art; // 장면 그림 URL(나중에 채움)
   final bool isNew; // 반전 턴(데이터 `twist`) — 지금은 표시만
+  final List<Lemma> lemmas; // 문장 어절(표면형·기본형·읽기) — 단어장 연결(2026-11-04)
   const DialogueTurn({
     this.isNew = false,
     required this.num,
@@ -34,6 +41,7 @@ class DialogueTurn {
     required this.note,
     required this.tags,
     this.art,
+    this.lemmas = const [],
   });
 
   factory DialogueTurn.fromL1(Map<String, dynamic> j) => DialogueTurn(
@@ -47,6 +55,7 @@ class DialogueTurn {
         isNew: j['twist'] == true,
         tags: (j['tags'] as List?)?.cast<String>() ?? const [],
         art: j['art'] as String?,
+        lemmas: [for (final l in (j['lemmas'] as List? ?? const [])) if (l is List && l.length >= 2) Lemma('${l[0]}', '${l[1]}', l.length > 2 ? '${l[2]}' : '')],
       );
 
   /// 그림 조회용 핵심 단어 후보: 미얀마어 문장의 낱말(우리 데이터는 낱말 사이를 띄어 쓴다). 긴 것부터.
