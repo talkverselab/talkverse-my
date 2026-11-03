@@ -39,7 +39,7 @@ void main() {
     await AppLangPrefs.load();
     await LearnerPrefs.load();
     await AchievementService.instance.load();
-    await t.pumpWidget(const GermanUniverseApp());
+    await t.pumpWidget(const GermanUniverseApp());  // syncFirst=false — 그림 내려받기 화면은 실기기에서 확인
     await wait(t, 1500);
     await shot(t, '01_home_wide');
 
@@ -55,6 +55,12 @@ void main() {
 
     await t.tap(find.text('인사·소개').first);
     await wait(t, 1500);
+    // 이름이 비어 있으면 회화를 열 때 이름·성별 창(2026-11-04 ⑥) — 찍고 「나중에」
+    if (find.text('나중에').evaluate().isNotEmpty) {
+      await shot(t, '04a_name_dialog');
+      await t.tap(find.text('나중에').first);
+      await wait(t, 600);
+    }
     await shot(t, '04_reader');
 
     await t.tap(find.text('재생').first);
@@ -64,7 +70,7 @@ void main() {
     await t.tap(find.byTooltip('그림 카드(글자 없이)'));
     await wait(t, 1500);
     await shot(t, '06_card_front');
-    await t.tap(find.text('탭해서 확인'));
+    await t.tap(find.text('이 말을 미얀마어로 해 보세요'));  // 앞면 = 그림 + 한국어 뜻(2026-11-04 ②), 탭 → 뒷면
     await wait(t, 800);
     await shot(t, '07_card_back');
     await t.pageBack();
