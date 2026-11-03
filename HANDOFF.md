@@ -35,6 +35,7 @@
 6. 회화 작성 허가(④) — 풀리면 150편·R1~R3 상한 안에서(`app/docs/DIALOGUE_RULES_MY.md` §편수·레벨 상한), `LANG_APP_REPLICATE_PROMPT.md` §12 + Gemini 검수(DIALOGUE_RULES_MY.md).
 
 ## 다음 세션이 할 일
+- **2026-11-04 일본어앱 8가지 변경 이식**(`LANG_APP_REPLICATE_PROMPT.md` §5-1, 원본 ja 9962316): ①오늘의 컷 띠 ②카드 앞면 한국어 ③레마 칩·`missing_lemmas.csv`(→ uk 세션) ④시작 때 그림 내려받기 ⑤`version.json` DB 번호 ⑥이름 묻기 ⑦`_f` 컷 코드 — 이 세션이 진행. **⑧ 조연 캐릭터 시트는 Grok 대기(사용자 지시 11-03)로 보류** — 풀리면 수수·메·코코·조 외 반복 조연(찻집 주인·택시 기사·상인 등)을 시트 2장으로 Grok 요청(한자 세션 경유, `chars_my_v1.jpg` 첨부).
 - 위 1번이 끝나면 iOS 재업로드 → `security cms -D -i Payload/Runner.app/embedded.mobileprovision | grep applesignin` 확인.
 - 장면 컷(편당 4장)은 회화 approved 뒤 — 한자 세션 경유 Grok 요청(캐릭터 시트 첨부, 말풍선·글자 없음).
 - 남/여 말투 칩은 성별판 데이터가 생기면 켠다(지금 숨김).
