@@ -27,7 +27,7 @@ void main() {
     expect(prefs.containsKey('words_cliff_v1'), isFalse);
     final words = await loader.wordCount();
     final turns = await loader.turnCount();
-    expect(words, 1500);
+    expect(words, 1519); // 절벽 1,500 + uk 세션 보충 19(rank 3001~)
     expect(turns, 56);
 
     // 번호가 다르면(앱 업데이트) 전부 다시 — 중복 없이 같은 수
