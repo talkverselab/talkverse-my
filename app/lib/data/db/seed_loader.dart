@@ -10,12 +10,18 @@ import 'app_database.dart';
 class SeedLoader {
   // v1: 초기 시드 (L1 샘플 대화 + 빈도 단어 + 핵심 동사)
   static const _kSeededKey = 'db_seeded_v2'; // v2: 독음(rd) + 회화 초안
+  static const _kWordsKey = 'words_cliff_v1'; // 빈도 단어 = 절벽 1,500단어
 
   final AppDatabase db;
   SeedLoader(this.db);
 
   Future<void> seedIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
+    // 빈도 단어만 따로 다시 채운다(절벽 1,500단어로 교체 2026-11-03) — 회화 진행 기록은 그대로 둔다.
+    if (prefs.getBool(_kWordsKey) != true && prefs.getBool(_kSeededKey) == true) {
+      await _seedWords();
+      await prefs.setBool(_kWordsKey, true);
+    }
     if (prefs.getBool(_kSeededKey) == true) return;
 
     await _seedWords();
@@ -23,6 +29,7 @@ class SeedLoader {
     await _seedTurns();
 
     await prefs.setBool(_kSeededKey, true);
+    await prefs.setBool(_kWordsKey, true);
   }
 
   static String? _s(dynamic v) {
@@ -55,6 +62,7 @@ class SeedLoader {
         cefr: Value(_s(row[8])),
       ));
     }
+    await db.delete(db.words).go(); // 옛 목록(손으로 만든 108개)이 남지 않게
     await db.batch((b) => b.insertAllOnConflictUpdate(db.words, batch));
   }
 

@@ -25,7 +25,8 @@
 
 - **⛔ 콘텐츠 생성 금지(사용자 지시 2026-11-02, talkverse.uk 세션 전달)**: 회화·단어·예문·문법 설명·음성·그림 등 새 학습 콘텐츠를 만들거나 다시 쓰지 않는다. R1 56턴은 draft 그대로 두고 늘리지 않는다. 허용 = 저작권 정리·버그 수정·문서·빌드·로그인/동기화 연결. 해제는 사용자 지시로.
 
-- 생성기 **`tools/content_my.py`** 가 `assets/data/**`(회화 `dialogues/L1.json`·`_meta.json`, 표현 포인트 `grammar/lesson1.json`, 단어 `vocab/travel_words.json`·`travel_expressions.json`, 빈도 `freq/lang_es_top.csv`) 를 쓴다. 콘텐츠를 고치려면 이 스크립트를 고치고 다시 실행(`python3 tools/content_my.py`).
+- 생성기 **`tools/content_my.py`** 가 `assets/data/**`(회화 `dialogues/L1.json`·`_meta.json`, 표현 포인트 `grammar/lesson1.json`, 단어 `vocab/travel_words.json`·`travel_expressions.json`, 빈도 `freq/lang_es_top.csv` 는 제외) 를 쓴다.
+- **빈도 단어 = 절벽 1,500단어**(2026-11-03, 사용자 지시): `assets/data/freq/lang_es_top.csv` 는 그림 단어 목록(`talkversehanja` `talkverse_art/words/my.csv`)과 같은 1,500단어 + 빈도(백만 분율)·누적%·구간(R1~R5). 원본 빈도표는 `corpus/freq_my.tsv`(git 제외, PC `D:\api_db\talkverse_my\`). 이미 설치된 앱은 `words_cliff_v1` 키로 단어만 한 번 다시 채운다(회화 기록 유지). 콘텐츠를 고치려면 이 스크립트를 고치고 다시 실행(`python3 tools/content_my.py`).
 - 등장인물 A 민수(한국인 학습자·남) · B 수수(미얀마 현지인·여). 표준 미얀마어 구어(양곤), 1인칭은 화자 성별에 맞춰 ကျွန်တော်/ကျွန်မ.
 - **회화는 공통 원칙** https://talkverse.uk/talkverse/dialogue-rules/ (2026-11-02 확정) 을 따른다 — 미얀마어 특이점(독음 표기표·턴 길이·변이·성별판)은 `docs/DIALOGUE_RULES_MY.md`. 바꾼 뒤 `python3 tools/check_dialogues.py`(오류 0 이어야 함) → `python3 tools/make_review_prompts.py` → Grok·Gemini 교차 검수는 사용자가 붙여 넣고 결과를 `docs/review/` 에 저장(세션에 두 모델 키 없음). 원어민 검수 전까지 편 `status: draft`.
 - **저작권(사용자 지시 2026-11-02)**: 교재·자막 등 출판물 문장을 앱·저장소에 넣지 않는다. 책 이름·출처도 파일·커밋에 쓰지 않는다. 코퍼스는 빈도·순위 통계만. 참고 자료는 저장소 밖에 둔다.
