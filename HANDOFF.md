@@ -23,7 +23,7 @@
 - `3df0220` 아이패드 두 화면 + 시안 02 리더(인도네시아어앱 1차 복제 기준): `core/pane.dart`, `services/dialogue_service.dart`(L1.json 을 읽기만), `learner_prefs`·`achievement_service`·`art_service`(art/my, 낱말 단위), `screens/dialogue_screen`·`dialogue_card_screen`, `widgets/episode_play_pane`·`achievement_desk`, `integration_test/dialogue_pane_test.dart`·`tools/pane_shots.py`.
 - `68f125a` 글자 조립 시트: `services/my_script.dart`(음절 분리·조각 분류 표)·`widgets/glyph_sheet.dart`, 리더 미얀마어 글자 탭 → 시트, 「본 글자」 성과 기록. 겹자음(မင်္ဂ·ကိစ္စ·ဒုက္ခ)은 한 카드. A(학습자) 목소리 남자 고정(데이터 A 대사가 남성 말투 — 성별판 데이터가 생기면 프로필 성별로).
 - `599d764` 스크린샷에서 찾은 것: 프로필 ListTile Material 단언, 템플릿 잔재 문구(¡Hola!·PRINCIPIANTE·Minjun & Lucía·Día·rr·turn), 빈 「핵심 동사」 카드 숨김.
-- 절벽(공개 자막 텍스트 260만 줄 기준, 누적 50/60/70/80%): R1 1~42 · R2 43~72 · R3 73~162 · R4 163~486위, 그 뒤 R5 — `app/docs/DIALOGUE_RULES_MY.md` §절벽.
+- 절벽(공개 자막 텍스트 260만 줄 기준, 누적 50/60/70/80%): R1 1~54 · R2 55~72 · R3 73~162(누적 55/60/70%), 그 뒤 EXT(R3 밖 보충) — `app/docs/DIALOGUE_RULES_MY.md` §절벽.
 
 ## 사용자가 할 일 / 결정 대기
 1. **Sign in with Apple capability** — 업로드된 IPA 서명에 `com.apple.developer.applesignin` 이 **빠져 있다**(프로파일에 없음 — 한자 앱과 같은 원인). 개발자 포털 → Identifiers → `com.talkverse.my` → Sign in with Apple 켜기(Services ID 는 "Group with existing primary"). 그 뒤 `bash app/tools/ios_release.sh` 다시(새 빌드 번호). 그 전 TestFlight 판에서 Apple 로그인은 실패, 구글·카카오·네이버·이메일은 정상.
@@ -31,7 +31,7 @@
 3. GitHub `talkverselab/talkverse-my`(공개) 생성 여부 — 만들면 push + 리포 시크릿 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS`(값은 Doppler) → 앱 안 「앱 업데이트」 동작.
 4. 평생 이용권으로 잠글 범위(없음 / R2 이상) + 스토어 상품 등록(iOS `com.talkverse.my.lifetime` / Android `lang_my`).
 5. 결제 화면 혜택 줄 「R2~R4」 → 「R2~R3」(사용자 결정 2026-11-03, 커밋됨 — 다음 빌드에 반영, 아직 Zealot·TestFlight 에는 옛 문구).
-5-1. 그림 단어 level `R5`(487위 이후) 표기를 그대로 둘지.
+5-1. (해결) 그림 단어 level = R1~R3 + EXT.
 6. 회화 작성 허가(④) — 풀리면 150편·R1~R3 상한 안에서(`app/docs/DIALOGUE_RULES_MY.md` §편수·레벨 상한), `LANG_APP_REPLICATE_PROMPT.md` §12 + Gemini 검수(DIALOGUE_RULES_MY.md).
 
 ## 다음 세션이 할 일
