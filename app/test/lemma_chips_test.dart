@@ -38,15 +38,15 @@ void main() {
     await db.close();
   });
 
-  test('L1.json 턴에 lemmas 가 있고 기본형 = 표면형', () {
+  test('L1.json 턴에 lemmas 가 있고 기본형은 표면형(어절) 안의 조각', () {
     final turns = DialogueService.instance.all.expand((d) => d.turns).toList();
     expect(turns.every((t) => t.lemmas.isNotEmpty), isTrue);
     for (final l in turns.expand((t) => t.lemmas)) {
-      expect(l.base, l.surface);
+      expect(l.surface.contains(l.base), isTrue, reason: '기본형이 어절 밖: ${l.base} ∉ ${l.surface}');
       expect(l.base.contains(RegExp(r'[။၊…\s]')), isFalse, reason: '문장부호가 토큰에 남음: ${l.base}');
     }
     final first = DialogueService.instance.all.first.turns.first;
-    expect(first.lemmas.map((l) => l.surface), first.tl.replaceAll(RegExp(r'[။၊…]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty));
+    expect(first.lemmas.map((l) => l.surface).toSet().toList(), first.tl.replaceAll(RegExp(r'[။၊…]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList());
   });
 
   test('WordService.byLemmas — 있는 말만, 중복은 순위 높은 것', () async {

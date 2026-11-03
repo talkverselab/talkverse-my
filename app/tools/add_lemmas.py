@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """회화 턴마다 `lemmas`([표면형, 기본형, 읽기]) 를 채운다 — 문장 레마 ↔ 단어장 연결(2026-11-04, 일본어앱 add_lemmas.py 의 미얀마어판).
 
-미얀마어는 활용이 없으므로 토큰 = `es` 를 공백으로 나눈 어절(미얀마 문장부호 ။ ၊ … 와 ASCII 문장부호 제거), 기본형 = 표면형,
+미얀마어는 활용이 없으므로 토큰 = `es` 를 공백으로 나눈 어절(미얀마 문장부호 ။ ၊ … 와 ASCII 문장부호 제거). 어절이 단어장 표제어가 아니면
+조사·종결·보조 표지(ပါ·တယ်·က·တာ …, 단어장에 있는 것만)를 끝에서 떼어 표제어 조각 여러 개로 나눈다(ပေးပါ → ပေး+ပါ, လာတာပါ → လာ+တာ+ပါ).
 읽기 = 그림 단어 목록(talkversehanja `talkverse_art/words/my.csv` 의 `reading`, 라틴 전사). 목록에 없는 어절은 읽기 ''.
 단어장(앱 Drift `words` 표 = `assets/data/freq/lang_es_top.csv`)에 없는 레마는 빈도순으로 `<git 루트>/data/review/write/missing_lemmas.csv`
 (uk 세션에 넘기는 목록). 회화 본문(es·rd·ko·tags·twist·flags)은 건드리지 않고 `lemmas` 만 더한다.
@@ -43,9 +44,39 @@ def tokens(text: str):
     return out
 
 
-def lemmas_for(text: str, readings: dict):
-    """한 턴의 lemmas: [[표면형, 기본형(=표면형), 읽기]]"""
-    return [[w, w, readings.get(w, "")] for w in tokens(text)]
+# 어절 끝에 붙는 조사·종결·보조 표지(단어장에 있는 것만 뗀다). 긴 것부터.
+_PEEL = sorted(["ပါတယ်", "မလား", "မလဲ", "သလား", "တယ်", "မယ်", "ပါ", "ဘူး", "လား", "လဲ", "တာ", "ပြီ", "ပြီး", "နေ", "တဲ့", "ရင်", "လို့", "မှာ",
+                "ကို", "က", "နဲ့", "တော့", "ပဲ", "လေ", "နော်", "ခဲ့", "ချင်", "နိုင်", "ရ", "ကြ", "လိုက်", "ထား", "ပေး", "သွား", "ဖို့", "တွေ",
+                "ရဲ့", "မှ", "လည်း", "ပေါ့", "ကြည့်", "မယ့်", "ရော", "ဆို", "ဆိုရင်"], key=len, reverse=True)
+
+
+def segment(w: str, known: set, depth: int = 0):
+    """어절 → 단어장 표제어 조각. 어절 자체가 표제어면 그대로, 아니면 끝에서 조사·종결 표지를 떼어 본다(앞부분도 표제어여야 함).
+    부정 접두 မ 도 뗀다. 못 나누면 None."""
+    if w in known:
+        return [w]
+    if depth > 5:
+        return None
+    for s in _PEEL:
+        if s in known and w.endswith(s) and len(w) > len(s):
+            head = segment(w[: -len(s)], known, depth + 1)
+            if head:
+                return head + [s]
+    if w.startswith("မ") and "မ" in known and len(w) > 1:
+        rest = segment(w[1:], known, depth + 1)
+        if rest:
+            return ["မ"] + rest
+    return None
+
+
+def lemmas_for(text: str, readings: dict, known: set = frozenset()):
+    """한 턴의 lemmas: [[표면형(어절), 기본형(표제어 조각), 읽기]] — 어절이 표제어가 아니면 조사·종결 표지를 떼어 여러 줄로."""
+    out = []
+    for w in tokens(text):
+        parts = segment(w, known) or [w]
+        for part in parts:
+            out.append([w, part, readings.get(part, "")])
+    return out
 
 
 def load_readings(path: Path | None = None, fallback_doc: dict | None = None) -> dict:
@@ -90,7 +121,7 @@ def run(dialogue: Path = DIALOGUE, words_csv: Path | None = None, verbose: bool 
     changed = False
     for ep in doc.get("episodes", []):
         for t in ep.get("turns", []):
-            ls = lemmas_for(t.get("es") or "", readings)
+            ls = lemmas_for(t.get("es") or "", readings, known)
             for _, base, _ in ls:
                 total += 1
                 if base in known:
