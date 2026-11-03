@@ -14,7 +14,7 @@
 | ① 캐릭터 | v1 통과 2026-11-03 — `data/review/art/chars_my_v1.jpg`, 인물표 `CHARACTERS.md`(수수·메·코코·조·학습자 남/여, 포인트색 오커 #A8861C) |
 | ② UX | 시안 my-01(글, 이 세션 작성) + 그림 my-02 통과 2026-11-03 — `data/review/uxui/sian_my_01.md`·`sian_my_02.jpg`. **장면 컷 말풍선 없음**(사용자 결정) |
 | ③ 아이패드 빌드 | 완료 — 두 화면(레일·왼쪽 목록·오른쪽 상세), 시안 02 리더, 그림 카드, 성과 데스크, 학습자 프로필, **글자 조립 시트**, 로그인·이용권. 시뮬레이터 스크린샷 9장 넘침 0(스크래치, 커밋 안 함) |
-| ④ 회화 | **작성 금지 유지**(사용자 지시) — R1 7편 56턴 draft 그대로. 풀리면 **앱 전체 150편·R1~R3 만**(소수언어 정책 2026-11-03, R3 = 73~162위) |
+| ④ 회화 | **작성 금지 유지**(사용자 지시) — R1 7편 56턴 draft 그대로. 풀리면 **앱 전체 150편·R1~R3 만**(소수언어 정책 2026-11-03, R3 = 61~122위, 일본어 방식) |
 | 그림 단어 | `talkverselab/talkversehanja` 3db90f1 `talkverse_art/words/my.csv`(1,500)·`my_food.csv`(50) → `/art/my/manifest` 533개(다른 언어 그림 개념 공유), 나머지는 uk 세션 대기열 |
 
 ## 이번에 만든 것(커밋 순)
@@ -23,7 +23,7 @@
 - `3df0220` 아이패드 두 화면 + 시안 02 리더(인도네시아어앱 1차 복제 기준): `core/pane.dart`, `services/dialogue_service.dart`(L1.json 을 읽기만), `learner_prefs`·`achievement_service`·`art_service`(art/my, 낱말 단위), `screens/dialogue_screen`·`dialogue_card_screen`, `widgets/episode_play_pane`·`achievement_desk`, `integration_test/dialogue_pane_test.dart`·`tools/pane_shots.py`.
 - `68f125a` 글자 조립 시트: `services/my_script.dart`(음절 분리·조각 분류 표)·`widgets/glyph_sheet.dart`, 리더 미얀마어 글자 탭 → 시트, 「본 글자」 성과 기록. 겹자음(မင်္ဂ·ကိစ္စ·ဒုက္ခ)은 한 카드. A(학습자) 목소리 남자 고정(데이터 A 대사가 남성 말투 — 성별판 데이터가 생기면 프로필 성별로).
 - `599d764` 스크린샷에서 찾은 것: 프로필 ListTile Material 단언, 템플릿 잔재 문구(¡Hola!·PRINCIPIANTE·Minjun & Lucía·Día·rr·turn), 빈 「핵심 동사」 카드 숨김.
-- 절벽(공개 자막 텍스트 260만 줄 기준, 누적 50/60/70/80%): R1 1~54 · R2 55~72 · R3 73~162(누적 55/60/70%), 그 뒤 EXT(R3 밖 보충) — `app/docs/DIALOGUE_RULES_MY.md` §절벽.
+- 절벽(공개 자막 텍스트 260만 줄 기준, 누적 50/60/70/80%): R1 1~47 · R2 48~60 · R3 61~122(누적 55/60/70%, 일본어 방식), 그 뒤 EXT(R3 밖 보충) — `app/docs/DIALOGUE_RULES_MY.md` §절벽.
 
 ## 사용자가 할 일 / 결정 대기
 1. **Sign in with Apple capability** — 업로드된 IPA 서명에 `com.apple.developer.applesignin` 이 **빠져 있다**(프로파일에 없음 — 한자 앱과 같은 원인). 개발자 포털 → Identifiers → `com.talkverse.my` → Sign in with Apple 켜기(Services ID 는 "Group with existing primary"). 그 뒤 `bash app/tools/ios_release.sh` 다시(새 빌드 번호). 그 전 TestFlight 판에서 Apple 로그인은 실패, 구글·카카오·네이버·이메일은 정상.
