@@ -2,7 +2,7 @@
 """미얀마어유니버스 콘텐츠 생성기 — assets/data/ 의 회화·표현 포인트·주제 단어 파일을 쓴다(빈도 단어는 절벽 1,500단어 — 이 파일이 쓰지 않음).
 
 모든 문장·단어는 자체 제작(표준 미얀마어 구어, 양곤). 출판물·자막 원문을 넣지 않는다.
-  python3 tools/content_my.py        # app 폴더에서 실행 → assets/data/** 덮어씀
+  python3 tools/content_my.py        # app 폴더에서 실행 → assets/data/** 덮어씀 (마지막에 tools/add_lemmas.py 로 턴 `lemmas` 를 채움)
 칸 이름은 템플릿 그대로: 대상어 = `es`(회화) / `tx`(단어) / `tl`(표현 포인트), `rd` = 한글 독음, `ko` = 뜻.
 """
 import csv
@@ -247,6 +247,9 @@ def main():
     # 빈도 단어(freq/lang_es_top.csv)는 2026-11-03 부터 절벽 1,500단어 — 이 생성기는 쓰지 않는다(app/CLAUDE.md §3).
     write_json(DATA / "audio_manifest.json", {"words": {}})
     print(f"회화 {len(episodes)}편 {total}턴 · 표현 포인트 {len(PATTERNS)} · 단어 {sum(len(t[3]) for t in THEMES)}")
+    # 문장 레마(턴 `lemmas`) — L1.json 을 다시 썼으니 반드시 뒤따라 채운다(tools/add_lemmas.py, 2026-11-04). 본문은 바꾸지 않는다.
+    import add_lemmas
+    add_lemmas.run(DATA / "dialogues/L1.json")
 
 
 if __name__ == "__main__":
