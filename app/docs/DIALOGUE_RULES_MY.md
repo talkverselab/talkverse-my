@@ -55,6 +55,7 @@
 - 지금 R1 7편(draft)은 `twist` 태그만 있고 `twist_type` 이 없다 — 회화 작업이 풀리면 붙인다(그때 chaos 비율 맞춤).
 - 장면 그림 = A·B 대화 한 쌍당 1컷, 말풍선·글자 없음, 인물 기준 그림(`data/review/art/chars_my_v1.jpg`, 주인공+조연) 첨부.
 - **Grok 대기(사용자 지시 2026-11-03)**: 사용자가 따로 지시할 때까지 Grok 작업을 시작하지 않는다. M4 Grok 은 새 계정(원본 `~/chrome-grok`, 9222 — 프로젝트·챗·GitHub 커넥터 없음, 옛 계정은 11/9 까지 한도). 시작할 때: ① 쿠키를 M4 안에서 `~/chrome-grok` 에서 다시 복사 ② 샘플 1~2개 먼저 ③ 결과를 PushNotification 으로 통과 요청 ④ 통과 뒤 본작업.
+- **Grok 요청문 작성법**(중국어앱 정리, 2026-11-03): `/Users/talkverse/talkverse/GROK_PROMPT_GUIDE.md` — 전문가 모델·편마다 새 방·답은 30초 뒤 다시 받기, 재작성 = 판정 말고 재작성·카오스/재미/심쿵 맨 위·모든 줄 새로·한 줄 출력 고정, 받은 재작성은 리뷰(너무 깎음·문장부호 삭제·가게 직원 반말·논리 깨짐·좋은 심쿵 줄 삭제), 컷 = 시트+시안 첨부·조연 외모 고정·글자 없는 간판·컷마다 한 요청·접촉 시트로 리뷰. 틀 = `~/talkverse/zh/tools/`(prompts/rewrite_grok.md·rewrite_request.py·scene_prompts.py·grok_*.py)를 복사해 언어 코드만 바꾼다.
 - Grok·Gemini: 이 앱은 그림 요청을 한자 세션 경유로 한다. 직접 써야 할 때는 M4 `~/chrome-grok-my`(쿠키 복사는 M4 안에서)·자기 포트(`GROK_CHROME_PORTS.md`)·M6 에서 ssh 터널 — 상세 `/Users/talkverse/talkverse/GROK_M4_LOGIN.md`. 사용자 지시가 있을 때만 켜고, 탭은 건마다 닫고, 끝나면 Chrome 도 끈다.
 
 ## 절벽 재산출 (2026-11-03, talkverse.uk 요청 — 사이트 /cliff/18/ 용)
