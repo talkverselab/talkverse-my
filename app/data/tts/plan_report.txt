@@ -1,2 +1,2 @@
-계획 생성 150편(손으로 고친 것 유지 0) · 조각 1814 · 감정 neutral=893 surprised=159 flustered=150 cheerful=130 polite=110 gentle=73 tsukkomi=65 shy=61 teasing=60 amused=43 shout=41 annoyed=12 sad=9 worried=8
+계획 생성 150편(손으로 고친 것 유지 0) · 조각 1817 · 감정 neutral=896 surprised=159 flustered=150 cheerful=130 polite=110 gentle=73 tsukkomi=65 shy=61 teasing=60 amused=43 shout=41 annoyed=12 sad=9 worried=8
 학습자 성별 말 없음
