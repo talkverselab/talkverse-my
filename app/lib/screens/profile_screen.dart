@@ -148,17 +148,6 @@ class ProfileScreen extends StatelessWidget {
           const BandDivider(),
           const SizedBox(height: 12),
           const Center(child: SolMark(size: 28)),
-          const SizedBox(height: 6),
-          Center(
-            child: Text(
-              'Übung macht den Meister',
-              style: TextStyle(
-                color: AppColors.tintaLight,
-                fontSize: 11,
-                letterSpacing: 3,
-              ),
-            ),
-          ),
           const SizedBox(height: 32),
         ],
       ),
