@@ -1,0 +1,147 @@
+{
+ "id": "r1_life_c2",
+ "region": "R1",
+ "island": "life",
+ "kind": "chat",
+ "title": "케이크 상자가 비었다",
+ "emoji": "🎂",
+ "scene": "메신저 — 냉장고에 둔 생일 케이크, 코코가 답이 없다",
+ "speakers": {
+  "A": "{name}",
+  "B": "ကိုကို"
+ },
+ "register": "chat",
+ "twist": 6,
+ "twist_type": "ignore",
+ "flags": [],
+ "purpose": [
+  "friends",
+  "home"
+ ],
+ "domain": [
+  "life"
+ ],
+ "variant": "my_MM",
+ "status": "draft",
+ "goal": "~နော် 확인 · ~အထိ 까지 · ~ပြီလား 완료",
+ "expressions": [
+  "အင်း",
+  "ဖတ်ပြီလား"
+ ],
+ "turns": [
+  {
+   "num": 1,
+   "speaker": "A",
+   "my": "ရေခဲသေတ္တာ ထဲ ကိတ် ရှိတယ်နော်။",
+   "rd": "예게띳따 테 께잇 시데노.",
+   "ko": "냉장고에 케이크 있지?",
+   "note": null,
+   "tags": [
+    "expr:နော်"
+   ],
+   "new": [
+    "ကိတ်"
+   ],
+   "ui": "bubble",
+   "at": "21:30"
+  },
+  {
+   "num": 2,
+   "speaker": "B",
+   "my": "ရှိတယ်။ ဘာလဲ။",
+   "rd": "시데. 바레.",
+   "ko": "있어. 왜.",
+   "note": null,
+   "tags": [],
+   "new": [],
+   "ui": "bubble",
+   "at": "21:31"
+  },
+  {
+   "num": 3,
+   "speaker": "A",
+   "my": "ငါ့ မွေးနေ့ ကိတ်။ မနက်ဖြန် အထိ ထားမယ်။",
+   "rd": "응아 뭬네 께잇. 마넷판 아티 타메.",
+   "ko": "내 생일 케이크. 내일까지 둘 거야.",
+   "note": null,
+   "tags": [],
+   "new": [
+    "မွေးနေ့",
+    "အထိ"
+   ],
+   "ui": "bubble",
+   "at": "21:32"
+  },
+  {
+   "num": 4,
+   "speaker": "B",
+   "my": "အင်း။ သိပြီ။",
+   "rd": "인. 띠비.",
+   "ko": "응. 알았어.",
+   "note": null,
+   "tags": [
+    "expr:အင်း"
+   ],
+   "new": [],
+   "ui": "bubble",
+   "at": "21:33"
+  },
+  {
+   "num": 5,
+   "speaker": "A",
+   "my": "ကိုကို… ကိတ်ဘူး ဗလာ ဖြစ်နေတယ်။",
+   "rd": "꼬꼬… 께잇부 발라 핏네데.",
+   "ko": "코코… 케이크 상자가 비어 있어.",
+   "note": "ဗလာ = 빈",
+   "tags": [],
+   "new": [
+    "ဗလာ"
+   ],
+   "ui": "bubble",
+   "at": "23:10"
+  },
+  {
+   "num": 6,
+   "speaker": "A",
+   "my": "ဖတ်ပြီလား။",
+   "rd": "팟빌라.",
+   "ko": "읽었어?",
+   "note": "읽씹",
+   "tags": [
+    "twist"
+   ],
+   "new": [
+    "ဖတ်"
+   ],
+   "ui": "bubble",
+   "at": "23:11",
+   "read": false
+  },
+  {
+   "num": 7,
+   "speaker": "A",
+   "my": "ကိုကို။",
+   "rd": "꼬꼬.",
+   "ko": "코코.",
+   "note": null,
+   "tags": [],
+   "new": [],
+   "ui": "bubble",
+   "at": "23:40",
+   "read": false
+  },
+  {
+   "num": 8,
+   "speaker": "B",
+   "my": "မွေးနေ့ မင်္ဂလာပါ။",
+   "rd": "뭬네 밍글라바.",
+   "ko": "생일 축하해.",
+   "note": null,
+   "tags": [],
+   "new": [],
+   "ui": "bubble",
+   "at": "07:00",
+   "stamp": "🎂"
+  }
+ ]
+}
