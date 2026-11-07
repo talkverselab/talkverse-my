@@ -7,14 +7,23 @@ class LearnerPrefs {
   LearnerPrefs._();
   static const _kName = 'learner_name';
   static const _kGender = 'learner_gender'; // male | female
+  static const _kReadingAid = 'reading_aid_show';
 
   static final ValueNotifier<String> name = ValueNotifier('');
   static final ValueNotifier<String> gender = ValueNotifier('male');
+  /// 읽기 보조(회화 한글 독음·단어 타일 읽기) — 기본 **미표시**(일본어앱 후리가나 전역 설정의 미얀마어판, 2026-11-07). 리더·카드·절벽 단어가 이 값 하나를 본다.
+  static final ValueNotifier<bool> readingAid = ValueNotifier(false);
 
   static Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     name.value = p.getString(_kName) ?? '';
     gender.value = p.getString(_kGender) ?? 'male';
+    readingAid.value = p.getBool(_kReadingAid) ?? false;
+  }
+
+  static Future<void> setReadingAid(bool v) async {
+    readingAid.value = v;
+    (await SharedPreferences.getInstance()).setBool(_kReadingAid, v);
   }
 
   static Future<void> setName(String v) async {

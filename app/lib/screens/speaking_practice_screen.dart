@@ -19,7 +19,7 @@ import '../core/l10n.dart';
 /// 단계별 제한 시간(초).
 const _stageSeconds = {1: 10, 2: 5, 3: 2};
 
-/// 말하기 연습 — 학습한 회화 목록. 탭하면 바로 테스트가 시작된다.
+/// 문장 말하기 — 한글을 보고 미얀마어로 말한다. 학습한 회화 목록을 탭하면 바로 테스트가 시작된다. 판정은 단어가 맞는지만 본다(발음 품질은 보지 않음).
 class SpeakingPracticeScreen extends StatefulWidget {
   const SpeakingPracticeScreen({super.key});
 
@@ -83,7 +83,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cal,
-      appBar: AppBar(title: Text(tr('말하기 연습'))),
+      appBar: AppBar(title: Text(tr('문장 말하기'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -108,6 +108,8 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
                     ],
                   ],
                 ),
+                const SizedBox(height: 10),
+                Text(tr('발음 품질은 보지 않아요'), style: const TextStyle(fontSize: 12, color: AppColors.tintaLight)),
                 const SizedBox(height: 16),
                 Text(
                   _onlyLearned
@@ -446,6 +448,10 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
           Text(_heard.isEmpty ? ' ' : '「$_heard」',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 14, color: AppColors.tintaLight)),
+          if (judged) ...[
+            const SizedBox(height: 6),
+            Text(tr('발음 품질은 보지 않아요'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.tintaLight)),
+          ],
           const Spacer(),
         ],
       ),

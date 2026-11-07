@@ -9,11 +9,14 @@ import '../services/content_sync.dart';
 import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
+import '../widgets/glyph_sheet.dart';
 import '../widgets/lemma_chips.dart';
+import '../widgets/lemma_sentence.dart';
+import '../widgets/reading_toggle.dart';
 import '../widgets/spanish_decor.dart';
 
 /// 편의 문장 플래시카드 — 일본어앱에서 옮김(2026-11-02). 앞면 = 그림 + **한국어 뜻 크게** + 「이 말을 미얀마어로 해 보세요」(2026-11-04),
-/// 탭하면 뒷면 = 미얀마어·단어 뜻·독음·한국어·note + 어절 칩(단어장 연결).
+/// 탭하면 뒷면 = 미얀마어(레마 탭 → 단어 시트, 길게 → 글자 조립 시트)·단어 뜻·독음(읽기 보조가 켜졌을 때)·한국어·note + 어절 칩(단어장 연결).
 /// 그림 = 장면 컷 → 턴 장면 그림(`art`) → 핵심 단어 그림 → 장면 카드. 틀림/맞음 2단계, 틀린 카드는 끝에 다시.
 class DialogueCardScreen extends StatefulWidget {
   final Dialogue dialogue;
@@ -76,6 +79,7 @@ class _DialogueCardScreenState extends State<DialogueCardScreen> {
           const SizedBox(height: 2),
           Text('${_pos + 1} / ${_order.length}', style: const TextStyle(color: AppColors.muted, fontSize: 10, letterSpacing: 2)),
         ]),
+        actions: const [ReadingToggleAction()],
       ),
       body: Column(children: [
         Expanded(
@@ -159,9 +163,14 @@ class _CardText extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('$name · ${t.num}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
                 const SizedBox(height: 8),
-                Text(LearnerPrefs.fill(t.tl), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.beni, height: 1.3)),
+                LemmaSentence(
+                  text: LearnerPrefs.fill(t.tl),
+                  lemmas: t.lemmas,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.beni, height: 1.3),
+                  onLongPress: () => GlyphSheet.show(context, d, t),
+                ),
                 if (t.gloss.isNotEmpty) ...[const SizedBox(height: 6), Text(t.gloss, style: const TextStyle(fontSize: 13, color: AppColors.ai, fontWeight: FontWeight.w600))],
-                if (t.rd.isNotEmpty) Text(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                if (t.rd.isNotEmpty) ReadingAidText(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                 const SizedBox(height: 12),
                 const BrushDivider(height: 2),
                 const SizedBox(height: 10),

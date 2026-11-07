@@ -36,10 +36,15 @@
 - **⑧ TODO 조연 캐릭터 시트 — Grok 보류(사용자 지시 11-03)로 건너뜀.** 풀리면 수수·메·코코·조 외 반복 조연(찻집 주인·택시 기사·상인 등) 시트 2장을 한자 세션 경유 Grok 요청(`chars_my_v1.jpg` 첨부), 그 조연이 나오는 편의 컷 요청에만 첨부.
 - 테스트 28개(기존 18 + 레마/칩 5 + ContentSync 해시 3 + DB 번호 2) 통과, `dart analyze` 0. 넓은 화면 `integration_test/dialogue_pane_test.dart` 는 리더가 열릴 때 이름 창이 뜨므로 스크린샷 때 「나중에」 탭을 넣어야 한다(아직 안 고침).
 
+## 2026-11-07 일본어앱 단어·메뉴 개편 이식(ja `docs/MENU_WORDS_2026-11-07.md` §1·3·4·5·6)
+- 절벽 단어 `screens/word_freq_screen.dart`: 구간(전체·R1·R2·R3·보충 + 포함 시 회화) 20어 단원, 네모 타일, 칸 수 = 칸 너비 ÷ 112(3~8). 단어표 `rank` 는 나누기 전 순위라 구간 안에서 띄엄띄엄 → 화면 번호는 구간순 순번(R1 #1-47 · R2 #48-60 · R3 #61-121 · 보충 #122-1500). 단어 시트의 #는 표의 `rank` 그대로.
+- 앱 소개 `screens/about_screen.dart`(레일 맨 아래 · 프로필 → 정보), 학습 탭 기초 → 문법 → 회화 → 단어, 회화 노트·프로필 앱 업데이트/TTS/테마/Stack/변종 제거, 「문장 말하기」, 문장 레마 탭·길게 누름, `LearnerPrefs.readingAid`(기본 꺼짐).
+- 그림 목록의 rank 3001~ 19어는 읽기가 라틴이 아니라 한글이다(읽기표에 그대로) — 라틴 값이 생기면 `tools/word_readings.py`·`tools/conv_words.py` 다시.
+
 ## 사용자가 할 일 / 결정 대기
 1. **Sign in with Apple capability** — 업로드된 IPA 서명에 `com.apple.developer.applesignin` 이 **빠져 있다**(프로파일에 없음 — 한자 앱과 같은 원인). 개발자 포털 → Identifiers → `com.talkverse.my` → Sign in with Apple 켜기(Services ID 는 "Group with existing primary"). 그 뒤 `bash app/tools/ios_release.sh` 다시(새 빌드 번호). 그 전 TestFlight 판에서 Apple 로그인은 실패, 구글·카카오·네이버·이메일은 정상.
 2. TestFlight 내부 테스트 그룹에 이 앱 추가(처리 5~15분 뒤 보임).
-3. GitHub `talkverselab/talkverse-my`(공개) 생성 여부 — 만들면 push + 리포 시크릿 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS`(값은 Doppler) → 앱 안 「앱 업데이트」 동작.
+3. GitHub `talkverselab/talkverse-my`(공개) 생성 여부 — 만들면 push + 리포 시크릿 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_PASSWORD`·`KEY_ALIAS`(값은 Doppler).
 4. 평생 이용권으로 잠글 범위(없음 / R2 이상) + 스토어 상품 등록(iOS `com.talkverse.my.lifetime` / Android `lang_my`).
 5. 결제 화면 혜택 줄 「R2~R4」 → 「R2~R3」(사용자 결정 2026-11-03, 커밋됨 — 다음 빌드에 반영, 아직 Zealot·TestFlight 에는 옛 문구).
 5-1. (해결) 그림 단어 level = R1~R3 + EXT.

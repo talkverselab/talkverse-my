@@ -26,6 +26,7 @@
 - **⛔ 콘텐츠 생성 금지(사용자 지시 2026-11-02, talkverse.uk 세션 전달)**: 회화·단어·예문·문법 설명·음성·그림 등 새 학습 콘텐츠를 만들거나 다시 쓰지 않는다. R1 56턴은 draft 그대로 두고 늘리지 않는다. 허용 = 저작권 정리·버그 수정·문서·빌드·로그인/동기화 연결. 해제는 사용자 지시로.
 
 - 생성기 **`tools/content_my.py`** 가 `assets/data/**`(회화 `dialogues/L1.json`·`_meta.json`, 표현 포인트 `grammar/lesson1.json`, 단어 `vocab/travel_words.json`·`travel_expressions.json`, 빈도 `freq/lang_es_top.csv` 는 제외) 를 쓴다. 마지막에 **`tools/add_lemmas.py`** 를 불러 턴마다 `lemmas`([표면형, 기본형, 라틴 읽기] — 공백 어절, 읽기는 talkversehanja `words/my.csv`)를 채우고 단어장에 없는 레마를 `<git 루트>/data/review/write/missing_lemmas.csv` 로 쓴다(uk 세션에 넘기는 목록). L1.json 을 손으로 고쳤으면 `python3 tools/add_lemmas.py` 만 다시.
+- **단어 번들 표(2026-11-07)**: `freq/word_readings_my.json`(단어 → 읽기, `tools/word_readings.py` — Drift 스키마는 그대로, `WordService.readings()`), `freq/conv_words_my.json`(회화 레마 중 rank 3001~, 인물 이름 제외, `tools/conv_words.py` — 절벽 단어 「회화 단어 포함」이 화면에서만 합친다). 단어표나 회화를 바꾸면 이 둘을 다시 돌린다.
 - **DB 업데이트 번호 `assets/data/version.json` `db`**(2026-11-04): 단어·회화 데이터를 바꾸면 이 번호를 올린다 — `SeedLoader` 가 저장 번호와 다르면 DB 를 전부 다시 채운다(옛 `db_seeded_v2`·`words_cliff_v1` 키는 폐지). 그림(단어·장면)은 시작 때 `ContentSync` 가 매니페스트 해시로 기기에 내려받는다(`lib/services/content_sync.dart`, 그림은 `artProvider(url)` 로만).
 - **빈도 단어 = 절벽 1,500단어**(2026-11-03, 사용자 지시): `assets/data/freq/lang_es_top.csv` 는 그림 단어 목록(`talkversehanja` `talkverse_art/words/my.csv`)과 같은 1,500단어 + 빈도(백만 분율)·누적%·구간(R1~R3, 그 밖은 EXT). 원본 빈도표는 `corpus/freq_my.tsv`(git 제외, PC `D:\api_db\talkverse_my\`). 이미 설치된 앱은 `version.json` 의 `db` 번호가 바뀌면 다시 채운다. 콘텐츠를 고치려면 이 스크립트를 고치고 다시 실행(`python3 tools/content_my.py`).
 - 등장인물 A 민수(한국인 학습자·남) · B 수수(미얀마 현지인·여). 표준 미얀마어 구어(양곤), 1인칭은 화자 성별에 맞춰 ကျွန်တော်/ကျွန်မ.
@@ -49,12 +50,13 @@
 - **Zealot 앱이름: 미얀마어유니버스** — `bash tools/zealot_push.sh ["변경 한 줄"]`(최근 release APK 를 올림, 서명 SHA-1 이 §1 과 다르면 거부). 빌드: `flutter build apk --release --build-number=<직전보다 큰 수>`; 첫 Zealot 빌드 번호 = 1(2026-11-02).
 - PC 백업: `D:\OneDrive\app project\burmese_universe\burmese_universe-latest.apk`(+ 판별 파일) — 빌드마다.
 - iOS: `bash tools/ios_release.sh` (아카이브 → 자동 서명 export → PC 백업 → App Store Connect 업로드). App Store Connect 에 앱 레코드(번들 ID `com.talkverse.my`)가 없으면 `missingApp` → 사용자가 레코드를 만든 뒤 `--no-build` 로 재실행.
-- GitHub 저장소 `talkverselab/talkverse-my`(공개) — **2026-11-02 아직 없음**(사용자 결정 대기). 생기면 `release.yml` 이 main 푸시마다 서명 APK 를 `latest` 릴리스에 올리고 앱 안 「앱 업데이트」가 받는다(`lib/services/update_service.dart` 의 repo 가 이 이름).
+- GitHub 저장소 `talkverselab/talkverse-my`(공개) — **2026-11-02 아직 없음**(사용자 결정 대기). 생기면 `release.yml` 이 main 푸시마다 서명 APK 를 `latest` 릴리스에 올린다. 앱 안 「앱 업데이트」 타일은 2026-11-07 프로필에서 뺐다(배포는 Zealot·TestFlight; `update_screen.dart`·`update_service.dart` 는 파일만 남아 있음).
 - 공개 저장소 규칙: 출처(자막·말뭉치·책·영상 이름) 금지, 저작권 원문 금지. 커밋은 바꾼 파일만 경로 지정(`git add -A` 금지).
 
 ## 7. 템플릿 공통 규칙(아랍어앱에서 그대로)
 
 - 표시 언어 4종(한국어/English/日本語/中文): UI 문구는 `tr('한국어')`/`trf()`, 번역은 `lib/core/l10n_dict.dart`(12개 앱 공용 원본 `_update_kit/l10n/l10n_dict.dart`). 콘텐츠는 번역 대상 아님. `const Text(tr(...))` 금지.
-- 플랫폼 판단은 `lib/core/platform.dart` 의 `isIOS`/`isAndroid` 만. 화면 아래 고정 버튼은 `bottomInset(context)` 를 더한다. iOS 오디오 카테고리(playback) 코드 지우지 말 것. 「앱 업데이트」 타일은 Android 전용.
+- 플랫폼 판단은 `lib/core/platform.dart` 의 `isIOS`/`isAndroid` 만. 화면 아래 고정 버튼은 `bottomInset(context)` 를 더한다. iOS 오디오 카테고리(playback) 코드 지우지 말 것.
 - `ios/Runner/Info.plist` 의 마이크·음성 인식 권한 문구를 지우면 iOS 크래시. `ITSAppUsesNonExemptEncryption=false` 있음.
+- **읽기 보조**: 회화 한글 독음·단어 타일 읽기는 전역 `LearnerPrefs.readingAid`(기본 꺼짐) 하나 — 앱바 「독」(`widgets/reading_toggle.dart`)·리더 독음 칩·프로필 설정이 같은 값. 문장·카드 뒷면의 미얀마어는 `widgets/lemma_sentence.dart`(탭 = 단어 시트, 길게 = 글자 조립 시트). 옛 `KoReadingPrefs`(「한」 버튼)는 문장 카드·문법·주제 단어 등 나머지 화면에 그대로 있다.
 - 폰 케이블 설치는 `adb install --user 0 -r <apk>`(듀얼 메신저 프로필 복제 방지).

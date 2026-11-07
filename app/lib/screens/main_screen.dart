@@ -5,8 +5,8 @@ import '../core/platform.dart';
 import '../core/theme.dart';
 import '../main.dart';
 import '../widgets/spanish_decor.dart';
+import 'about_screen.dart';
 import 'chunk_search_screen.dart';
-import 'conversation_screen.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
 import 'grammar_lesson_screen.dart';
@@ -87,6 +87,30 @@ class _MainScreenState extends State<MainScreen> {
                     for (final t in tabs)
                       NavigationRailDestination(icon: t.icon, selectedIcon: t.selectedIcon, label: Text(t.label)),
                   ],
+                  // 맨 아래 「앱 소개」 — 절벽구간 설명
+                  trailing: Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: InkWell(
+                          onTap: () => _pane.currentState?.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const AboutScreen()), (r) => false),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.info_outline, color: AppColors.muted, size: 22),
+                                const SizedBox(height: 4),
+                                Text(tr('앱 소개'), style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
                 const VerticalDivider(width: 1, thickness: 1, color: AppColors.line),
                 SizedBox(width: left, child: stack),
@@ -135,45 +159,58 @@ class _PanePlaceholder extends StatelessWidget {
       );
 }
 
-/// 학습 탭 — 메뉴 목록. 「회화」 = 만화책 읽기 리더, 옛 회화 화면은 「회화 노트」로 남긴다(2026-11-03).
+/// 학습 탭 — 기초 → 문법 → 회화 → 단어 순서의 메뉴(2026-11-07, 일본어앱 메뉴 정리). 「회화」 = 만화책 읽기 리더.
 class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final items = <(String, String, IconData, Color, WidgetBuilder)>[
-      (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
-      (tr('회화 노트'), tr('편별 턴 학습 · 진행도'), Icons.chat_bubble_outline, AppColors.rojo, (_) => const ConversationScreen()),
-      (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
-      (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
-      (tr('말하기'), 'ပြောဆို', Icons.mic_none, AppColors.rojo, (_) => const SpeakingPracticeScreen()),
-      (tr('단어'), 'ဝေါဟာရ', Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
-      (tr('빈도 단어'), 'အကြိမ်ရေ', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
-      (tr('단어 카드'), 'ကတ်', Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
+    final sections = <(String, List<(String, String, IconData, Color, WidgetBuilder)>)>[
+      (tr('기초'), [
+        (tr('발음'), 'အသံထွက်', Icons.record_voice_over_outlined, AppColors.er, (_) => _ComingSoon(title: tr('발음 · 성조'))),
+      ]),
+      (tr('문법'), [
+        (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
+      ]),
+      (tr('회화'), [
+        (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
+        (tr('문장 말하기'), tr('한글 보고 미얀마어로'), Icons.mic_none, AppColors.rojo, (_) => const SpeakingPracticeScreen()),
+        (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
+      ]),
+      (tr('단어'), [
+        (tr('절벽 단어'), 'R1~R3', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
+        (tr('주제별 단어'), 'ဝေါဟာရ', Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
+        (tr('단어 카드'), 'ကတ်', Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
+      ]),
     ];
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(title: Text(tr('학습'))),
-      body: ListView.separated(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomInset(context)),
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
-        itemBuilder: (context, i) {
-          final (title, sub, icon, color, builder) = items[i];
-          return Container(
-            decoration: BoxDecoration(color: AppColors.washi, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(14), boxShadow: kCardShadow),
-            child: Material(
-              color: Colors.transparent,
-              child: ListTile(
-                onTap: () => openPane(context, builder),
-                leading: Icon(icon, color: color),
-                title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.sumi)),
-                subtitle: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
-                trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
-              ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + bottomInset(context)),
+        children: [
+          for (final (head, items) in sections) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+              child: Text(head, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.muted, letterSpacing: 1)),
             ),
-          );
-        },
+            for (final (title, sub, icon, color, builder) in items)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                decoration: BoxDecoration(color: AppColors.washi, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(14), boxShadow: kCardShadow),
+                child: Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    onTap: () => openPane(context, builder),
+                    leading: Icon(icon, color: color),
+                    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                    subtitle: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+                  ),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
@@ -416,14 +453,12 @@ class _MenuGrid extends StatelessWidget {
     final items = <_MenuItem>[
       _MenuItem(label: tr('회화'), sub: 'စကားပြော', badge: 'Ch', color: AppColors.beni,
         builder: (_) => const DialogueHomeScreen()),
-      _MenuItem(label: tr('회화 노트'), sub: 'မှတ်စု', badge: 'N', color: AppColors.rojo,
-        builder: (_) => const ConversationScreen()),
+      _MenuItem(label: tr('문장 말하기'), sub: tr('한글 보고 미얀마어로'), badge: '🎙', color: AppColors.rojo,
+        builder: (_) => const SpeakingPracticeScreen()),
       _MenuItem(label: tr('문법'), sub: 'သဒ္ဒါ', badge: 'G', color: AppColors.rojoDeep,
         builder: (_) => const GrammarHubScreen()),
       _MenuItem(label: tr('문장 카드'), sub: 'ဝါကျ', badge: 'S', color: AppColors.tinta,
         builder: (_) => const SentenceFlashcardScreen()),
-      _MenuItem(label: tr('말하기'), sub: 'ပြောဆို', badge: '🎙', color: AppColors.rojo,
-        builder: (_) => const SpeakingPracticeScreen()),
       _MenuItem(label: tr('청크 검색'), sub: 'ရှာဖွေ', badge: '🔍', color: AppColors.gualdaDeep,
         builder: (_) => const ChunkSearchScreen()),
       _MenuItem(label: tr('단어'), sub: 'ဝေါဟာရ', badge: 'W', color: AppColors.oliva,
@@ -432,7 +467,7 @@ class _MenuGrid extends StatelessWidget {
         builder: (_) => TopicVocabScreen(
             title: tr('주제별 표현'),
             asset: 'assets/data/vocab/travel_expressions.json')),
-      _MenuItem(label: tr('빈도 단어'), sub: 'အကြိမ်ရေ', badge: 'F', color: AppColors.lusa,
+      _MenuItem(label: tr('절벽 단어'), sub: 'R1~R3', badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
       _MenuItem(label: tr('발음'), sub: 'အသံထွက်', badge: 'ါး', color: AppColors.er,
         builder: (_) => _ComingSoon(title: tr('발음 · 성조'))),
@@ -496,18 +531,24 @@ class _MenuTile extends StatelessWidget {
             children: [
               TileBadge(text: item.badge, size: 44, color: item.color),
               const SizedBox(height: 8),
-              Text(
-                item.label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.tinta,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.tinta,
+                  ),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 item.sub,
+                textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 10, color: AppColors.tintaLight),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ],

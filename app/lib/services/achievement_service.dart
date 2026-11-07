@@ -87,6 +87,16 @@ class AchievementService {
 
   int get glyphsSeen => _glyphs.length;
 
+  /// 프로필 「학습 기록 초기화」 — 성과 기록을 전부 지운다.
+  Future<void> reset() async {
+    await load();
+    _episodes.clear();
+    _cards.clear();
+    _daily.clear();
+    _glyphs.clear();
+    await _save();
+  }
+
   bool isDone(String id) => _episodes.containsKey(id);
   int get episodesDone => _episodes.length;
   List<int>? cardsOf(String id) => _cards[id];

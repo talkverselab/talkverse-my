@@ -1,29 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'about_screen.dart';
 import 'login_screen.dart';
-import 'update_screen.dart';
 
+import '../core/pane.dart';
 import '../core/theme.dart';
+import '../main.dart';
+import '../widgets/achievement_desk.dart';
+import '../widgets/reading_toggle.dart';
 import '../widgets/spanish_decor.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../data/account.dart';
 import '../data/entitlement.dart';
 import '../data/purchase.dart';
+import '../services/achievement_service.dart';
 import '../services/learner_prefs.dart';
 
+/// 프로필 — 계정 · 성과 · 기록 · 학습자 프로필 · 설정 · 정보(2026-11-07, 일본어앱 메뉴 정리).
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  /// 회화 진행·성과·말하기 기록을 지운다(메모·외운 단어는 그대로).
+  Future<void> _resetProgress(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('학습 기록 초기화')),
+        content: Text(tr('회화 진행·성과·말하기 기록을 모두 지웁니다. 메모는 유지돼요.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('취소'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('초기화'), style: const TextStyle(color: AppColors.beni))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await appDb.delete(appDb.userProgress).go();
+    await AchievementService.instance.reset();
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in prefs.getKeys().where((k) => k.startsWith('speak_best_') || k.startsWith('card:')).toList()) {
+      await prefs.remove(k);
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('초기화 완료'))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cal,
-      appBar: AppBar(title: Text(tr('프로필 · 설정'))),
+      appBar: AppBar(title: Text(tr('프로필'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset(context)),
         children: [
-          if (!isIOS) const UpdateEntryTile(),
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -67,38 +98,50 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          _SectionTitle(t2('계정', 'Account')),
+          const SizedBox(height: 8),
+          const _AccountSection(),
+          const SizedBox(height: 18),
+          _SectionTitle(tr('성과')),
+          const SizedBox(height: 8),
+          _SettingsGroup(items: [
+            _SettingItem(icon: Icons.emoji_events_outlined, title: tr('성과 보기'), subtitle: tr('완주한 편 · 그림 카드 · 본 글자'), onTap: () => openPane(context, (_) => const _AchievementPage())),
+          ]),
+          const SizedBox(height: 18),
+          _SectionTitle(tr('기록')),
+          const SizedBox(height: 8),
+          _SettingsGroup(items: [
+            _SettingItem(icon: Icons.restart_alt, title: tr('학습 기록 초기화'), subtitle: tr('회화 진행·성과·말하기 기록 지우기'), onTap: () => _resetProgress(context)),
+          ]),
+          const SizedBox(height: 18),
           // 학습자 프로필(일본어앱 learner_prefs) — 이름 → 회화의 학습자(A) 이름, 성별 → A 의 목소리(나중엔 장면 그림의 A 도)
           _SectionTitle(tr('학습자 프로필')),
           const SizedBox(height: 8),
           const _LearnerSection(),
           const SizedBox(height: 18),
-          _SectionTitle(t2('계정', 'Account')),
-          const SizedBox(height: 8),
-          const _AccountSection(),
-          const SizedBox(height: 18),
           _SectionTitle(tr('설정')),
           const SizedBox(height: 8),
-          _SettingsGroup(items: [
-            _SettingItem(
-                icon: Icons.language,
-                title: tr('언어 / Language'),
-                subtitle: '${AppLangPrefs.lang.value.label}  →  ${AppLangPrefs.peekNext().label}',
-                onTap: AppLangPrefs.next),
-            if (isIOS)
+          ValueListenableBuilder<bool>(
+            valueListenable: LearnerPrefs.readingAid,
+            builder: (context, aid, _) => _SettingsGroup(items: [
               _SettingItem(
-                  icon: Icons.flight_takeoff,
-                  title: tr('앱 업데이트'),
-                  subtitle: tr('아이폰은 TestFlight 앱에서 새 빌드를 받습니다')),
-            _SettingItem(icon: Icons.volume_up, title: tr('TTS 음성'), subtitle: tr('my-MM (시스템 보이스)')),
-            _SettingItem(icon: Icons.public, title: tr('변종'), subtitle: tr('표준 미얀마어 (ရန်ကုန်) · မြန်မာစာ')),
-            _SettingItem(icon: Icons.palette, title: tr('테마'), subtitle: tr('낮 · talkverse.uk 톤')),
-          ]),
+                  icon: Icons.language,
+                  title: tr('언어 / Language'),
+                  subtitle: '${AppLangPrefs.lang.value.label}  →  ${AppLangPrefs.peekNext().label}',
+                  onTap: AppLangPrefs.next),
+              _SettingItem(
+                  icon: Icons.text_fields,
+                  title: tr('읽기 보조'),
+                  subtitle: aid ? tr('표시 — 탭하면 숨김') : tr('미표시(기본) — 힘들어도 보지 않고 익혀보세요'),
+                  onTap: () => ReadingToggleAction.toggle(context)),
+            ]),
+          ),
           const SizedBox(height: 16),
           _SectionTitle(tr('정보')),
           const SizedBox(height: 8),
           _SettingsGroup(items: [
+            _SettingItem(icon: Icons.menu_book_outlined, title: tr('앱 소개'), subtitle: tr('절벽구간 — 이 앱이 단어를 나누는 기준'), onTap: () => openPane(context, (_) => const AboutScreen())),
             _SettingItem(icon: Icons.info_outline, title: tr('앱 버전'), subtitle: '0.1.0 · alpha'),
-            _SettingItem(icon: Icons.code, title: 'Stack', subtitle: 'Flutter 3.41 · Material 3 · Drift'),
             _SettingItem(icon: Icons.copyright, title: tr('저작권'), subtitle: tr('미얀마어유니버스 · 2026')),
           ]),
           const SizedBox(height: 20),
@@ -121,6 +164,18 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 프로필 → 성과: 진행 탭과 같은 성과 데스크.
+class _AchievementPage extends StatelessWidget {
+  const _AchievementPage();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.cal,
+        appBar: AppBar(title: Text(tr('성과'))),
+        body: SingleChildScrollView(padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset(context)), child: const AchievementDesk()),
+      );
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -174,7 +229,7 @@ class _SettingsGroup extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.tinta)),
               subtitle: Text(items[i].subtitle,
                   style: const TextStyle(color: AppColors.tintaLight, fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.rojo, size: 18),
+              trailing: items[i].onTap == null ? null : const Icon(Icons.chevron_right, color: AppColors.rojo, size: 18),
             ),
             if (i < items.length - 1)
               Container(height: 0.5, color: AppColors.gualda.withValues(alpha: 0.3)),

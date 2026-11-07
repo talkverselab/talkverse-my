@@ -5,15 +5,21 @@ import '../core/platform.dart';
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../services/tts_service.dart';
+import '../services/word_service.dart';
 
-/// 단어 한 개의 작은 시트 — 단어·라틴 읽기(있으면)·뜻·품사·절벽 구간. 문장 레마 칩에서 연다(2026-11-04).
-Future<void> showWordSheet(BuildContext context, WordRow word, {String reading = ''}) => showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.washi,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-      builder: (_) => WordSheet(word: word, reading: reading),
-    );
+/// 단어 한 개의 작은 시트 — 단어·라틴 읽기(있으면)·뜻·품사·절벽 구간. 문장 레마·칩에서 연다(2026-11-04).
+/// 읽기는 레마 칸을 먼저, 비어 있으면 읽기표(`WordService.readings`).
+Future<void> showWordSheet(BuildContext context, WordRow word, {String reading = ''}) async {
+  final r = reading.isNotEmpty ? reading : (await WordService.instance.readings())[word.word] ?? '';
+  if (!context.mounted) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.washi,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+    builder: (_) => WordSheet(word: word, reading: r),
+  );
+}
 
 class WordSheet extends StatelessWidget {
   final WordRow word;

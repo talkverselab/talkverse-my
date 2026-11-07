@@ -83,5 +83,17 @@ void main() {
     await t.tap(rail('프로필'));
     await wait(t, 1500);
     await shot(t, '09_profile');
+
+    // 레일 맨 아래 「앱 소개」 → 오른쪽 칸(2026-11-07)
+    await t.tap(rail('앱 소개'));
+    await wait(t, 1500);
+    await shot(t, '10_about');
+
+    // 학습 → 절벽 단어: 20어 단원 · 네모 타일
+    await t.tap(rail('학습'));
+    await wait(t, 1000);
+    await t.tap(find.descendant(of: find.byType(ListTile), matching: find.text('절벽 단어')).first);
+    await wait(t, 2500);
+    await shot(t, '11_word_tiles');
   });
 }

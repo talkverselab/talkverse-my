@@ -17,6 +17,8 @@ import 'achievement_desk.dart';
 import 'glyph_sheet.dart';
 import 'learner_setup_dialog.dart';
 import 'lemma_chips.dart';
+import 'lemma_sentence.dart';
+import 'reading_toggle.dart';
 
 /// 「모든 문장 듣기」 재생 패널 — 일본어앱 Grok UXUI 시안 02 「만화책 읽기형」을 옮김(2026-11-02, 일본어앱 `data/review/uxui/sian_02.md`).
 ///
@@ -25,7 +27,8 @@ import 'lemma_chips.dart';
 /// 회화 홈 「오늘의 컷」은 `SceneCut(bubble: true)` = 그림 **아래 띠**(화자 이름표 + 한 줄, 그림을 덮지 않음 — 2026-11-04).
 /// 회화를 열 때 학습자 이름이 비어 있으면 이름·성별을 한 번 묻는다(`ensureLearnerName`). 캡션·카드 뒷면에는 어절 칩(`LemmaChips`).
 /// 폰: 장면 컷이 위(화면 대부분), 스크립트가 아래. 하단 고정 컨트롤 = ▶ 재생 · 진행 슬라이더 · 속도 · 자막 단계(미얀마어/단어 뜻/독음/한국어).
-/// 스크립트 줄의 미얀마어를 탭하면 글자 조립 시트(`glyph_sheet.dart`, 시안 my-01 ①). 남/여 말투 칩은 성별판 데이터가 없어 숨김.
+/// 스크립트·캡션의 미얀마어는 레마 조각(`LemmaSentence`): 탭 = 단어 시트, 길게 = 글자 조립 시트(`glyph_sheet.dart`, 시안 my-01 ①), 그 밖의 줄 탭 = 그 턴부터 재생(2026-11-07).
+/// 독음 칩은 전역 `LearnerPrefs.readingAid` 를 그대로 보여 주고 바꾼다(앱바 「독」·프로필과 같은 값, 기본 미표시). 남/여 말투 칩은 성별판 데이터가 없어 숨김.
 /// 컷 전환은 400ms 페이드. 그림: 턴 `art`(장면 그림) → 핵심 단어 그림 → 장면 카드. 장면 그림은 나중에 JSON `art` 에 채운다.
 /// `autoPlay: false` 면 편 화면(읽기 모드)으로도 쓴다 — 같은 레이아웃에서 ▶ 를 누르면 순차 재생.
 class EpisodePlayPane extends StatefulWidget {
@@ -43,7 +46,6 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
   bool _playing = false;
   double _rate = 1.0; // 0.75 / 1.0 / 1.25
   bool _showGloss = false;
-  bool _showRd = true;
   bool _showKo = true;
   int _session = 0; // 재생 루프 세대(중단 판별)
   bool _done = false; // 완주 연출 표시
@@ -52,10 +54,16 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
 
   Dialogue get d => widget.dialogue;
   DialogueTurn get turn => d.turns[_i];
+  bool get _showRd => LearnerPrefs.readingAid.value;
+
+  void _onReadingAid() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void initState() {
     super.initState();
+    LearnerPrefs.readingAid.addListener(_onReadingAid);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       // 학습자(A) 대사가 있는데 이름이 없으면 먼저 묻는다(앱 켠 뒤 한 번, 「나중에」 가능)
@@ -68,6 +76,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
 
   @override
   void dispose() {
+    LearnerPrefs.readingAid.removeListener(_onReadingAid);
     _session++;
     TtsService.instance.stop();
     super.dispose();
@@ -132,6 +141,10 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
     GlyphSheet.show(context, d, t);
   }
 
+  void _stopForSheet() {
+    if (_playing) _pause();
+  }
+
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
@@ -145,8 +158,9 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
       onTap: (i) => _goto(i, play: true),
       onSpeak: _speakOne,
       onGlyphs: _openGlyphs,
+      onWord: _stopForSheet,
     );
-    final cut = _CutPanel(d: d, turn: turn, showGloss: _showGloss, showRd: _showRd, showKo: _showKo, onSpeak: () => _speakOne(turn));
+    final cut = _CutPanel(d: d, turn: turn, showGloss: _showGloss, showRd: _showRd, showKo: _showKo, onSpeak: () => _speakOne(turn), onGlyphs: () => _openGlyphs(turn), onWord: _stopForSheet);
     final controls = _ControlBar(
       playing: _playing,
       index: _i,
@@ -161,7 +175,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
       onSeek: (v) => _goto(v),
       onRate: () => setState(() => _rate = _rate >= 1.25 ? 0.75 : (_rate + 0.25)),
       onGloss: () => setState(() => _showGloss = !_showGloss),
-      onRd: () => setState(() => _showRd = !_showRd),
+      onRd: () => ReadingToggleAction.toggle(context),
       onKo: () => setState(() => _showKo = !_showKo),
     );
     return LayoutBuilder(builder: (context, c) {
@@ -208,8 +222,9 @@ class _Script extends StatelessWidget {
   final bool showGloss, showRd, showKo;
   final void Function(int) onTap;
   final void Function(DialogueTurn) onSpeak;
-  final void Function(DialogueTurn) onGlyphs; // 미얀마어 글자 탭 → 글자 조립 시트
-  const _Script({required this.d, required this.current, required this.keys, required this.showGloss, required this.showRd, required this.showKo, required this.onTap, required this.onSpeak, required this.onGlyphs});
+  final void Function(DialogueTurn) onGlyphs; // 문장 길게 누름 → 글자 조립 시트
+  final VoidCallback onWord; // 레마 탭(단어 시트가 열리기 전) — 재생을 멈춘다
+  const _Script({required this.d, required this.current, required this.keys, required this.showGloss, required this.showRd, required this.showKo, required this.onTap, required this.onSpeak, required this.onGlyphs, required this.onWord});
 
   @override
   Widget build(BuildContext context) {
@@ -259,9 +274,12 @@ class _Script extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        GestureDetector(
-                          onTap: () => onGlyphs(t),
-                          child: Text(LearnerPrefs.fill(t.tl), style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
+                        LemmaSentence(
+                          text: LearnerPrefs.fill(t.tl),
+                          lemmas: t.lemmas,
+                          style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35),
+                          onLongPress: () => onGlyphs(t),
+                          onWord: onWord,
                         ),
                         if (showGloss && t.gloss.isNotEmpty && t.gloss != t.tl) Text(t.gloss, style: const TextStyle(fontSize: 11, color: AppColors.ai, fontWeight: FontWeight.w600)),
                         if (showRd && t.rd.isNotEmpty) Text(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
@@ -304,8 +322,8 @@ class _CutPanel extends StatelessWidget {
   final Dialogue d;
   final DialogueTurn turn;
   final bool showGloss, showRd, showKo;
-  final VoidCallback onSpeak;
-  const _CutPanel({required this.d, required this.turn, required this.showGloss, required this.showRd, required this.showKo, required this.onSpeak});
+  final VoidCallback onSpeak, onGlyphs, onWord;
+  const _CutPanel({required this.d, required this.turn, required this.showGloss, required this.showRd, required this.showKo, required this.onSpeak, required this.onGlyphs, required this.onWord});
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +344,7 @@ class _CutPanel extends StatelessWidget {
           ),
         Expanded(child: SceneCut(dialogue: d, turn: turn)),
         const SizedBox(height: 10),
-        _Caption(d: d, turn: turn, showGloss: showGloss, showRd: showRd, showKo: showKo, onSpeak: onSpeak),
+        _Caption(d: d, turn: turn, showGloss: showGloss, showRd: showRd, showKo: showKo, onSpeak: onSpeak, onGlyphs: onGlyphs, onWord: onWord),
       ]),
     );
   }
@@ -337,8 +355,8 @@ class _Caption extends StatelessWidget {
   final Dialogue d;
   final DialogueTurn turn;
   final bool showGloss, showRd, showKo;
-  final VoidCallback onSpeak;
-  const _Caption({required this.d, required this.turn, required this.showGloss, required this.showRd, required this.showKo, required this.onSpeak});
+  final VoidCallback onSpeak, onGlyphs, onWord;
+  const _Caption({required this.d, required this.turn, required this.showGloss, required this.showRd, required this.showKo, required this.onSpeak, required this.onGlyphs, required this.onWord});
 
   @override
   Widget build(BuildContext context) {
@@ -353,7 +371,13 @@ class _Caption extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(LearnerPrefs.fill(turn.tl), style: TextStyle(fontSize: wide ? 20 : 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
+              LemmaSentence(
+                text: LearnerPrefs.fill(turn.tl),
+                lemmas: turn.lemmas,
+                style: TextStyle(fontSize: wide ? 20 : 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35),
+                onLongPress: onGlyphs,
+                onWord: onWord,
+              ),
               if (showGloss && turn.gloss.isNotEmpty && turn.gloss != turn.tl) Text(turn.gloss, style: const TextStyle(fontSize: 12, color: AppColors.ai, fontWeight: FontWeight.w600)),
               if (showRd && turn.rd.isNotEmpty) Text(LearnerPrefs.fill(turn.rd, ko: true), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               if (showKo) Padding(padding: const EdgeInsets.only(top: 2), child: Text(LearnerPrefs.fill(turn.ko, ko: true), style: const TextStyle(fontSize: 13.5, color: AppColors.sumiLight, height: 1.35))),
