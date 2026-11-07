@@ -36,5 +36,9 @@ chaos(일이 걷잡을 수 없이 커짐) · slip(말실수·오해) · reveal(�
 - 채팅(kind chat): 턴에 `"ui":"bubble"`, `"at":"21:03"`, 스탬프 `"stamp":"😂"` 1~2개, 읽씹 `"read":false`.
 - island: survival(R1 s1~s4) · friends · love · life · travel · culture · work(R3). kind: survival · short(a) · long(b) · chat(c).
 
+## 감정 열 (사용자 지시 2026-11-07, 모든 언어앱)
+- 회화를 쓸 때 **턴마다 `emotion`** 을 함께 쓴다. 값은 16개: neutral polite stiff cheerful amused teasing excited surprised shout tsukkomi annoyed sad worried flustered shy gentle (`~/talkverse/ja/data/tts/PLAN_GUIDE.md`). 한 턴 안에서 감정이 바뀌면 `"segs": [["감정","본문 일부"], …]`(이어 붙이면 `my` 와 같아야 함). 밋밋하게 neutral 만 쓰지 말 것 — 점원·기사 안내 polite, 반전 턴은 종류대로(chaos → shout/flustered, slip → flustered, reveal → surprised, emotion → gentle/shy), 심쿵 줄 gentle·shy.
+- 음성 계획(`data/tts/plan/<편id>.json`)은 `tools/tts/make_plans.py` 가 턴의 `emotion`/`segs` 가 있으면 그것을 쓰고, 없으면 규칙으로 추정한다. 2026-11-07 초안 150편은 추정 계획 — Grok 재작성 때 턴마다 `emotion` 을 채워 넣는다.
+
 ## 쓴 뒤
 `python3 tools/check_dialogues.py <폴더>` 오류 0(경고는 읽고 판단) → `python3 tools/add_lemmas.py`(레마) → 커밋(편 파일만 경로 지정, `[skip ci]` 불필요 — 데이터는 앱 빌드 대상) → 리뷰 시트 `data/review/write/draft_<묶음>.md`(편마다 턴 세 줄: 미얀마어/독음/한국어) 를 사용자에게. Grok·Gemini 는 11-10 이후 `GEMINI_REVIEW_GUIDE.md`.

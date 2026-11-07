@@ -103,12 +103,17 @@ def plan(ep, d, report):
             b_count += 1
         ctx = {'after_twist': twist is not None and t['num'] == twist + 1 and sp != twist_sp, 'main_b': 'B', 'b_count': b_count, 'label': label, 'last': i == len(d['turns']) - 1}
         segs = []
-        for s in sentences(t['my']):
-            e = emotion(s, sp, d, t, ctx)
-            if segs and segs[-1][0] == e:
-                segs[-1][1] += ' ' + s
-            else:
-                segs.append([e, s])
+        if t.get('segs'):                                      # 회화 파일의 감정 조각(사용자 지시 2026-11-07) 우선
+            segs = [[x[0], x[1]] for x in t['segs']]
+        elif t.get('emotion'):                                 # 턴 단위 감정 하나
+            segs = [[t['emotion'], t['my']]]
+        else:                                                  # 둘 다 없으면 규칙으로 추정
+            for s in sentences(t['my']):
+                e = emotion(s, sp, d, t, ctx)
+                if segs and segs[-1][0] == e:
+                    segs[-1][1] += ' ' + s
+                else:
+                    segs.append([e, s])
         out = []
         for e, s in segs:
             r = CLEAN.sub('', s).strip()
