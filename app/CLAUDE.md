@@ -44,6 +44,8 @@
 
 ## 6. 배포
 
+- **앱을 고치면 Android(Zealot)와 iOS(TestFlight)를 항상 함께 빌드·업로드한다**(사용자 지시 2026-11-07, 모든 세션 공통).
+
 - **Zealot 앱이름: 미얀마어유니버스** — `bash tools/zealot_push.sh ["변경 한 줄"]`(최근 release APK 를 올림, 서명 SHA-1 이 §1 과 다르면 거부). 빌드: `flutter build apk --release --build-number=<직전보다 큰 수>`; 첫 Zealot 빌드 번호 = 1(2026-11-02).
 - PC 백업: `D:\OneDrive\app project\burmese_universe\burmese_universe-latest.apk`(+ 판별 파일) — 빌드마다.
 - iOS: `bash tools/ios_release.sh` (아카이브 → 자동 서명 export → PC 백업 → App Store Connect 업로드). App Store Connect 에 앱 레코드(번들 ID `com.talkverse.my`)가 없으면 `missingApp` → 사용자가 레코드를 만든 뒤 `--no-build` 로 재실행.
