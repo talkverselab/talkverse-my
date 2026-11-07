@@ -1,0 +1,140 @@
+{
+ "_meta": "미얀마어 회화 음성 — 목소리·감정·자리 채움. 일본어앱 data/tts/voices.json 과 같은 짜임(감정 16종 이름 동일). 참고 음성·문장 모두 VoxCPM2(MOSS 는 미얀마어 미지원). desc·instruct 는 영어, ref 는 미얀마어 구어(직접 쓴 문장).",
+ "base_text": "ဒီနေ့ ညနေ အစည်းအဝေး ရှိလို့ စာရွက်စာတမ်းတွေ အရင် ပြင်ဆင်ထားမယ်။ ပြီးရင် အတူတူ ညစာ စားသွားကြမလား။",
+ "voices": {
+  "am": {
+   "desc": "A young Burmese man in his twenties, clear and gentle voice"
+  },
+  "af": {
+   "desc": "A young Burmese woman in her twenties, clear and soft voice"
+  },
+  "susu": {
+   "desc": "A Burmese woman in her early twenties, warm, kind and smiling voice"
+  },
+  "may": {
+   "desc": "A Burmese woman in her mid twenties, crisp, quick and confident voice"
+  },
+  "koko": {
+   "desc": "A Burmese man in his early twenties, lazy, relaxed and slightly drawling voice"
+  },
+  "zaw": {
+   "desc": "A Burmese man in his mid twenties, calm, deep and steady voice"
+  },
+  "man_y": {
+   "desc": "A Burmese man around twenty, natural and clear voice"
+  },
+  "man_m": {
+   "desc": "A Burmese man in his forties, steady and calm voice"
+  },
+  "man_o": {
+   "desc": "A Burmese man in his seventies, aged and gentle voice"
+  },
+  "woman_y": {
+   "desc": "A Burmese woman around twenty, natural and clear voice"
+  },
+  "woman_m": {
+   "desc": "A Burmese woman in her forties, composed and kind voice"
+  },
+  "woman_o": {
+   "desc": "A Burmese woman in her seventies, aged and warm voice"
+  },
+  "monk": {
+   "desc": "A Burmese Buddhist monk in his fifties, calm, slow, even and serene voice"
+  }
+ },
+ "emotions": {
+  "neutral": {
+   "instruct": "calm, natural and even, everyday conversation",
+   "ref": "ဒီနေ့ ဘူတာနားမှာ သူငယ်ချင်းနဲ့ တွေ့ပြီး ဈေး နည်းနည်း ဝယ်လာတယ်။"
+  },
+  "polite": {
+   "instruct": "polite and courteous, professional customer service tone",
+   "ref": "ကြိုဆိုပါတယ်။ ဘာ မှာမလဲ ဆိုတာ ပြောပေးပါ။ ခဏလေး စောင့်ပေးပါနော်။"
+  },
+  "stiff": {
+   "instruct": "very nervous and stiff, formal and overly polite",
+   "ref": "ဒီနေ့ အချိန်ပေးတဲ့အတွက် အရမ်း ကျေးဇူးတင်ပါတယ်။ အတတ်နိုင်ဆုံး ကြိုးစားပါ့မယ်။ ကျေးဇူးပြုပြီး လက်ခံပေးပါ။"
+  },
+  "cheerful": {
+   "instruct": "cheerful, friendly and energetic",
+   "ref": "ဟေ့၊ ဒီနေ့ မိုးလင်းလှလိုက်တာ။ ညနေ အတူတူ သွားကြမယ်လေ၊ သေချာ ပျော်မှာ။"
+  },
+  "amused": {
+   "instruct": "amused, laughing warmly, relaxed",
+   "ref": "ဟားဟား၊ ရယ်ရတယ်နော်။ ကောင်းတယ်၊ ဒီလိုပဲ ဆက်သွားကြမယ်။"
+  },
+  "teasing": {
+   "instruct": "teasing, playful and mischievous",
+   "ref": "ဘာလဲ၊ မျက်နှာ ဒီလို လုပ်နေတာ။ ကဲ၊ အမှန် ပြောပါဦး၊ ဘယ်သူ့မှ မပြောပါဘူး။"
+  },
+  "excited": {
+   "instruct": "excited, bursting with energy, bright and loud",
+   "ref": "ဟုတ်ပြီ၊ ရပြီ! ကိုယ်တိုင်လည်း မယုံနိုင်ဘူး၊ အရမ်း ကျေးဇူးတင်တယ်!"
+  },
+  "surprised": {
+   "instruct": "shocked and surprised, gasping, high pitched",
+   "ref": "ဟင်၊ တကယ်လား။ အိုး၊ ဒါ လုံးဝ မသိဘူး!"
+  },
+  "shout": {
+   "instruct": "surprised and loud, an exaggerated comic retort",
+   "ref": "ခဏ နေပါဦး! ဘာ ပြောနေတာလဲ၊ ဒီလို မရဘူးလေ!"
+  },
+  "tsukkomi": {
+   "instruct": "exasperated comic retort, quick and sharp, half laughing",
+   "ref": "ဟာ၊ ဘာလို့ ဒီလို ဖြစ်သွားတာလဲ။ အဲဒီမှာ ရပ်ရမှာလေ၊ ဟုတ်ဘူးလား!"
+  },
+  "annoyed": {
+   "instruct": "annoyed and irritated, sharp, sighing",
+   "ref": "ပြောပြီးပြီလေ၊ ဘယ်နှစ်ခါ ပြောရမလဲ။ တော်ပါတော့၊ တကယ် စိတ်ညစ်တယ်။"
+  },
+  "sad": {
+   "instruct": "sad and quiet, voice sinking, disappointed",
+   "ref": "အော်၊ ဒီနောက် မတွေ့ရတော့ဘူးပေါ့။ မျှော်နေတာ၊ နည်းနည်း ဝမ်းနည်းတယ်။"
+  },
+  "worried": {
+   "instruct": "worried and anxious, uneasy tone",
+   "ref": "အဆင်ပြေပါ့မလား။ မမီရင် ဘယ်လို လုပ်မလဲ၊ စိတ်ပူလိုက်တာ။"
+  },
+  "flustered": {
+   "instruct": "flustered and embarrassed, stammering, unsure",
+   "ref": "ဟင်၊ အဲ၊ ဒါ… ခဏလေး… ဘယ်လို ပြောရမလဲ မသိဘူး…"
+  },
+  "shy": {
+   "instruct": "shy and blushing, soft voice, hesitant",
+   "ref": "အဲ… ဒါ၊ ကြိုက်ရင် ယူပါ… မဟုတ်ဘူး၊ ရှက်တယ်…"
+  },
+  "gentle": {
+   "instruct": "soft, tender and quiet, a little shy",
+   "ref": "ရပါတယ်။ ကြည့်နေခဲ့တာပါ။ မနက်ဖြန် ပြန်တွေ့မယ်နော်။"
+  }
+ },
+ "fill": {
+  "{name}": {
+   "m": {
+    "my": "အဲလက်စ်",
+    "rd": "알렉스",
+    "ko": "알렉스"
+   },
+   "f": {
+    "my": "အမ်မာ",
+    "rd": "엠마",
+    "ko": "엠마"
+   }
+  },
+  "{country}": {
+   "my": "ကနေဒါ",
+   "rd": "까네다",
+   "ko": "캐나다"
+  },
+  "{city}": {
+   "my": "တိုရွန်တို",
+   "rd": "또롬또",
+   "ko": "토론토"
+  },
+  "{lang}": {
+   "my": "အင်္ဂလိပ်",
+   "rd": "잉걸레잇",
+   "ko": "영어"
+  }
+ }
+}
