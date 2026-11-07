@@ -7,10 +7,10 @@
 | 항목 | 상태 |
 |---|---|
 | 앱 | `~/talkverse/my`(git 루트) / Flutter `app/`, `burmese_universe` 「미얀마어유니버스」, ID `com.talkverse.my`(Android·iOS), 팀 QP8QRMA9CC |
-| Android | 빌드 3 Zealot https://apps.talkverse.uk/JoLGd/215 (빌드 1 /168, 2 /171) · PC `D:\OneDrive\app project\burmese_universe\` |
-| iOS | **TestFlight 업로드 성공 빌드 2611030130**(2026-11-03 01:33) · IPA PC `…\burmese_universe\ios\` · UIDeviceFamily 1·2 |
+| Android | 빌드 4 Zealot https://apps.talkverse.uk/JoLGd/311 (2026-11-07, 빌드 3 /215) · PC `D:\OneDrive\app project\burmese_universe\` |
+| iOS | TestFlight 최신 = 2611030130(11-03). **빌드 4 내용 미반영** — M6 CoreSimulator 문제(`~/logs/rc/RELAY_xcode_20261107.md`)로 정지, 1174.21 이상 되면 `bash app/tools/ios_release.sh` |
 | 서명 키 | alias `burmese`, SHA-1 `8b13253e…34a6`(PKCS12, 키 비번 = 스토어 비번) · Doppler `keys/prd` `SIGNKEY_TALKVERSE_MY_*` + `SIGNKEY_INDEX` · PC `D:\keys\talkverse-my\` · 커밋 금지 |
-| GitHub | **저장소 없음**(로컬 커밋만, 최신 `599d764`) — 사용자 결정 대기 |
+| GitHub | `talkverselab/talkverse-my` **비공개**(2026-11-07 생성, Actions 꺼 둠). 공개로 바꾸려면 옛 커밋 e46444a 문서의 출처 이름을 이력에서 지우고, 리포 시크릿 4개 등록 뒤 Actions 켜기 — 사용자 결정 |
 | ① 캐릭터 | v1 통과 2026-11-03 — `data/review/art/chars_my_v1.jpg`, 인물표 `CHARACTERS.md`(수수·메·코코·조·학습자 남/여, 포인트색 오커 #A8861C) |
 | ② UX | 시안 my-01(글, 이 세션 작성) + 그림 my-02 통과 2026-11-03 — `data/review/uxui/sian_my_01.md`·`sian_my_02.jpg`. **장면 컷 말풍선 없음**(사용자 결정) |
 | ③ 아이패드 빌드 | 완료 — 두 화면(레일·왼쪽 목록·오른쪽 상세), 시안 02 리더, 그림 카드, 성과 데스크, 학습자 프로필, **글자 조립 시트**, 로그인·이용권. 시뮬레이터 스크린샷 9장 넘침 0(스크래치, 커밋 안 함) |
