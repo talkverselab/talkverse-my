@@ -126,7 +126,7 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
 
   void _speak(TurnRow t) {
     final gender = EpisodeCatalog.instance
-        .speaker(t.level, t.speaker)
+        .speaker(t.level, t.speaker, episodeId: t.episodeId)
         .gender;
     TtsService.instance.speakAs(t.es, gender: gender);
   }

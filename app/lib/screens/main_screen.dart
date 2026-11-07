@@ -7,6 +7,7 @@ import '../main.dart';
 import '../widgets/spanish_decor.dart';
 import 'about_screen.dart';
 import 'chunk_search_screen.dart';
+import '../services/dialogue_service.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
 import 'grammar_lesson_screen.dart';
@@ -403,7 +404,7 @@ class _TodayMissionState extends State<_TodayMission> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              meta.level == 'L1' ? tr('초급 1') : meta.level,
+              tr(DialogueService.levelKo[meta.level] ?? meta.level),
               style: const TextStyle(
                 color: AppColors.gualdaBright,
                 fontSize: 11,
@@ -422,7 +423,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 2),
             Text(
-              trf('민수 & 수수 이야기 {0}', [meta.emoji]),
+              '${tr(DialogueService.islandKo[meta.island] ?? meta.island)} ${meta.emoji}',
               style: TextStyle(color: AppColors.cal.withValues(alpha: 0.85), fontSize: 12),
             ),
             const SizedBox(height: 12),

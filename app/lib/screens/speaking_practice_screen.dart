@@ -361,7 +361,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
   }
 
   void _say(TurnRow t) {
-    final g = EpisodeCatalog.instance.speaker(t.level, t.speaker).gender;
+    final g = EpisodeCatalog.instance.speaker(t.level, t.speaker, episodeId: t.episodeId).gender;
     TtsService.instance.speakAs(t.es, gender: g);
   }
 

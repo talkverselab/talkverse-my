@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:burmese_universe/data/db/app_database.dart';
 import 'package:burmese_universe/data/db/seed_loader.dart';
+import 'package:burmese_universe/services/dialogue_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +29,13 @@ void main() {
     final words = await loader.wordCount();
     final turns = await loader.turnCount();
     expect(words, 1519); // 절벽 1,500 + uk 세션 보충 19(rank 3001~)
-    expect(turns, 56);
+    // 회화 턴 = 편 파일 전부(dialogues/R*/, 2026-11-07) — 편 수는 작가 세션이 늘리므로 DialogueService 와 같은지만
+    expect(turns, DialogueService.instance.turnTotal);
+    expect(turns, greaterThanOrEqualTo(6 * 6));
+    final rows = await db.select(db.turns).get();
+    expect(rows.map((r) => r.level).toSet(), DialogueService.instance.regions.toSet());
+    expect(rows.map((r) => r.episodeId).toSet(), DialogueService.instance.all.map((d) => d.id).toSet());
+    expect(rows.every((r) => r.es.isNotEmpty && (r.ko ?? '').isNotEmpty), isTrue);
 
     // 번호가 다르면(앱 업데이트) 전부 다시 — 중복 없이 같은 수
     await prefs.setInt(SeedLoader.kDbVersionKey, bundled - 1);

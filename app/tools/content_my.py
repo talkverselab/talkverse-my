@@ -1,106 +1,18 @@
 #!/usr/bin/env python3
-"""미얀마어유니버스 콘텐츠 생성기 — assets/data/ 의 회화·표현 포인트·주제 단어 파일을 쓴다(빈도 단어는 절벽 1,500단어 — 이 파일이 쓰지 않음).
+"""미얀마어유니버스 콘텐츠 생성기 — assets/data/ 의 표현 포인트·주제 단어·회화 표현 목록을 쓴다(빈도 단어는 절벽 1,500단어 — 이 파일이 쓰지 않음).
 
+회화는 2026-11-07 부터 편 파일 `assets/data/dialogues/R<1|2|3>/<주제>/<편>.json`(작가 세션, `docs/DIALOGUE_WRITER_MY.md`) — 이 생성기는
+회화를 쓰지 않는다(옛 L1.json·_meta.json 폐기). `vocab/travel_expressions.json`(홈 「표현」 메뉴)만 편 파일의 턴을 주제별로 모아 다시 만든다.
+턴 `lemmas` 는 `tools/add_lemmas.py` 를 따로 돌린다.
 모든 문장·단어는 자체 제작(표준 미얀마어 구어, 양곤). 출판물·자막 원문을 넣지 않는다.
-  python3 tools/content_my.py        # app 폴더에서 실행 → assets/data/** 덮어씀 (마지막에 tools/add_lemmas.py 로 턴 `lemmas` 를 채움)
-칸 이름은 템플릿 그대로: 대상어 = `es`(회화) / `tx`(단어) / `tl`(표현 포인트), `rd` = 한글 독음, `ko` = 뜻.
+  python3 tools/content_my.py        # app 폴더에서 실행 → grammar/lesson1.json · vocab/travel_words.json · vocab/travel_expressions.json · audio_manifest.json
+칸 이름은 템플릿 그대로: 대상어 = `tx`(단어) / `tl`(표현 포인트), `rd` = 한글 독음, `ko` = 뜻.
 """
-import csv
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "assets/data"
-VERSION = "v1-2026-11-02"
-
-CHARACTERS = {
-    "A": {"name": "민수", "role": "한국인 학습자(남)", "gender": "male"},
-    "B": {"name": "수수", "role": "미얀마 현지인(여)", "gender": "female"},
-}
-
-# 회화 — 공통 원칙(https://talkverse.uk/talkverse/dialogue-rules/) 적용: 레벨 = 절벽 구간 R1, 편마다 6~8턴·반전 1회(twist)·
-# 수위 12+(flags), 1단어 단답 금지, 모든 턴 한글 독음. 미얀마어 특이점은 docs/DIALOGUE_RULES_MY.md.
-# 턴 = (speaker, 미얀마어, 독음, 뜻[, tags[, note[, flags]]])
-EPISODES = [
-    {"id": "ep1", "title": "인사·소개", "emoji": "🙏", "region": "R1", "scene": "첫 만남", "purpose": ["travel", "making_friends"], "domain": ["friends"],
-     "turns": [
-        ("B", "မင်္ဂလာပါ။ ဘယ်က လာတာလဲ။", "밍글라바. 배가 라다레.", "안녕하세요. 어디에서 왔어요?"),
-        ("A", "မင်္ဂလာပါ။ ကိုရီးယားက လာတာပါ။", "밍글라바. 코리야가 라다바.", "안녕하세요. 한국에서 왔어요."),
-        ("B", "ကျွန်မ စုစု ပါ။ နာမည် ဘယ်လိုခေါ်လဲ။", "쩌마 수수 바. 나메 밸로커레.", "저는 수수예요. 이름이 뭐예요?"),
-        ("A", "ကျွန်တော် မင်းသူ ပါ။", "쩌노 민수 바.", "저는 민수예요."),
-        ("B", "မြန်မာစာ ပြောတတ်လား။", "먄마자 뾰닷라.", "미얀마어 할 수 있어요?"),
-        ("A", "နည်းနည်း ပြောတတ်ပါတယ်။", "네네 뾰닷바데.", "조금 할 수 있어요."),
-        ("A", "ကျွန်မ… မဟုတ်ဘူး၊ ကျွန်တော် ကိုရီးယားလူ ပါ။", "쩌마… 마홋부, 쩌노 코리야루 바.", "저(여성형)… 아니, 저(남성형)는 한국 사람이에요.",
-         ["twist"], "1인칭은 남성 ကျွန်တော်·여성 ကျွန်မ — 말실수 뒤 정정"),
-        ("B", "ရပါတယ်။ တွေ့ရတာ ဝမ်းသာပါတယ်။", "야바데. 뛔야다 운따바데.", "괜찮아요. 만나서 반가워요."),
-     ]},
-    {"id": "ep2", "title": "시장", "emoji": "🧺", "region": "R1", "scene": "시장 흥정", "purpose": ["travel"], "domain": ["life", "travel"],
-     "turns": [
-        ("A", "ဒီ လုံချည် ဘယ်လောက်လဲ။", "디 롱지 밸라욱레.", "이 론지 얼마예요?"),
-        ("B", "တစ်သောင့်ငါးထောင် ပါ။", "떠따웅 응아타웅 바.", "1만 5천 짯이에요."),
-        ("A", "ဈေးကြီးတယ်။ တစ်သောင်း ရမလား။", "제지데. 떠따웅 야말라.", "비싸요. 1만 돼요?", [], None, ["haggle"]),
-        ("B", "မရဘူး။ တစ်သောင့်နှစ်ထောင် ပေးပါ။", "마야부. 떠따웅 흐나타웅 뻬바.", "안 돼요. 1만 2천 주세요.", [], None, ["haggle"]),
-        ("A", "ကောင်းပါပြီ။ ဒါဆို နှစ်ထည် ယူမယ်။", "까웅바비. 다소 흐나테 유메.", "좋아요. 그럼 두 벌 살게요."),
-        ("B", "နှစ်ထည်ဆို နှစ်သောင်း ပဲ ပေးပါ။", "흐나테소 흐나따웅 배 뻬바.", "두 벌이면 2만만 주세요.", ["twist"], "비싸게 부르던 상인이 먼저 깎아 주는 반전"),
-        ("A", "ဟုတ်လား။ ကျေးဇူးတင်ပါတယ်။", "홋라. 쩨주 틴바데.", "정말요? 감사합니다."),
-        ("B", "ထပ် လာခဲ့နော်။", "탓 라게노.", "또 오세요."),
-     ]},
-    {"id": "ep3", "title": "찻집", "emoji": "🍵", "region": "R1", "scene": "찻집 주문", "purpose": ["travel"], "domain": ["life"],
-     "turns": [
-        ("B", "ဘာ သောက်မလဲ။", "바 따욱말레.", "뭐 마실래요?"),
-        ("A", "လက်ဖက်ရည် တစ်ခွက် ပါ။", "라펫예 떠퀫 바.", "밀크티 한 잔요."),
-        ("B", "ချိုချို လား၊ ပေါ့ပေါ့ လား။", "쵸쵸 라, 뻐뻐 라.", "달게요, 연하게요?"),
-        ("A", "ပေါ့ပေါ့ ပေးပါ။", "뻐뻐 뻬바.", "연하게 주세요."),
-        ("B", "စားစရာ လိုလား။", "자자야 로라.", "먹을 것 필요해요?"),
-        ("A", "နံပြား တစ်ခု ပါ။", "난뺘 떠쿠 바.", "난 하나요."),
-        ("B", "ဒီနေ့ နံပြား ကုန်သွားပြီ။ ပလာတာ ရော။", "디네 난뺘 꼰똬비. 빨라다 요.", "오늘 난은 다 팔렸어요. 팔라타는요?", ["twist"], "주문한 메뉴가 없다는 의외 상황"),
-        ("A", "ဟုတ်ကဲ့၊ ပလာတာ ပဲ ပေးပါ။", "홋깨, 빨라다 배 뻬바.", "네, 팔라타로 주세요."),
-     ]},
-    {"id": "ep4", "title": "택시", "emoji": "🚕", "region": "R1", "scene": "택시 타기", "purpose": ["travel"], "domain": ["travel"],
-     "turns": [
-        ("A", "ရွှေတိဂုံ သွားမယ်။ ဘယ်လောက်လဲ။", "쉐다곤 똬메. 밸라욱레.", "쉐다곤 갈게요. 얼마예요?"),
-        ("B", "ငါးထောင် ပါ။ တက်ပါ။", "응아타웅 바. 텃바.", "5천이에요. 타세요."),
-        ("A", "ဘယ်လောက် ကြာမလဲ။", "밸라욱 짜말레.", "얼마나 걸려요?"),
-        ("B", "မိနစ် နှစ်ဆယ် လောက်ပါ။", "미닛 흐나세 라욱바.", "20분 정도예요."),
-        ("A", "ဒီနေ့ လမ်း ပိတ်လား။", "디네 란 뼛라.", "오늘 길 막혀요?"),
-        ("B", "ဒီနေ့ ပွဲ ရှိတယ်။ တစ်နာရီ ကြာမယ်။", "디네 뽀에 시데. 떠나이 짜메.", "오늘 축제가 있어요. 한 시간 걸릴 거예요.", ["twist"], "20분이라던 길이 축제로 한 시간"),
-        ("A", "ဟုတ်လား။ ဒါဆို ဒီမှာ ဆင်းမယ်။", "홋라. 다소 디흐마 신메.", "그래요? 그럼 여기서 내릴게요."),
-        ("B", "ရပါတယ်။ လမ်းလျှောက် သွားပါ။", "야바데. 란샤욱 똬바.", "괜찮아요. 걸어가세요."),
-     ]},
-    {"id": "ep5", "title": "식당", "emoji": "🍜", "region": "R1", "scene": "식당 주문", "purpose": ["travel"], "domain": ["life"],
-     "turns": [
-        ("B", "ဘာ စားမလဲ။", "바 자말레.", "뭐 먹을래요?"),
-        ("A", "မုန့်ဟင်းခါး ရှိလား။", "몽힝가 시라.", "모힝가 있어요?"),
-        ("B", "ရှိပါတယ်။ စပ်စပ် လား။", "시바데. 삿삿 라.", "있어요. 맵게요?"),
-        ("A", "မစပ်ဘဲ ပေးပါ။", "마삿배 뻬바.", "안 맵게 주세요."),
-        ("B", "ရေသန့် လိုလား။", "예탄 로라.", "물 필요해요?"),
-        ("A", "ရေသန့် တစ်ဘူး ပါ။", "예탄 떠부 바.", "물 한 병요."),
-        ("A", "အိုး၊ စပ်လိုက်တာ။ ရေ ထပ် ပေးပါ။", "오, 삿라익다. 예 탓 뻬바.", "아, 맵다! 물 더 주세요.", ["twist"], "안 맵게 시켰는데 매운 카오스"),
-        ("B", "ဆောရီးနော်။ ဒီ ရေ အလကား ပါ။", "쏘리노. 디 예 아라가 바.", "미안해요. 이 물은 서비스예요."),
-     ]},
-    {"id": "ep6", "title": "전화·약속", "emoji": "📱", "region": "R1", "scene": "전화로 약속", "purpose": ["making_friends"], "domain": ["friends"],
-     "turns": [
-        ("A", "ဟလို၊ စုစု လား။ မင်းသူ ပါ။", "할로, 수수 라. 민수 바.", "여보세요, 수수예요? 민수예요."),
-        ("B", "ဟုတ်ပါတယ်။ ဘာ ကိစ္စလဲ။", "홋바데. 바 께이싸레.", "네. 무슨 일이에요?"),
-        ("A", "မနက်ဖြန် အားလား။ ရုပ်ရှင် သွားကြည့်မလား။", "마넷퍈 아라. 욧신 똬지말라.", "내일 시간 있어요? 영화 보러 갈래요?"),
-        ("B", "ကောင်းတယ်။ ဘယ်အချိန်လဲ။", "까웅데. 배아체인레.", "좋아요. 몇 시에요?"),
-        ("A", "ညနေ ခြောက်နာရီ ဆိုရင် ရမလား။", "냐네 차욱나이 소인 야말라.", "저녁 6시면 돼요?"),
-        ("B", "ခဏနော်… မနက်ဖြန် ကျွန်မ မွေးနေ့ ပဲ။", "카나노… 마넷퍈 쩌마 뭬네 배.", "잠깐… 내일이 제 생일이에요.", ["twist"], "약속 날이 생일이라는 의외 사실"),
-        ("A", "ဟုတ်လား။ ဒါဆို ကျွန်တော် ကိတ်မုန့် ဝယ်မယ်။", "홋라. 다소 쩌노 케익몽 웨메.", "정말요? 그럼 제가 케이크 살게요."),
-        ("B", "ကျေးဇူးပါ။ မနက်ဖြန် တွေ့မယ်နော်။", "쩨주바. 마넷퍈 뛔메노.", "고마워요. 내일 봐요."),
-     ]},
-    {"id": "ep7", "title": "집 방문", "emoji": "🏠", "region": "R1", "scene": "친구 집 방문", "purpose": ["making_friends"], "domain": ["friends", "life"],
-     "turns": [
-        ("B", "ဝင်ပါ၊ ဝင်ပါ။ ထိုင်ပါ။", "윈바, 윈바. 타인바.", "들어와요, 들어와요. 앉아요."),
-        ("A", "ကျေးဇူးပါ။ အိမ် လှလိုက်တာ။", "쩨주바. 에인 흘라라익다.", "고마워요. 집이 예쁘네요."),
-        ("B", "ထမင်း စားပြီးပြီလား။", "타민 자비비라.", "밥 먹었어요?"),
-        ("A", "ဟင့်အင်း၊ မစားရသေးဘူး။", "힝인, 마자야데부.", "아니요, 아직 안 먹었어요."),
-        ("B", "ဒါဆို အတူတူ စားမယ်။", "다소 아두두 자메.", "그럼 같이 먹어요."),
-        ("A", "အားနာပါတယ်။ ဒုက္ခ ပေးပါတယ်။", "아나바데. 둑카 뻬바데.", "미안하네요. 폐를 끼치네요."),
-        ("B", "အားမနာပါနဲ့။ ဒါပေမဲ့ ဟင်း တော်တော် စပ်တယ်နော်။", "아마나바네. 다베메 힝 또또 삿데노.", "미안해하지 마세요. 그런데 반찬이 꽤 매워요.", ["twist"], "환대 뒤 '매워요' 경고 — 5편 식당과 이어지는 유머"),
-        ("A", "ရပါတယ်။ စပ်တာ ကြိုက်ပါတယ်။", "야바데. 삿다 짜익바데.", "괜찮아요. 매운 거 좋아해요."),
-     ]},
-]
 
 # 표현 포인트 — (id, key, label, 설명, [(미얀마어, 독음, 뜻)])
 PATTERNS = [
@@ -192,38 +104,41 @@ def write_json(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+ISLANDS = [("survival", "서바이벌"), ("friends", "친구"), ("love", "사랑"), ("life", "생활"), ("travel", "여행"), ("culture", "문화"), ("work", "일")]
+REGIONS = ["R1", "R2", "R3"]
+
+
+def load_episodes():
+    """편 파일 전부(dialogues/R*/<주제>/*.json) — 구간 → 주제 순서 → id. 깨진 파일(다른 세션이 쓰는 중)은 건너뜀."""
+    order = {k: i for i, (k, _) in enumerate(ISLANDS)}
+    eps = []
+    for f in sorted(DATA.glob("dialogues/R*/*/*.json")):
+        try:
+            j = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if j.get("turns"):
+            eps.append(j)
+    eps.sort(key=lambda e: (REGIONS.index(e.get("region")) if e.get("region") in REGIONS else 9, order.get(e.get("island"), 9), e.get("id", "")))
+    return eps
+
+
+def expressions_from_episodes(episodes):
+    """홈 「표현」 메뉴 자료 — 편 파일의 턴을 주제(island)별 한 테마, 편마다 한 섹션으로. 문장은 편 파일 그대로(여기서 새로 쓰지 않음)."""
+    themes = []
+    for isl, ko in ISLANDS:
+        eps = [e for e in episodes if e.get("island") == isl]
+        if not eps:
+            continue
+        themes.append({"id": f"회화_{isl}", "title": f"회화 · {ko}", "emoji": "💬",
+                       "sections": [{"title": f"{e.get('region', '')} {e.get('title') or e.get('id')}".strip(),
+                                     "words": [{"ko": t.get("ko", ""), "tx": t.get("my", ""), "rd": t.get("rd", ""), "ic": ""} for t in e["turns"]]}
+                                    for e in eps]})
+    return themes
+
+
 def main():
-    episodes = []
-    for ep in EPISODES:
-        turns = []
-        for i, t in enumerate(ep["turns"]):
-            sp, my, rd, ko = t[:4]
-            tags = list(t[4]) if len(t) > 4 and t[4] else []
-            note = t[5] if len(t) > 5 else None
-            flags = list(t[6]) if len(t) > 6 and t[6] else []
-            turns.append({"num": i + 1, "speaker": sp, "es": my, "rd": rd, "ko": ko, "note": note, "tags": tags,
-                          "twist": "twist" in tags, "flags": flags})
-        episodes.append({"id": ep["id"], "title": ep["title"], "emoji": ep["emoji"], "scenario": f"회화 · {ep['title']}",
-                         "region": ep["region"], "scene": ep["scene"], "purpose": ep["purpose"], "domain": ep["domain"],
-                         "variant": "my_MM", "status": "draft", "turns": turns})
-    total = sum(len(e["turns"]) for e in episodes)
-    write_json(DATA / "dialogues/L1.json", {
-        "level": "L1", "variety": "my_MM", "version": VERSION, "schema": "v3-R1-6to8turn",
-        "title": "L1 — 미얀마어 회화 (절벽 R1)",
-        "description": "표준 미얀마어(양곤) 생활 회화 — 인사·시장·찻집·택시·식당·전화·집. 미얀마어 · 한글 독음 · 뜻. 공통 원칙(talkverse.uk/talkverse/dialogue-rules) 적용, 원어민 검수 전 draft.",
-        "kpi": {"episodes_target": len(episodes), "turns_per_episode": "6~8", "turns_total_target": total,
-                "turns_total_current": total, "progress_pct": 100.0},
-        "characters": CHARACTERS, "function_words": [], "episodes": episodes,
-    })
-    write_json(DATA / "dialogues/_meta.json", {
-        "lang": "my", "variety": "my_MM", "label": "표준 미얀마어 (양곤)", "version": VERSION, "schema": "v1",
-        "levels": {
-            "L1": {"file": "L1.json", "schema": "v3-R1-6to8turn", "region": "R1", "target_turns": total, "current_turns": total, "status": "완료"},
-            "L2": {"file": None, "schema": "TBD", "target_turns": 300, "status": "미착수"},
-            "L3": {"file": None, "schema": "TBD", "target_turns": 300, "status": "미착수"},
-        },
-        "characters_canonical": CHARACTERS,
-    })
+    episodes = load_episodes()
     write_json(DATA / "grammar/lesson1.json", {
         "lesson": 1, "title": "회화 속 표현 포인트", "subtitle": "미얀마어 회화 문장에서 뽑은 표현·문법 노트", "tts_lang": "my-MM",
         "stages": [{"stage": 1, "title": "장면별 표현"}],
@@ -231,13 +146,8 @@ def main():
                       "examples": [{"tl": tl, "rd": rd, "ko": ko} for tl, rd, ko in exs]}
                      for pid, key, label, expl, exs in PATTERNS],
     })
-    write_json(DATA / "vocab/travel_expressions.json", {
-        "_meta": "미얀마어 회화 표현",
-        "themes": [{"id": f"회화_{e['title']}", "title": f"회화 · {e['title']}", "emoji": "💬",
-                    "sections": [{"title": e["title"],
-                                  "words": [{"ko": t["ko"], "tx": t["es"], "rd": t["rd"], "ic": ""} for t in e["turns"]]}]}
-                   for e in episodes],
-    })
+    write_json(DATA / "vocab/travel_expressions.json", {"_meta": "미얀마어 회화 표현 — 편 파일(dialogues/R*/)의 턴을 주제별로 · tools/content_my.py",
+                                                       "themes": expressions_from_episodes(episodes)})
     write_json(DATA / "vocab/travel_words.json", {
         "_meta": "여행 미얀마어 주제별 단어",
         "themes": [{"id": tid, "title": title, "emoji": emoji,
@@ -246,10 +156,8 @@ def main():
     })
     # 빈도 단어(freq/lang_es_top.csv)는 2026-11-03 부터 절벽 1,500단어 — 이 생성기는 쓰지 않는다(app/CLAUDE.md §3).
     write_json(DATA / "audio_manifest.json", {"words": {}})
-    print(f"회화 {len(episodes)}편 {total}턴 · 표현 포인트 {len(PATTERNS)} · 단어 {sum(len(t[3]) for t in THEMES)}")
-    # 문장 레마(턴 `lemmas`) — L1.json 을 다시 썼으니 반드시 뒤따라 채운다(tools/add_lemmas.py, 2026-11-04). 본문은 바꾸지 않는다.
-    import add_lemmas
-    add_lemmas.run(DATA / "dialogues/L1.json")
+    total = sum(len(e["turns"]) for e in episodes)
+    print(f"회화 표현 {len(episodes)}편 {total}턴(편 파일 읽기만) · 표현 포인트 {len(PATTERNS)} · 단어 {sum(len(t[3]) for t in THEMES)}")
 
 
 if __name__ == "__main__":

@@ -20,10 +20,11 @@ def main():
     rows = list(csv.DictReader((DATA / "freq/lang_es_top.csv").open(encoding="utf-8-sig")))
     extra = {r["word"]: r for r in rows if int(r["rank"]) > CAP}
     readings = json.loads((DATA / "freq/word_readings_my.json").read_text(encoding="utf-8"))
-    dialogues = json.loads((DATA / "dialogues/L1.json").read_text(encoding="utf-8"))
+    # 회화 = 편 파일 전부(dialogues/R*/<주제>/*.json, 2026-11-07 새 구조). lemmas 는 tools/add_lemmas.py 가 채운 것
+    episodes = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((DATA / "dialogues").glob("R*/*/*.json"))]
     count = collections.Counter()
     lemma_reading = {}
-    for ep in dialogues["episodes"]:
+    for ep in episodes:
         for t in ep.get("turns", []):
             for l in t.get("lemmas", []):
                 base = l[1]

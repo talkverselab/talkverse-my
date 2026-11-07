@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/dialogue_service.dart';
 import 'app_database.dart';
 
 class SeedLoader {
@@ -99,46 +100,33 @@ class SeedLoader {
     await db.batch((b) => b.insertAllOnConflictUpdate(db.verbs, batch));
   }
 
-  /// L1~L3 전체 턴 시딩. 'episodes' 또는 'dialogues' 키 사용.
+  /// 회화 턴 시딩(2026-11-07 새 구조) — `DialogueService` 가 읽은 편 파일(`assets/data/dialogues/R*/<주제>/<편>.json`)을 Drift `turns` 에 넣는다.
+  /// 「문장 말하기」·「문장 카드」·청크 검색·홈 「오늘의 학습」이 이 표를 쓴다(회화 리더는 DialogueService 를 직접 읽음).
+  /// level = 구간(R1~R3), episodeId = 편 id, es = 미얀마어(`my`). 옛 L1.json 은 폐기.
   Future<void> _seedTurns() async {
+    final svc = DialogueService.instance;
+    await svc.ensureLoaded();
     final batch = <Insertable<TurnRow>>[];
-    for (final level in ['L1', 'L2', 'L3']) {
-      final Map<String, dynamic> data;
-      try {
-        final raw = await rootBundle.loadString('assets/data/dialogues/$level.json');
-        data = json.decode(raw) as Map<String, dynamic>;
-      } catch (_) {
-        continue;
-      }
-      final variety = (data['variety'] as String?) ?? 'es_ES';
-      final units = (data['episodes'] as List?) ?? (data['dialogues'] as List?) ?? [];
-      for (final ep in units) {
-        final epMap = ep as Map<String, dynamic>;
-        final epId = epMap['id'] as String?;
-        final turns = (epMap['turns'] as List?) ?? [];
-        for (final t in turns) {
-          final m = t as Map<String, dynamic>;
-          batch.add(TurnsCompanion.insert(
-            level: level,
-            variety: Value(variety),
-            episodeId: Value(epId),
-            num: m['num'] as int,
-            speaker: m['speaker'] as String,
-            es: m['es'] as String,
-            rd: Value(m['rd'] as String?),
-            ko: Value(m['ko'] as String?),
-            note: Value(m['note'] as String?),
-            tagsJson: Value(m['tags'] != null ? json.encode(m['tags']) : null),
-          ));
-        }
+    for (final d in svc.all) {
+      for (final t in d.turns) {
+        batch.add(TurnsCompanion.insert(
+          level: d.region,
+          variety: const Value('my_MM'),
+          episodeId: Value(d.id),
+          num: t.num,
+          speaker: t.speaker,
+          es: t.tl,
+          rd: Value(t.rd.isEmpty ? null : t.rd),
+          ko: Value(t.ko.isEmpty ? null : t.ko),
+          note: Value(t.note.isEmpty ? null : t.note),
+          tagsJson: Value(t.tags.isEmpty ? null : json.encode(t.tags)),
+        ));
       }
     }
-    if (batch.isNotEmpty) {
-      // 재시딩: 이전 버전 턴·진행 기록 제거 후 삽입 (turnId 재발급)
-      await db.delete(db.userProgress).go();
-      await db.delete(db.turns).go();
-      await db.batch((b) => b.insertAll(db.turns, batch));
-    }
+    // 재시딩: 이전 버전 턴·진행 기록 제거 후 삽입 (turnId 재발급)
+    await db.delete(db.userProgress).go();
+    await db.delete(db.turns).go();
+    if (batch.isNotEmpty) await db.batch((b) => b.insertAll(db.turns, batch));
   }
 
   Future<int> turnCount() => db.turns.count().getSingle();

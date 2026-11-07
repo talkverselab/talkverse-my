@@ -46,7 +46,7 @@ class ChunkIndexService {
         t.rd ?? '',
         t.ko ?? '',
         trf('회화 · {0}', [titles['${t.level}/${t.episodeId}'] ?? t.level]),
-        EpisodeCatalog.instance.speaker(t.level, t.speaker).gender,
+        EpisodeCatalog.instance.speaker(t.level, t.speaker, episodeId: t.episodeId).gender,
       ));
     }
     for (final l in await GrammarLesson.loadAll()) {

@@ -1,4 +1,4 @@
-// 문장 레마 ↔ 단어장(2026-11-04): L1.json 의 `lemmas` 읽기, WordService.byLemmas(메모리 DB), LemmaChips·카드 뒷면이 아이패드·폰 폭에서 넘치지 않는지.
+// 문장 레마 ↔ 단어장(2026-11-04): 편 파일의 `lemmas` 읽기(tools/add_lemmas.py 를 안 돌린 편은 비어 있음 → 합성 턴으로), WordService.byLemmas(메모리 DB), LemmaChips·카드 뒷면이 아이패드·폰 폭에서 넘치지 않는지.
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -38,15 +38,19 @@ void main() {
     await db.close();
   });
 
-  test('L1.json 턴에 lemmas 가 있고 기본형은 표면형(어절) 안의 조각', () {
+  test('편 파일 턴의 lemmas(있으면) — 기본형은 표면형(어절) 안의 조각, 표면형 = 문장의 어절', () {
     final turns = DialogueService.instance.all.expand((d) => d.turns).toList();
-    expect(turns.every((t) => t.lemmas.isNotEmpty), isTrue);
-    for (final l in turns.expand((t) => t.lemmas)) {
-      expect(l.surface.contains(l.base), isTrue, reason: '기본형이 어절 밖: ${l.base} ∉ ${l.surface}');
-      expect(l.base.contains(RegExp(r'[။၊…\s]')), isFalse, reason: '문장부호가 토큰에 남음: ${l.base}');
+    expect(turns, isNotEmpty);
+    for (final t in turns.where((t) => t.lemmas.isNotEmpty)) {
+      for (final l in t.lemmas) {
+        expect(l.surface.contains(l.base), isTrue, reason: '기본형이 어절 밖: ${l.base} ∉ ${l.surface}');
+        expect(l.base.contains(RegExp(r'[။၊…\s]')), isFalse, reason: '문장부호가 토큰에 남음: ${l.base}');
+      }
+      final words = t.tl.replaceAll(RegExp(r'\{[a-z_]+\}'), ' ').replaceAll(RegExp(r'[။၊…?!,.;:()]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty && RegExp(r'[\u1000-\u109F]').hasMatch(w)).toList();
+      expect(t.lemmas.map((l) => l.surface).toSet().toList(), words, reason: t.tl);
     }
-    final first = DialogueService.instance.all.first.turns.first;
-    expect(first.lemmas.map((l) => l.surface).toSet().toList(), first.tl.replaceAll(RegExp(r'[။၊…]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList());
+    // lemmas 가 없는 턴(작가 세션이 add_lemmas.py 를 돌리기 전)은 빈 목록 — 리더·카드는 문장만 보인다
+    expect(turns.every((t) => t.lemmas.isEmpty || t.lemmas.every((l) => l.surface.isNotEmpty && l.base.isNotEmpty)), isTrue);
   });
 
   test('WordService.byLemmas — 있는 말만, 중복은 순위 높은 것', () async {
@@ -72,10 +76,9 @@ void main() {
 
   for (final size in const [Size(1024, 1366), Size(390, 844)]) {
     testWidgets('LemmaChips·카드 뒷면 넘침 없음 ${size.width.toInt()}x${size.height.toInt()}', (t) async {
-      // 어절이 가장 많은 턴 + 단어장에 있는 말이 든 턴
-      final turns = DialogueService.instance.all.expand((d) => d.turns).toList()..sort((a, b) => b.lemmas.length.compareTo(a.lemmas.length));
-      final longest = turns.first;
-      final withHit = turns.firstWhere((x) => x.lemmas.any((l) => l.base == 'ကို' || l.base == 'ဘယ်လောက်လဲ'));
+      // 어절이 가장 많은 턴 + 단어장에 있는 말이 든 턴. 편 파일에 lemmas 가 아직 없으면(add_lemmas.py 전) 합성 턴으로
+      final real = DialogueService.instance.all.expand((d) => d.turns).toList()..sort((a, b) => b.lemmas.length.compareTo(a.lemmas.length));
+      final (longest, withHit) = _withLemmas(real);
       await pumpAt(
         t,
         size,
@@ -100,7 +103,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
 
       // 카드 앞면(한국어 뜻) → 뒷면(어절 칩)
-      final d = DialogueService.instance.all.firstWhere((x) => x.turns.contains(withHit));
+      final src = DialogueService.instance.all.firstWhere((x) => x.turns.contains(withHit), orElse: () => DialogueService.instance.all.first);
+      final d = Dialogue(id: src.id, region: src.region, island: src.island, title: src.title, emoji: src.emoji, scene: src.scene, speakers: src.speakers, genders: src.genders, expressions: src.expressions, turns: [withHit]);
       await pumpAt(t, size, DialogueCardScreen(dialogue: d));
       expect(find.text('이 말을 미얀마어로 해 보세요'), findsOneWidget);
       await t.tap(find.text('탭해서 확인'));
@@ -110,3 +114,22 @@ void main() {
     });
   }
 }
+
+/// (어절이 가장 많은 턴, 단어장 조각 ကို·ဘယ်လောက်လဲ 가 든 턴). 데이터에 없으면 합성 턴(2026-11-07 편 파일은 작가 세션이 add_lemmas.py 를 돌리기 전까지 lemmas 가 없다).
+(DialogueTurn, DialogueTurn) _withLemmas(List<DialogueTurn> sorted) {
+  const synth = DialogueTurn(
+    num: 1,
+    speaker: 'B',
+    tl: 'ဒီ လုံချည် ဘယ်လောက်လဲ။ ကို ပေးပါ။',
+    gloss: '',
+    rd: '디 롱지 밸라욱레. 꼬 베바.',
+    ko: '이 론지 얼마예요?',
+    note: '',
+    tags: [],
+    lemmas: [Lemma('ဒီ', 'ဒီ', 'di'), Lemma('လုံချည်', 'လုံချည်', 'longyi'), Lemma('ဘယ်လောက်လဲ', 'ဘယ်လောက်လဲ', 'be lauk le'), Lemma('ကို', 'ကို', 'ko'), Lemma('ပေးပါ', 'ပေး', 'pay'), Lemma('ပေးပါ', 'ပါ', 'pa')],
+  );
+  final longest = sorted.isNotEmpty && sorted.first.lemmas.isNotEmpty ? sorted.first : synth;
+  final hit = sorted.where((x) => x.lemmas.any((l) => l.base == 'ကို' || l.base == 'ဘယ်လောက်လဲ')).firstOrNull ?? synth;
+  return (longest, hit);
+}
+

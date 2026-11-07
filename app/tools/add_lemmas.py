@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """회화 턴마다 `lemmas`([표면형, 기본형, 읽기]) 를 채운다 — 문장 레마 ↔ 단어장 연결(2026-11-04, 일본어앱 add_lemmas.py 의 미얀마어판).
 
-미얀마어는 활용이 없으므로 토큰 = `es` 를 공백으로 나눈 어절(미얀마 문장부호 ။ ၊ … 와 ASCII 문장부호 제거). 어절이 단어장 표제어가 아니면
+대상 = 편 파일 전부 `assets/data/dialogues/R*/<주제>/<편>.json`(2026-11-07 새 구조, 옛 L1.json 폐기). 턴의 미얀마어 칸은 `my`.
+미얀마어는 활용이 없으므로 토큰 = `my` 를 공백으로 나눈 어절(미얀마 문장부호 ။ ၊ … 와 ASCII 문장부호 제거). 어절이 단어장 표제어가 아니면
 조사·종결·보조 표지(ပါ·တယ်·က·တာ …, 단어장에 있는 것만)를 끝에서 떼어 표제어 조각 여러 개로 나눈다(ပေးပါ → ပေး+ပါ, လာတာပါ → လာ+တာ+ပါ).
 읽기 = 그림 단어 목록(talkversehanja `talkverse_art/words/my.csv` 의 `reading`, 라틴 전사). 목록에 없는 어절은 읽기 ''.
 단어장(앱 Drift `words` 표 = `assets/data/freq/lang_es_top.csv`)에 없는 레마는 빈도순으로 `<git 루트>/data/review/write/missing_lemmas.csv`
-(uk 세션에 넘기는 목록). 회화 본문(es·rd·ko·tags·twist·flags)은 건드리지 않고 `lemmas` 만 더한다.
+(uk 세션에 넘기는 목록). 회화 본문(my·rd·ko·tags·twist·flags)은 건드리지 않고 `lemmas` 만 더한다.
 
-  python3 tools/add_lemmas.py                 # L1.json 에 lemmas 채움 + missing_lemmas.csv
+  python3 tools/add_lemmas.py                 # R*/ 아래 편 파일 전부에 lemmas 채움 + missing_lemmas.csv
+  python3 tools/add_lemmas.py <폴더|파일>…     # 일부만(missing_lemmas.csv 는 그 범위만 집계)
   python3 tools/add_lemmas.py --words <my.csv>  # 읽기 출처를 로컬 파일로(오프라인)
-`tools/content_my.py` 가 L1.json 을 다시 쓸 때 마지막에 이 모듈의 `run()` 을 부른다(lemmas 가 빠지지 않게)."""
+편을 쓰거나 고친 뒤 작가 세션이 직접 돌린다(`docs/DIALOGUE_WRITER_MY.md` 「쓴 뒤」). `tools/content_my.py` 는 더 이상 회화를 쓰지 않는다."""
 import csv
 import io
 import json
@@ -21,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # app/
 GIT_ROOT = ROOT.parent
-DIALOGUE = ROOT / "assets/data/dialogues/L1.json"
+DIALOGUES = ROOT / "assets/data/dialogues"
 WORDS_CSV = ROOT / "assets/data/freq/lang_es_top.csv"
 MISSING_CSV = GIT_ROOT / "data/review/write/missing_lemmas.csv"
 READING_URL = "https://raw.githubusercontent.com/talkverselab/talkversehanja/main/talkverse_art/words/my.csv"
@@ -79,8 +81,21 @@ def lemmas_for(text: str, readings: dict, known: set = frozenset()):
     return out
 
 
-def load_readings(path: Path | None = None, fallback_doc: dict | None = None) -> dict:
-    """어절 → 라틴 읽기. 로컬 파일 → GitHub my.csv → (실패 시) 기존 L1.json 의 lemmas 에 든 읽기."""
+def episode_files(targets=None):
+    """편 파일 목록 — 기본은 dialogues/R*/<주제>/*.json 전부, 인자로 폴더·파일을 주면 그 범위만. 정렬된 리스트."""
+    if not targets:
+        return sorted(p for p in DIALOGUES.glob("R*/*/*.json") if p.is_file())
+    out = []
+    for t in targets:
+        p = Path(t)
+        if not p.is_absolute():
+            p = (ROOT / p) if (ROOT / p).exists() else (Path.cwd() / p)
+        out += sorted(p.rglob("*.json")) if p.is_dir() else [p]
+    return out
+
+
+def load_readings(path: Path | None = None, fallback_docs=()) -> dict:
+    """어절 → 라틴 읽기. 로컬 파일 → GitHub my.csv → (실패 시) 기존 편 파일의 lemmas 에 든 읽기."""
     raw = None
     if path is not None:
         raw = Path(path).read_text(encoding="utf-8")
@@ -96,12 +111,11 @@ def load_readings(path: Path | None = None, fallback_doc: dict | None = None) ->
             w, rd = (row.get("word") or "").strip(), (row.get("reading") or "").strip()
             if w and rd and w not in out:
                 out[w] = rd
-    if fallback_doc:
-        for ep in fallback_doc.get("episodes", []):
-            for t in ep.get("turns", []):
-                for l in t.get("lemmas") or []:
-                    if len(l) >= 3 and l[2] and l[1] not in out:
-                        out[l[1]] = l[2]
+    for doc in fallback_docs:
+        for t in doc.get("turns", []):
+            for l in t.get("lemmas") or []:
+                if len(l) >= 3 and l[2] and l[1] not in out:
+                    out[l[1]] = l[2]
     return out
 
 
@@ -111,29 +125,37 @@ def load_known(path: Path = WORDS_CSV) -> set:
         return {(r.get("word") or "").strip() for r in csv.DictReader(f)} - {""}
 
 
-def run(dialogue: Path = DIALOGUE, words_csv: Path | None = None, verbose: bool = True) -> tuple[int, int, Counter]:
-    """L1.json 의 모든 턴에 lemmas 를 채우고 missing_lemmas.csv 를 쓴다. 반환 (레마 수, 단어장 있음 수, 없는 레마 Counter)."""
-    doc = json.loads(dialogue.read_text(encoding="utf-8"))
-    readings = load_readings(words_csv, fallback_doc=doc)
+def run(targets=None, words_csv: Path | None = None, verbose: bool = True) -> tuple[int, int, Counter]:
+    """편 파일(기본 R*/ 전부)의 모든 턴에 lemmas 를 채우고 missing_lemmas.csv 를 쓴다. 반환 (레마 수, 단어장 있음 수, 없는 레마 Counter)."""
+    files = episode_files(targets)
+    docs = {}
+    for f in files:
+        try:
+            docs[f] = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:  # 다른 세션이 쓰는 중인 파일은 건너뜀
+            print(f"add_lemmas: {f.relative_to(ROOT)} 읽기 실패({e}) — 건너뜀", file=sys.stderr)
+    readings = load_readings(words_csv, fallback_docs=docs.values())
     known = load_known()
     miss, example = Counter(), {}
     total = hit = 0
-    changed = False
-    for ep in doc.get("episodes", []):
-        for t in ep.get("turns", []):
-            ls = lemmas_for(t.get("es") or "", readings, known)
+    changed_files = 0
+    for f, doc in docs.items():
+        changed = False
+        for t in doc.get("turns", []):
+            ls = lemmas_for(t.get("my") or t.get("es") or "", readings, known)
             for _, base, _ in ls:
                 total += 1
                 if base in known:
                     hit += 1
                 else:
                     miss[base] += 1
-                    example.setdefault(base, (readings.get(base, ""), t.get("es") or ""))
+                    example.setdefault(base, (readings.get(base, ""), t.get("my") or t.get("es") or ""))
             if t.get("lemmas") != ls:
                 t["lemmas"] = ls
                 changed = True
-    if changed:
-        dialogue.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        if changed:
+            f.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            changed_files += 1
     MISSING_CSV.parent.mkdir(parents=True, exist_ok=True)
     with open(MISSING_CSV, "w", encoding="utf-8", newline="") as fo:
         w = csv.writer(fo)
@@ -142,12 +164,15 @@ def run(dialogue: Path = DIALOGUE, words_csv: Path | None = None, verbose: bool 
             w.writerow([base, example[base][0], n, example[base][1]])
     if verbose:
         pct = f"{hit / total:.0%}" if total else "-"
-        print(f"레마 {total} · 단어장 있음 {hit}({pct}) · 없는 레마 {len(miss)}종 → {MISSING_CSV.relative_to(GIT_ROOT)}")
+        print(f"편 {len(docs)}(고침 {changed_files}) · 레마 {total} · 단어장 있음 {hit}({pct}) · 없는 레마 {len(miss)}종 → {MISSING_CSV.relative_to(GIT_ROOT)}")
     return total, hit, miss
 
 
 if __name__ == "__main__":
+    args = sys.argv[1:]
     wp = None
-    if "--words" in sys.argv:
-        wp = Path(sys.argv[sys.argv.index("--words") + 1])
-    run(words_csv=wp)
+    if "--words" in args:
+        i = args.index("--words")
+        wp = Path(args[i + 1])
+        del args[i:i + 2]
+    run(targets=args or None, words_csv=wp)

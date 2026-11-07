@@ -6,6 +6,7 @@ import '../main.dart';
 import '../widgets/achievement_desk.dart';
 import '../widgets/spanish_decor.dart';
 import '../core/l10n.dart';
+import '../services/dialogue_service.dart';
 
 /// 진행 — 턴 학습 / 동사 / 단어 집계.
 class ProgressScreen extends StatefulWidget {
@@ -30,7 +31,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Future<void> _load() async {
-    final turnsTotal = await appDb.turns.count().getSingle();
+    // 회화 턴 분모 = 편 파일 전체(DialogueService) — Drift `turns` 는 같은 데이터의 복사본(2026-11-07)
+    await DialogueService.instance.ensureLoaded();
+    final turnsTotal = DialogueService.instance.turnTotal;
     final progress = await appDb.select(appDb.userProgress).get();
     final verbsTotal = await appDb.verbs.count().getSingle();
     final vp = await appDb.select(appDb.verbProgress).get();

@@ -96,7 +96,8 @@ class TtsService {
     }
     await _tts.setPitch(pitch);
     _speaking = text;
-    await _tts.speak(text);
+    // `{name}`·`{city}` 같은 자리표시(회화 편 파일의 학습자 변수)는 읽지 않는다
+    await _tts.speak(text.contains('{') ? text.replaceAll(RegExp(r'\s?\{[a-z_]+\}'), '').trim() : text);
   }
 
   Future<void> stop() async {

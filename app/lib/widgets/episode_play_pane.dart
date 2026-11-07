@@ -133,7 +133,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
     return t.tl.replaceAll(RegExp(r'\([^)]*\)'), '').replaceAll(RegExp(r'\{[a-z_]+\}'), '').trim();
   }
 
-  // A = 지금은 남자 고정(데이터 A 줄이 남성 말투 — 성별판 데이터가 생기면 프로필 성별로, `Dialogue.voiceGender`), B 수수 = 데이터의 성별(여)
+  // A = 지금은 남자 고정(성별판 데이터가 생기면 프로필 성별로, `Dialogue.voiceGender`), B·C = 편 `speakers` 이름표의 성별(စုစု·မေ 여, ကိုကို·ဇော် 남, 역할명)
   String _gender(String sp) => d.voiceGender(sp);
 
   void _openGlyphs(DialogueTurn t) {

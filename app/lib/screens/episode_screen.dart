@@ -2,11 +2,12 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../main.dart';
+import '../services/dialogue_service.dart';
+import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import '../services/ko_reading.dart';
 import '../widgets/spanish_decor.dart';
@@ -16,11 +17,12 @@ import '../core/l10n.dart';
 
 /// 에피소드/다이얼로그 메타 (Learn 탭·회화 허브·홈 공용).
 class EpisodeMeta {
-  final String level; // 'L1' | 'L2' | 'L3'
+  final String level; // 절벽 구간 'R1' | 'R2' | 'R3'
   final String id;
   final String title;
   final String emoji;
-  const EpisodeMeta(this.level, this.id, this.title, this.emoji);
+  final String island; // 주제(survival·friends·…)
+  const EpisodeMeta(this.level, this.id, this.title, this.emoji, {this.island = ''});
 }
 
 /// 화자 메타 (이름·성별) — TTS 보이스 선택용.
@@ -30,61 +32,31 @@ class SpeakerMeta {
   const SpeakerMeta(this.name, this.gender);
 }
 
-/// L1~L3 JSON에서 에피소드 목록을 1회 로드해 공유.
+/// 편 목록·화자 — 2026-11-07 부터 `DialogueService`(편 파일 `dialogues/R*/<주제>/<편>.json`)의 얇은 껍데기.
+/// 옛 템플릿 화면(「문장 말하기」·「문장 카드」·청크 검색·홈 「오늘의 학습」)이 Drift `turns` 와 함께 쓴다.
 class EpisodeCatalog {
   EpisodeCatalog._();
   static final EpisodeCatalog instance = EpisodeCatalog._();
 
-  final Map<String, List<EpisodeMeta>> _byLevel = {};
-  final Map<String, Map<String, SpeakerMeta>> _speakers = {};
-  bool _loaded = false;
+  static List<String> get levels => DialogueService.instance.regions;
 
-  static const List<String> levels = ['L1', 'L2', 'L3'];
+  static Map<String, String> get levelLabels => {for (final r in levels) r: '$r ${tr(DialogueService.levelKo[r] ?? r)}'};
 
-  static Map<String, String> get levelLabels => {
-    'L1': tr('L1 스토리 — 첫 만남'),
-    'L2': tr('L2 일상 챗'),
-    'L3': tr('L3 내러티브'),
-  };
+  static EpisodeMeta _meta(Dialogue d) => EpisodeMeta(d.region, d.id, d.title, d.emoji, island: d.island);
 
-  List<EpisodeMeta> forLevel(String level) => _byLevel[level] ?? const [];
-  List<EpisodeMeta> get all => levels.expand(forLevel).toList(growable: false);
+  List<EpisodeMeta> forLevel(String level) => DialogueService.instance.list(region: level).map(_meta).toList(growable: false);
+  List<EpisodeMeta> get all => DialogueService.instance.all.map(_meta).toList(growable: false);
 
-  SpeakerMeta speaker(String level, String key) =>
-      _speakers[level]?[key] ??
-      SpeakerMeta(key, key == 'A' ? 'male' : 'female');
-
-  Future<void> ensureLoaded() async {
-    if (_loaded) return;
-    for (final level in levels) {
-      try {
-        final raw = await rootBundle.loadString('assets/data/dialogues/$level.json');
-        final data = json.decode(raw) as Map<String, dynamic>;
-        final units = (data['episodes'] as List?) ?? (data['dialogues'] as List?) ?? [];
-        _byLevel[level] = [
-          for (final e in units.whereType<Map>())
-            if ((e['turns'] as List?)?.isNotEmpty ?? false)
-              EpisodeMeta(
-                level,
-                e['id'] as String,
-                e['title'] as String? ?? e['id'] as String,
-                e['emoji'] as String? ?? '💬',
-              ),
-        ];
-        final chars = (data['characters'] as Map?) ?? {};
-        _speakers[level] = {
-          for (final entry in chars.entries)
-            '${entry.key}': SpeakerMeta(
-              (entry.value as Map)['name'] as String? ?? '${entry.key}',
-              (entry.value as Map)['gender'] as String? ?? 'female',
-            ),
-        };
-      } catch (_) {
-        _byLevel[level] = const [];
-      }
-    }
-    _loaded = true;
+  /// 화자 이름·목소리 성별. [episodeId] 를 주면 그 편의 `speakers`(B 가 편마다 다른 사람 — စုစု·မေ·ကိုကို·ဇော်·역할명)로,
+  /// 없으면 A = 학습자(남 고정, `Dialogue.voiceGender`), 그 밖 = 여.
+  SpeakerMeta speaker(String level, String key, {String? episodeId}) {
+    final d = episodeId == null ? null : DialogueService.instance.byId(episodeId);
+    if (d != null) return SpeakerMeta(d.speakerName(key), d.voiceGender(key));
+    if (key == 'A') return SpeakerMeta(LearnerPrefs.name.value.isNotEmpty ? LearnerPrefs.name.value : '나', 'male');
+    return SpeakerMeta(key, 'female');
   }
+
+  Future<void> ensureLoaded() => DialogueService.instance.ensureLoaded();
 }
 
 /// 에피소드 학습 화면 — 채팅 버블 + TTS + 턴별 학습 체크.
@@ -149,7 +121,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
   }
 
   Future<void> _speak(TurnRow t) async {
-    final sp = EpisodeCatalog.instance.speaker(t.level, t.speaker);
+    final sp = EpisodeCatalog.instance.speaker(t.level, t.speaker, episodeId: t.episodeId);
     setState(() => _speakingEs = t.es);
     await TtsService.instance.speakAs(t.es, gender: sp.gender);
     if (mounted) setState(() => _speakingEs = null);
@@ -198,7 +170,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                 final t = _turns[i];
                 return _EpisodeBubble(
                   turn: t,
-                  speaker: EpisodeCatalog.instance.speaker(t.level, t.speaker),
+                  speaker: EpisodeCatalog.instance.speaker(t.level, t.speaker, episodeId: t.episodeId),
                   showKo: _showKo,
                   learned: _learned.contains(t.id),
                   speaking: _speakingEs == t.es,

@@ -15,7 +15,7 @@ import '../widgets/spanish_decor.dart';
 import 'dialogue_card_screen.dart';
 
 /// 회화 홈(주제 목록) → 편 목록 → 편 화면 — 일본어앱 Grok UXUI 시안 02 「만화책 읽기형」을 옮김(2026-11-02).
-/// 지금 회화는 R1 draft 7편(dialogue_service.dart 가 L1.json 을 읽어 변환). 맞춤 회화·왕초보/초보 전환은 새 회화 구조가 들어온 뒤.
+/// 회화 = 편 파일 `assets/data/dialogues/R<1|2|3>/<주제>/<편>.json`(2026-11-07 새 구조, `dialogue_service.dart`) — 구간(R1 초급·R2 중급·R3 고급) → 주제 → 편.
 /// 아이패드: 홈 맨 위 「오늘의 컷」, 편 화면 = 왼쪽 대화 스크립트 + 오른쪽 큰 장면 컷(말풍선) + 하단 재생 컨트롤.
 /// 폰: 각 단계가 push, 재생은 전체 화면(컷 위·스크립트 아래).
 class DialogueHomeScreen extends StatefulWidget {
@@ -25,14 +25,16 @@ class DialogueHomeScreen extends StatefulWidget {
 }
 
 class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
-  bool _loading = true;
+  late bool _loading = !DialogueService.instance.isLoaded; // 이미 읽었으면 스피너 없이 바로
 
   @override
   void initState() {
     super.initState();
-    DialogueService.instance.ensureLoaded().then((_) {
-      if (mounted) setState(() => _loading = false);
-    });
+    if (_loading) {
+      DialogueService.instance.ensureLoaded().then((_) {
+        if (mounted) setState(() => _loading = false);
+      });
+    }
   }
 
   @override

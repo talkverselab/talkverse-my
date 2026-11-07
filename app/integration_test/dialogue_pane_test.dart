@@ -7,6 +7,7 @@ import 'package:burmese_universe/data/db/app_database.dart';
 import 'package:burmese_universe/data/db/seed_loader.dart';
 import 'package:burmese_universe/main.dart';
 import 'package:burmese_universe/services/achievement_service.dart';
+import 'package:burmese_universe/services/dialogue_service.dart';
 import 'package:burmese_universe/services/ko_reading.dart';
 import 'package:burmese_universe/services/learner_prefs.dart';
 import 'package:integration_test/integration_test.dart';
@@ -49,11 +50,14 @@ void main() {
     await wait(t, 2500);
     await shot(t, '02_dialogue_home_right');
 
-    await t.tap(find.text('친구').first);
+    // 첫 편(정렬 R1 → 주제 순서 → id)의 주제·제목으로 — 편 파일은 작가 세션이 계속 더하므로 이름을 고정하지 않는다(2026-11-07)
+    await DialogueService.instance.ensureLoaded();
+    final first = DialogueService.instance.all.first;
+    await t.tap(find.text(tr(DialogueService.islandKo[first.island] ?? first.island)).first);
     await wait(t, 1200);
     await shot(t, '03_topic_list');
 
-    await t.tap(find.text('인사·소개').first);
+    await t.tap(find.text(first.title).first);
     await wait(t, 1500);
     // 이름이 비어 있으면 회화를 열 때 이름·성별 창(2026-11-04 ⑥) — 찍고 「나중에」
     if (find.text('나중에').evaluate().isNotEmpty) {

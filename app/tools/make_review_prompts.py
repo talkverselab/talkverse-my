@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "assets/data/dialogues/L1.json"
+SRC = ROOT / "assets/data/dialogues"  # 편 파일 R*/<주제>/*.json (2026-11-07 새 구조)
 OUT = ROOT / "docs/review"
 
 HEADER = """당신은 미얀마어(표준 양곤 구어) 원어민 수준 검수자입니다.
@@ -35,13 +35,13 @@ HEADER = """당신은 미얀마어(표준 양곤 구어) 원어민 수준 검수
 
 
 def main():
-    d = json.loads(SRC.read_text(encoding="utf-8"))
+    episodes = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(SRC.glob("R*/*/*.json"))]
     lines, k = [], 0
-    for ep in d["episodes"]:
-        lines.append(f"\n## {ep['id']} {ep['title']} ({ep['scene']})")
-        for t in ep["turns"]:
+    for ep in episodes:
+        lines.append(f"\n## {ep['id']} {ep.get('title', '')} ({ep.get('scene', '')})")
+        for t in ep.get("turns", []):
             k += 1
-            lines.append(f"#{k} [{t['speaker']}] {t['es']} | rd: {t['rd']} | ko: {t['ko']}")
+            lines.append(f"#{k} [{t['speaker']}] {t.get('my') or t.get('es', '')} | rd: {t.get('rd', '')} | ko: {t.get('ko', '')}")
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = date.today().isoformat()
     (OUT / f"{stamp}_prompt.md").write_text(HEADER.format(n=k) + "\n".join(lines) + "\n", encoding="utf-8")

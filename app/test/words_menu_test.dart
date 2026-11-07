@@ -41,7 +41,7 @@ void main() {
     await DialogueService.instance.ensureLoaded();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await SeedLoader(db).seedIfNeeded();
-    rootBundle.clear(); // 없는 L2.json 의 실패가 캐시에 남아 다른 테스트로 번지지 않게
+    rootBundle.clear(); // 없는 자산 읽기 실패가 캐시에 남아 다른 테스트로 번지지 않게
     known = (await db.select(db.words).get()).map((w) => w.word).toSet();
     WordService.instance.dbOverride = db;
     appDb = db;
@@ -88,7 +88,7 @@ void main() {
     await settle(t);
   }
 
-  /// 단어장에 있는 조각이 든 첫 턴과 그 조각.
+  /// 단어장에 있는 조각이 든 첫 턴과 그 조각. 편 파일에 lemmas 가 아직 없으면(작가 세션이 add_lemmas.py 를 돌리기 전) 첫 편에 합성 턴을 끼운다.
   (Dialogue, DialogueTurn, Lemma) firstHit() {
     for (final d in DialogueService.instance.all) {
       for (final t in d.turns) {
@@ -97,7 +97,12 @@ void main() {
         }
       }
     }
-    throw StateError('단어장에 있는 레마 없음');
+    final src = DialogueService.instance.all.first;
+    const synth = DialogueTurn(num: 1, speaker: 'B', tl: 'ဒီဟာ ကို ပေးပါ။', gloss: '', rd: '디하 꼬 베바.', ko: '이거 주세요.', note: '', tags: [],
+        lemmas: [Lemma('ဒီဟာ', 'ဒီဟာ', 'di ha'), Lemma('ကို', 'ကို', 'ko'), Lemma('ပေးပါ', 'ပေး', 'pay'), Lemma('ပေးပါ', 'ပါ', 'pa')]);
+    final d = Dialogue(id: src.id, region: src.region, island: src.island, title: src.title, emoji: src.emoji, scene: src.scene, speakers: src.speakers, genders: src.genders, expressions: src.expressions, turns: [synth, ...src.turns.skip(1)]);
+    expect(known, contains('ကို'));
+    return (d, synth, synth.lemmas[1]);
   }
 
   group('데이터', () {
