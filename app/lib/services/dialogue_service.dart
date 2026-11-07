@@ -12,7 +12,8 @@ import 'learner_prefs.dart';
 /// 편 id 를 코드에 적지 않는다(작가 세션이 편을 계속 더한다). 폴더(주제)마다 pubspec `assets:` 에 등록돼 있어야 번들에 들어간다.
 /// 칸: tl = 미얀마어(데이터 `my`), rd = 한글 독음, ko = 한국어, note = 턴 핵심 한 줄, tags(`twist`·`expr:…`), new = 이 턴 첫 단어.
 /// 채팅(kind chat) 턴: ui(bubble)·at(시각)·stamp(이모지)·read(읽씹 false).
-/// 화자: A = 학습자 `{name}`(프로필 이름·성별), B·C = 데이터 `speakers` 의 이름(စုစု·မေ·ကိုကို·ဇော် 또는 역할명) — 성별은 이름표(`_nameGender`).
+/// 화자: A = 학습자 — 고정 이름 「알렉스」(데이터 `speakers.A` = အဲလက်စ်, 사용자 결정 2026-11-07 `{name}` 자리표시 폐지; 남녀 공용 이름이라 성별 중립),
+/// B·C = 데이터 `speakers` 의 이름(စုစု·မေ·ကိုကို·ဇော် 또는 역할명) — 성별은 이름표(`_nameGender`).
 /// 글자 조립 시트는 `widgets/glyph_sheet.dart`(시안 my-01 ①).
 /// 문장 어절 한 개(턴 `lemmas`, `tools/add_lemmas.py` — 아직 안 채운 편은 비어 있음): 표면형·기본형·라틴 읽기.
 class Lemma {
@@ -141,7 +142,7 @@ class Dialogue {
     final speakers = <String, String>{
       for (final e in ((m['speakers'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}',
     };
-    if (!speakers.containsKey('A')) speakers['A'] = '{name}';
+    if (!speakers.containsKey('A')) speakers['A'] = DialogueService.learnerNameMy;
     for (final t in turns) {
       speakers.putIfAbsent(t.speaker, () => t.speaker);
     }
@@ -165,10 +166,10 @@ class Dialogue {
     );
   }
 
-  /// 화자 표시 이름. `{name}` 자리는 학습자 이름(없으면 「나」).
+  /// 화자 표시 이름. A(학습자)는 고정 이름 「알렉스」(데이터 အဲလက်စ် 를 화면에서는 한글로), 옛 `{name}` 자리표시가 남아 있어도 같다.
   String speakerName(String sp) {
     final raw = speakers[sp] ?? sp;
-    if (raw.contains('{name}')) return LearnerPrefs.name.value.isNotEmpty ? LearnerPrefs.name.value : '나';
+    if (sp == 'A' || raw.contains('{name}')) return DialogueService.learnerNameKo;
     return raw.replaceAll(RegExp(r'[{}]'), '');
   }
 
@@ -183,6 +184,9 @@ class DialogueService {
   static final DialogueService instance = DialogueService._();
 
   static const assetRoot = 'assets/data/dialogues/';
+  /// 학습자 A 의 고정 이름 — 데이터(미얀마어 표기)·화면(한글). tools/check_dialogues.py `LEARNER_NAME`, tools/rd_my.py 예외 사전과 같은 값.
+  static const learnerNameMy = 'အဲလက်စ်';
+  static const learnerNameKo = '알렉스';
   static const regionOrder = ['R1', 'R2', 'R3'];
   static const defaultRegion = 'R1';
 

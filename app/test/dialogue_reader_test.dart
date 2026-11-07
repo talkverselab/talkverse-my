@@ -14,7 +14,6 @@ import 'package:burmese_universe/services/achievement_service.dart';
 import 'package:burmese_universe/services/dialogue_service.dart';
 import 'package:burmese_universe/services/learner_prefs.dart';
 import 'package:burmese_universe/widgets/achievement_desk.dart';
-import 'package:burmese_universe/widgets/episode_play_pane.dart';
 import 'package:burmese_universe/widgets/learner_setup_dialog.dart';
 
 void main() {
@@ -45,8 +44,9 @@ void main() {
       expect(d.turns.every((t) => t.tl.isNotEmpty && t.ko.isNotEmpty && t.rd.isNotEmpty), isTrue, reason: d.id);
       expect(d.turns.every((t) => d.speakers.containsKey(t.speaker)), isTrue, reason: '${d.id} 화자표에 없는 화자');
       expect(d.turns.where((t) => t.isNew).length, greaterThanOrEqualTo(1), reason: '${d.id} 반전 턴 없음');
-      expect(d.speakers['A'], '{name}');
-      expect(d.speakerName('A'), '나'); // 프로필 이름 없음
+      expect(d.speakers['A'], DialogueService.learnerNameMy); // 고정 이름 အဲလက်စ်(2026-11-07)
+      expect(d.speakerName('A'), '알렉스'); // 화면에는 한글 고정 이름
+      expect(d.turns.every((t) => !t.tl.contains('{name}') && !t.rd.contains('{name}') && !t.ko.contains('{name}')), isTrue, reason: '${d.id} {name} 자리표시 남음');
       expect(d.voiceGender('A'), 'male'); // 성별판 데이터 전까지 남자 고정
       for (final sp in d.speakers.keys.where((k) => k != 'A')) {
         expect(d.speakerName(sp), d.speakers[sp]);
@@ -134,16 +134,10 @@ void main() {
       expect(find.text('초급'), findsWidgets); // R1 머리줄
       await pumpAt(t, size, DialogueListScreen(region: d.region, island: d.island));
       expect(find.text(d.title), findsOneWidget);
-      // 회화를 열면 이름이 비어 있을 때 한 번 이름·성별 창(2026-11-04) — 「나중에」로 닫고 계속
+      // 학습자 A 는 고정 이름 「알렉스」(2026-11-07) — 본문에 {name} 이 없으니 이름·성별 창은 뜨지 않는다
       resetLearnerPromptForTest();
       await pumpAt(t, size, DialogueScreen(dialogue: d));
-      final hasReader = find.byType(EpisodePlayPane).evaluate().isNotEmpty; // 넓은 화면은 리더가 바로 열린다
-      expect(find.text('회화 속 「나」 이름'), hasReader ? findsOneWidget : findsNothing);
-      if (hasReader) {
-        await t.tap(find.text('나중에'));
-        await t.pump(const Duration(milliseconds: 400));
-        expect(find.text('회화 속 「나」 이름'), findsNothing);
-      }
+      expect(find.text('회화 속 「나」 이름'), findsNothing);
       await pumpAt(t, size, DialogueCardScreen(dialogue: d));
       expect(find.text('이 말을 미얀마어로 해 보세요'), findsOneWidget); // 앞면 = 그림 + 한국어 뜻
       await t.tap(find.text('탭해서 확인'));

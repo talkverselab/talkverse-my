@@ -47,7 +47,16 @@ void main() {
         expect(l.base.contains(RegExp(r'[။၊…\s]')), isFalse, reason: '문장부호가 토큰에 남음: ${l.base}');
       }
       final words = t.tl.replaceAll(RegExp(r'\{[a-z_]+\}'), ' ').replaceAll(RegExp(r'[။၊…?!,.;:()]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty && RegExp(r'[\u1000-\u109F]').hasMatch(w)).toList();
-      expect(t.lemmas.map((l) => l.surface).toSet().toList(), words, reason: t.tl);
+      // 어절마다 lemmas 가 조각 수만큼 같은 표면형으로 이어진다 — 이어진 중복을 합친 열이 어절 열(같은 처리)과 같아야 한다
+      List<String> squeeze(Iterable<String> xs) {
+        final out = <String>[];
+        for (final x in xs) {
+          if (out.isEmpty || out.last != x) out.add(x);
+        }
+        return out;
+      }
+      expect(squeeze(t.lemmas.map((l) => l.surface)), squeeze(words), reason: t.tl);
+      expect(t.lemmas.map((l) => l.surface).toSet(), words.toSet(), reason: t.tl);
     }
     // lemmas 가 없는 턴(작가 세션이 add_lemmas.py 를 돌리기 전)은 빈 목록 — 리더·카드는 문장만 보인다
     expect(turns.every((t) => t.lemmas.isEmpty || t.lemmas.every((l) => l.surface.isNotEmpty && l.base.isNotEmpty)), isTrue);

@@ -32,6 +32,8 @@ READING_URL = "https://raw.githubusercontent.com/talkverselab/talkversehanja/mai
 _PUNCT = "။၊…?!,.;:()\"'[]{}-–—/"
 _PUNCT_RE = re.compile("[" + re.escape(_PUNCT) + "]")
 _VAR_RE = re.compile(r"\{[a-z_]+\}")  # {name} 같은 자리표시
+# 인물 이름 — 조사로 쪼개지 않는다(ကိုကို → ကို+ကို 금지). check_dialogues.py NAMES 와 같게.
+NAMES = {"စုစု", "မေ", "ကိုကို", "ဇော်", "အဲလက်စ်"}
 
 
 def tokens(text: str):
@@ -54,8 +56,8 @@ _PEEL = sorted(["ပါတယ်", "မလား", "မလဲ", "သလား", 
 
 def segment(w: str, known: set, depth: int = 0):
     """어절 → 단어장 표제어 조각. 어절 자체가 표제어면 그대로, 아니면 끝에서 조사·종결 표지를 떼어 본다(앞부분도 표제어여야 함).
-    부정 접두 မ 도 뗀다. 못 나누면 None."""
-    if w in known:
+    부정 접두 မ 도 뗀다. 인물 이름(NAMES)은 쪼개지 않는다. 못 나누면 None."""
+    if w in known or w in NAMES:
         return [w]
     if depth > 5:
         return None

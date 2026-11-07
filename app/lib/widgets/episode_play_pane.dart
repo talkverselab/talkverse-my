@@ -66,8 +66,8 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
     LearnerPrefs.readingAid.addListener(_onReadingAid);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      // 학습자(A) 대사가 있는데 이름이 없으면 먼저 묻는다(앱 켠 뒤 한 번, 「나중에」 가능)
-      await ensureLearnerName(context, needed: widget.dialogue.turns.any((t) => t.speaker == 'A' || t.tl.contains('{name}')));
+      // 본문에 `{name}` 자리표시가 있을 때만 이름을 묻는다(2026-11-07 학습자 A 는 고정 이름 「알렉스」라 지금 데이터에서는 뜨지 않음)
+      await ensureLearnerName(context, needed: widget.dialogue.turns.any((t) => t.tl.contains('{name}')));
       if (!mounted) return;
       setState(() {});
       if (widget.autoPlay) _play();

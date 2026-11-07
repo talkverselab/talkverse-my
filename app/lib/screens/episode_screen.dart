@@ -7,7 +7,6 @@ import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../main.dart';
 import '../services/dialogue_service.dart';
-import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import '../services/ko_reading.dart';
 import '../widgets/spanish_decor.dart';
@@ -52,7 +51,7 @@ class EpisodeCatalog {
   SpeakerMeta speaker(String level, String key, {String? episodeId}) {
     final d = episodeId == null ? null : DialogueService.instance.byId(episodeId);
     if (d != null) return SpeakerMeta(d.speakerName(key), d.voiceGender(key));
-    if (key == 'A') return SpeakerMeta(LearnerPrefs.name.value.isNotEmpty ? LearnerPrefs.name.value : '나', 'male');
+    if (key == 'A') return SpeakerMeta(DialogueService.learnerNameKo, 'male');
     return SpeakerMeta(key, 'female');
   }
 

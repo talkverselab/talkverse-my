@@ -5,22 +5,32 @@
   python3 tools/check_dialogues.py                    # dialogues/R*/**/*.json 전부
   python3 tools/check_dialogues.py <파일|폴더> ...     # 일부만
   python3 tools/check_dialogues.py --stats            # 반전 종류 비율·어휘 통계까지
+  python3 tools/check_dialogues.py --fix-rd           # 모든 턴의 rd 를 tools/rd_my.py 로 다시 만듦(턴에 "rd_manual": true 면 건너뜀) —
+                                                      #   덮어쓰기 전에 바뀌는 턴 수와 40턴 표본을 <git 루트>/data/review/write/rd_diff_sample.md 에 쓴다
 검사: 필수 필드 · 턴 수(R1 6~8 / R2 8~12 / R3 12~16) · 턴 길이(어절·독음 음절) · 1단어 단답(채팅·반전·마지막 턴 제외) ·
       독음 한글만 · twist 1회(후반)·twist_type · flags · 화자가 speakers 에 있음 · A(학습자) 대사에 1인칭·성별 끝말 없음 ·
       어휘 상한(R1 ≤500위 · R2 ≤1,000위 · R3 ≤1,500위, 나눈 순위 `corpus/freq_my_split.tsv` 기준 — 상한 밖 내용어가 편당 7개 이상이면 오류(4~6 경고)) ·
       출처·작품명 금지어. 오류가 하나라도 있으면 종료 코드 1."""
 import csv
 import json
+import random
 import re
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rd_my  # noqa: E402  독음 생성기(tools/rd_my.py)
 
 ROOT = Path(__file__).resolve().parent.parent  # app/
 GIT_ROOT = ROOT.parent
 DLG = ROOT / "assets/data/dialogues"
 WORDS_CSV = ROOT / "assets/data/freq/lang_es_top.csv"
 SPLIT_TSV = GIT_ROOT / "corpus/freq_my_split.tsv"
+RD_DIFF_MD = GIT_ROOT / "data/review/write/rd_diff_sample.md"
+LEARNER_NAME = "အဲလက်စ်"  # 학습자 A 고정 이름(알렉스, 사용자 결정 2026-11-07 — {name} 자리표시 폐지)
+# 인물 이름 — 어휘 분절(segment)에서 조사로 쪼개지 않는다(ကိုကို → ကို+ကို 금지)
+NAMES = {"စုစု", "မေ", "ကိုကို", "ဇော်", LEARNER_NAME}
 
 TURNS = {"R1": (6, 8), "R2": (8, 12), "R3": (12, 16)}
 # (최소 어절, 최대 어절, 독음 최대 음절) — 미얀마어 기준(DIALOGUE_RULES_MY.md)
@@ -63,7 +73,7 @@ _PEEL = sorted(["ပါတယ်", "မလား", "မလဲ", "သလား", 
 
 
 def segment(w, known, depth=0):
-    if w in known:
+    if w in known or w in NAMES:
         return [w]
     if depth > 5:
         return None
@@ -106,8 +116,8 @@ def check_file(path: Path, known: set, ranks: dict, stats: dict):
     if bad:
         errors.append(f"{eid}: flags 허용값 아님 {bad}")
     spk = ep.get("speakers") or {}
-    if spk.get("A") != "{name}":
-        errors.append(f"{eid}: speakers.A 는 {{name}} 이어야 함")
+    if spk.get("A") != LEARNER_NAME:
+        errors.append(f"{eid}: speakers.A 는 {LEARNER_NAME} 이어야 함")
     turns = ep.get("turns") or []
     n = len(turns)
     if region in TURNS:
@@ -164,7 +174,7 @@ def check_file(path: Path, known: set, ranks: dict, stats: dict):
                 if piece in known:
                     stats["known"] += 1
                 if r is None or r > CAP.get(region, 1500):
-                    if piece not in known:
+                    if piece not in known and piece not in NAMES:  # 인물 이름은 어휘 상한에 안 센다
                         over.append(piece)
     if over:
         uniq = sorted(set(over))
@@ -177,6 +187,43 @@ def check_file(path: Path, known: set, ranks: dict, stats: dict):
     return errors, warns
 
 
+def fix_rd(files):
+    """모든 턴의 rd 를 rd_my.read(my) 로 다시 만든다(rd_manual 턴 제외). 덮어쓰기 전에 바뀌는 턴 수·표본 40턴을 RD_DIFF_MD 에 쓴다."""
+    docs, changes = {}, []
+    total = 0
+    for f in files:
+        ep = json.loads(f.read_text(encoding="utf-8"))
+        docs[f] = ep
+        for t in ep.get("turns") or []:
+            total += 1
+            if t.get("rd_manual") is True:
+                continue
+            new = rd_my.read(t.get("my") or "")
+            if new != (t.get("rd") or ""):
+                changes.append((f"{ep.get('id', f.stem)}#{t.get('num')}", t.get("my") or "", t.get("rd") or "", new))
+    random.seed(20261107)
+    sample = sorted(random.sample(changes, min(40, len(changes))))
+    RD_DIFF_MD.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"# rd 재생성 표본 — 바뀐 턴 {len(changes)} / 전체 {total} (tools/check_dialogues.py --fix-rd, tools/rd_my.py)", "",
+             "| 턴 | 미얀마어 | 이전 rd | 새 rd |", "|---|---|---|---|"]
+    lines += [f"| {tid} | {my} | {old} | {new} |" for tid, my, old, new in sample]
+    RD_DIFF_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    changed_files = 0
+    for f, ep in docs.items():
+        dirty = False
+        for t in ep.get("turns") or []:
+            if t.get("rd_manual") is True:
+                continue
+            new = rd_my.read(t.get("my") or "")
+            if new != (t.get("rd") or ""):
+                t["rd"] = new
+                dirty = True
+        if dirty:
+            f.write_text(json.dumps(ep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            changed_files += 1
+    print(f"== --fix-rd: 턴 {len(changes)}/{total} 바뀜 · 파일 {changed_files} · 표본 {RD_DIFF_MD.relative_to(GIT_ROOT)}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     files = []
@@ -184,6 +231,8 @@ def main():
         p = Path(a).resolve()
         files += sorted(p.rglob("r*_*.json")) if p.is_dir() else [p]
     files = [f for f in files if f.suffix == ".json" and f.name[0] == "r"]
+    if "--fix-rd" in sys.argv:
+        fix_rd(files)
     known, ranks = load_known(), load_ranks()
     stats = {"lemmas": 0, "known": 0, "twist": Counter(), "kind": Counter(), "region": Counter(), "love_emotion": 0}
     total_err = 0
