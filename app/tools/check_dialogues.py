@@ -1,120 +1,209 @@
 #!/usr/bin/env python3
-"""회화 자동 검사 — 공통 원칙(https://talkverse.uk/talkverse/dialogue-rules/ §13 ①) + 미얀마어 특이점(docs/DIALOGUE_RULES_MY.md).
+"""회화 자동 검사 v2 — 편 파일(`assets/data/dialogues/R<레벨>/<주제>/<편id>.json`) 기준. 2026-11-07 회화 작성 해제 뒤 새 구조.
+공통 원칙(https://talkverse.uk/talkverse/dialogue-rules/ §13 ①) + 미얀마어 특이점(docs/DIALOGUE_RULES_MY.md·DIALOGUE_WRITER_MY.md).
 
-  python3 tools/check_dialogues.py [assets/data/dialogues/L1.json ...]     # 기본: dialogues/ 의 L*.json 전부
-검사: 구간별 턴 수 · 턴 길이(어절·독음 음절) · 1단어 단답(R1) · 독음 유무·한글만 · 편마다 twist 정확히 1회(후반) ·
-      flags 허용값 · 호칭 일관(1인칭 성별) · 구간 어휘 초과(앱 단어 목록 기준, 경고) · 편 메타(purpose·domain·region·scene).
-오류가 하나라도 있으면 종료 코드 1.
-"""
+  python3 tools/check_dialogues.py                    # dialogues/R*/**/*.json 전부
+  python3 tools/check_dialogues.py <파일|폴더> ...     # 일부만
+  python3 tools/check_dialogues.py --stats            # 반전 종류 비율·어휘 통계까지
+검사: 필수 필드 · 턴 수(R1 6~8 / R2 8~12 / R3 12~16) · 턴 길이(어절·독음 음절) · 1단어 단답(채팅·반전·마지막 턴 제외) ·
+      독음 한글만 · twist 1회(후반)·twist_type · flags · 화자가 speakers 에 있음 · A(학습자) 대사에 1인칭·성별 끝말 없음 ·
+      어휘 상한(R1 ≤500위 · R2 ≤1,000위 · R3 ≤1,500위, 나눈 순위 `corpus/freq_my_split.tsv` 기준 — 상한 밖 내용어가 편당 7개 이상이면 오류(4~6 경고)) ·
+      출처·작품명 금지어. 오류가 하나라도 있으면 종료 코드 1."""
 import csv
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "assets/data"
+ROOT = Path(__file__).resolve().parent.parent  # app/
+GIT_ROOT = ROOT.parent
+DLG = ROOT / "assets/data/dialogues"
+WORDS_CSV = ROOT / "assets/data/freq/lang_es_top.csv"
+SPLIT_TSV = GIT_ROOT / "corpus/freq_my_split.tsv"
 
-TURNS = {"R1": (6, 8), "R2": (8, 12), "R3": (12, 16), "R4": (12, 16)}
-# 턴 길이 — 미얀마어 기준(어절 = 공백 단위, 독음 음절 = 한글 글자 수)
-LENGTH = {"R1": (2, 8, 20), "R2": (2, 12, 30), "R3": (1, 999, 999), "R4": (1, 999, 999)}
+TURNS = {"R1": (6, 8), "R2": (8, 12), "R3": (12, 16)}
+# (최소 어절, 최대 어절, 독음 최대 음절) — 미얀마어 기준(DIALOGUE_RULES_MY.md)
+LENGTH = {"R1": (2, 9, 22), "R2": (2, 12, 30), "R3": (1, 999, 999)}
+CAP = {"R1": 500, "R2": 1000, "R3": 1500}
+KINDS = {"survival", "short", "long", "chat"}
+TWIST_TYPES = {"chaos", "slip", "reveal", "emotion", "ignore"}
 FLAGS_OK = {"alcohol", "profanity_mild", "jealousy", "haggle", "romance", "argument"}
-PURPOSE_OK = {"travel", "exam_jlpt", "exam_other", "study_abroad", "work_japan", "media", "reading", "love", "making_friends"}
-DOMAIN_OK = {"life", "friends", "love", "work", "study", "culture", "travel"}
-MY_PUNCT = "။၊…?!,.-"
+ISLANDS = {"survival", "friends", "love", "life", "travel", "culture", "work", "study"}
+REQUIRED = ["id", "region", "island", "kind", "title", "emoji", "scene", "speakers", "register", "twist", "twist_type", "turns"]
+BANNED = re.compile(r"opus|opensubtitles|netflix|youtube|유튜브|넷플릭스|자막\s*코퍼스|말뭉치\s*이름", re.I)
+MY_PUNCT = "။၊…?!,.;:()\"'[]{}-–—/"
 HANGUL = re.compile(r"[가-힣]")
-NON_RD = re.compile(r"[^가-힣\s…,.?!\-]")
-FIRST_PERSON = {"A": "ကျွန်တော်", "B": "ကျွန်မ"}  # 민수(남) · 수수(여)
+NON_RD = re.compile(r"[^가-힣\s…,.?!\-~·()]")
+LEARNER_FORBIDDEN = ["ကျွန်တော်", "ကျွန်မ", "ခင်ဗျ", "ဗျာ", "ရှင့်", "ရှင်။", " ရှင်"]
 
 
 def words(s: str):
+    s = re.sub(r"\{[a-z_]+\}", " ", s)
     return [w for w in re.split(r"\s+", s.translate(str.maketrans("", "", MY_PUNCT))) if w]
 
 
-def vocab():
-    """앱이 가르치는 단어 목록(빈도 + 주제 단어 + 회화 표현 포인트) — R1 어휘 상한의 임시 기준."""
-    v = set()
-    with (DATA / "freq/lang_es_top.csv").open(encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            v.add(r["word"])
-    tw = json.loads((DATA / "vocab/travel_words.json").read_text(encoding="utf-8"))
-    for th in tw["themes"]:
-        for sec in th["sections"]:
-            for w in sec["words"]:
-                v.update(words(w["tx"]))
-    return v
+def load_known():
+    with WORDS_CSV.open(encoding="utf-8") as f:
+        return {r["word"] for r in csv.DictReader(f)} - {""}
 
 
-def check_file(path: Path, known: set):
+def load_ranks():
+    if not SPLIT_TSV.exists():
+        return {}
+    out = {}
+    for i, line in enumerate(SPLIT_TSV.open(encoding="utf-8"), 1):
+        out.setdefault(line.split("\t")[0], i)
+    return out
+
+
+_PEEL = sorted(["ပါတယ်", "မလား", "မလဲ", "သလား", "တယ်", "မယ်", "ပါ", "ဘူး", "လား", "လဲ", "တာ", "ပြီ", "ပြီး", "နေ", "တဲ့", "ရင်", "လို့", "မှာ",
+                "ကို", "က", "နဲ့", "တော့", "ပဲ", "လေ", "နော်", "ခဲ့", "ချင်", "နိုင်", "ရ", "ကြ", "လိုက်", "ထား", "ပေး", "သွား", "ဖို့", "တွေ",
+                "ရဲ့", "မှ", "လည်း", "ပေါ့", "ကြည့်", "မယ့်", "ရော", "ဆို", "ဆိုရင်", "ဗျ", "ရှင်", "ဦး", "စမ်း", "စရာ", "လုံး", "ဘက်", "တိုင်း", "ရမလား", "ရမယ်", "သေး", "ချင်တယ်", "နေတယ်"], key=len, reverse=True)
+
+
+def segment(w, known, depth=0):
+    if w in known:
+        return [w]
+    if depth > 5:
+        return None
+    for s in _PEEL:
+        if s in known and w.endswith(s) and len(w) > len(s):
+            head = segment(w[: -len(s)], known, depth + 1)
+            if head:
+                return head + [s]
+    if w.startswith("မ") and "မ" in known and len(w) > 1:
+        rest = segment(w[1:], known, depth + 1)
+        if rest:
+            return ["မ"] + rest
+    return None
+
+
+def check_file(path: Path, known: set, ranks: dict, stats: dict):
     errors, warns = [], []
-    d = json.loads(path.read_text(encoding="utf-8"))
-    for ep in d.get("episodes", []):
-        eid = ep.get("id", "?")
-        region = ep.get("region")
-        for k in ("purpose", "domain", "region", "scene"):
-            if not ep.get(k):
-                errors.append(f"{eid}: 편 메타 {k} 없음")
-        if ep.get("purpose") and set(ep["purpose"]) - PURPOSE_OK:
-            errors.append(f"{eid}: purpose 허용값 아님 {set(ep['purpose']) - PURPOSE_OK}")
-        if ep.get("domain") and set(ep["domain"]) - DOMAIN_OK:
-            errors.append(f"{eid}: domain 허용값 아님 {set(ep['domain']) - DOMAIN_OK}")
-        turns = ep.get("turns", [])
-        n = len(turns)
-        if region in TURNS:
-            lo, hi = TURNS[region]
-            if not lo <= n <= hi:
-                errors.append(f"{eid}: {region} 턴 수 {n} (허용 {lo}~{hi})")
-        twists = [t["num"] for t in turns if t.get("twist") or "twist" in (t.get("tags") or [])]
-        if len(twists) != 1:
-            errors.append(f"{eid}: twist {len(twists)}회 (정확히 1회)")
-        elif twists[0] <= n / 2:
-            errors.append(f"{eid}: twist 위치 {twists[0]}/{n} — 본론 후반이어야 함")
-        unknown = set()
-        for t in turns:
-            tid = f"{eid}#{t['num']}"
-            my, rd = t.get("es") or "", t.get("rd") or ""
-            ws = words(my)
-            if not rd or not HANGUL.search(rd):
-                errors.append(f"{tid}: 한글 독음(rd) 없음")
-            elif NON_RD.search(rd):
-                errors.append(f"{tid}: 독음에 한글·문장부호 외 문자 {NON_RD.findall(rd)}")
-            if not t.get("ko"):
-                errors.append(f"{tid}: 뜻(ko) 없음")
-            if region in LENGTH:
-                lo, hi, syl = LENGTH[region]
-                if len(ws) < lo:
-                    errors.append(f"{tid}: {region} 1단어 단답 금지 — '{my}'")
-                if len(ws) > hi:
-                    errors.append(f"{tid}: 어절 {len(ws)} > {hi}")
-                if len(HANGUL.findall(rd)) > syl:
-                    errors.append(f"{tid}: 독음 {len(HANGUL.findall(rd))}음절 > {syl}")
-            bad = set(t.get("flags") or []) - FLAGS_OK
-            if bad:
-                errors.append(f"{tid}: flags 허용값 아님 {bad}")
-            sp = t.get("speaker")
-            other = {"A": "ကျွန်မ", "B": "ကျွန်တော်"}.get(sp)
-            if other and other in my and "twist" not in (t.get("tags") or []):
-                errors.append(f"{tid}: 화자 {sp} 1인칭 불일치({other}) — 의도된 말실수면 twist 태그")
-            for w in ws:
-                if w not in known and not any(w.startswith(k) or w.endswith(k) for k in known if len(k) >= 2):
-                    unknown.add(w)
-        if unknown:
-            warns.append(f"{eid}: 앱 단어 목록 밖 어형 {len(unknown)}개 — {' '.join(sorted(unknown))}")
+    try:
+        ep = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        return [f"{path.name}: JSON 오류 {e}"], []
+    eid = ep.get("id", path.stem)
+    for k in REQUIRED:
+        if k not in ep:
+            errors.append(f"{eid}: 필수 필드 {k} 없음")
+    if ep.get("id") != path.stem:
+        errors.append(f"{eid}: id 와 파일 이름 다름({path.stem})")
+    region, island, kind = ep.get("region"), ep.get("island"), ep.get("kind")
+    if region not in TURNS:
+        errors.append(f"{eid}: region {region} (R1·R2·R3)")
+    if island not in ISLANDS:
+        errors.append(f"{eid}: island {island}")
+    if kind not in KINDS:
+        errors.append(f"{eid}: kind {kind}")
+    if path.parent.name != island or path.parent.parent.name != region:
+        errors.append(f"{eid}: 폴더 {path.parent.parent.name}/{path.parent.name} 와 region/island 불일치")
+    if ep.get("twist_type") not in TWIST_TYPES:
+        errors.append(f"{eid}: twist_type {ep.get('twist_type')}")
+    bad = set(ep.get("flags") or []) - FLAGS_OK
+    if bad:
+        errors.append(f"{eid}: flags 허용값 아님 {bad}")
+    spk = ep.get("speakers") or {}
+    if spk.get("A") != "{name}":
+        errors.append(f"{eid}: speakers.A 는 {{name}} 이어야 함")
+    turns = ep.get("turns") or []
+    n = len(turns)
+    if region in TURNS:
+        lo, hi = TURNS[region]
+        if not lo <= n <= hi:
+            errors.append(f"{eid}: {region} 턴 수 {n} (허용 {lo}~{hi})")
+    tw = ep.get("twist")
+    if not isinstance(tw, int) or not 1 <= tw <= n:
+        errors.append(f"{eid}: twist 턴 번호 {tw}")
+    elif tw <= n / 2:
+        errors.append(f"{eid}: twist 위치 {tw}/{n} — 본론 후반이어야 함")
+    text_all = json.dumps(ep, ensure_ascii=False)
+    if BANNED.search(text_all):
+        errors.append(f"{eid}: 출처·작품명 금지어 포함")
+    over = []
+    for i, t in enumerate(turns, 1):
+        tid = f"{eid}#{i}"
+        if t.get("num") != i:
+            errors.append(f"{tid}: num 이 순서와 다름({t.get('num')})")
+        s = t.get("speaker")
+        if s not in spk:
+            errors.append(f"{tid}: 화자 {s} 가 speakers 에 없음")
+        my, rd, ko = t.get("my") or "", t.get("rd") or "", t.get("ko") or ""
+        if not my:
+            errors.append(f"{tid}: 미얀마어(my) 없음")
+        if not rd or not HANGUL.search(rd):
+            errors.append(f"{tid}: 한글 독음(rd) 없음")
+        elif NON_RD.search(rd):
+            errors.append(f"{tid}: 독음에 한글·문장부호 외 문자 {NON_RD.findall(rd)}")
+        if not ko:
+            errors.append(f"{tid}: 뜻(ko) 없음")
+        if s == "A":
+            for f_ in LEARNER_FORBIDDEN:
+                if f_ in my + "။":
+                    errors.append(f"{tid}: 학습자(A) 대사에 1인칭·성별 끝말 {f_.strip()} — 남녀 공용으로")
+                    break
+        ws = words(my)
+        if region in LENGTH:
+            lo, hi, syl = LENGTH[region]
+            last_or_twist = i == n or i == tw or kind == "chat"
+            if len(ws) < lo and not last_or_twist:
+                errors.append(f"{tid}: {region} 1단어 단답 — '{my}'")
+            if len(ws) > hi:
+                errors.append(f"{tid}: 어절 {len(ws)} > {hi}")
+            if len(HANGUL.findall(rd)) > syl:
+                errors.append(f"{tid}: 독음 {len(HANGUL.findall(rd))}음절 > {syl}")
+        if kind == "chat" and t.get("ui") != "bubble":
+            warns.append(f"{tid}: 채팅 편인데 ui:bubble 없음")
+        # 어휘 상한
+        for w in ws:
+            for piece in segment(w, known) or [w]:
+                r = ranks.get(piece)
+                stats["lemmas"] += 1
+                if piece in known:
+                    stats["known"] += 1
+                if r is None or r > CAP.get(region, 1500):
+                    if piece not in known:
+                        over.append(piece)
+    if over:
+        uniq = sorted(set(over))
+        msg = f"{eid}: 상한({CAP.get(region)}위)·단어장 밖 내용어 {len(uniq)}개 — {' '.join(uniq)}"
+        (errors if len(uniq) > 6 else warns).append(msg)  # 4~6개 경고, 7개부터 오류
+    stats["twist"][ep.get("twist_type")] += 1
+    stats["kind"][kind] += 1
+    stats["region"][region] += 1
+    stats["love_emotion"] += 1 if island == "love" and ep.get("twist_type") == "emotion" else 0
     return errors, warns
 
 
 def main():
-    files = [Path(a) for a in sys.argv[1:]] or sorted((DATA / "dialogues").glob("L*.json"))
-    known = vocab()
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    files = []
+    for a in args or [DLG]:
+        p = Path(a).resolve()
+        files += sorted(p.rglob("r*_*.json")) if p.is_dir() else [p]
+    files = [f for f in files if f.suffix == ".json" and f.name[0] == "r"]
+    known, ranks = load_known(), load_ranks()
+    stats = {"lemmas": 0, "known": 0, "twist": Counter(), "kind": Counter(), "region": Counter(), "love_emotion": 0}
     total_err = 0
     for f in files:
-        errors, warns = check_file(f, known)
-        print(f"== {f.relative_to(ROOT)}: 오류 {len(errors)} · 경고 {len(warns)}")
+        errors, warns = check_file(f, known, ranks, stats)
+        if errors or warns:
+            print(f"== {f.relative_to(ROOT)}: 오류 {len(errors)} · 경고 {len(warns)}")
         for e in errors:
             print("  ERROR", e)
         for w in warns:
             print("  WARN ", w)
         total_err += len(errors)
+    n = len(files)
+    chaos = stats["twist"]["chaos"]
+    print(f"== 편 {n} · 오류 {total_err} · 구간 {dict(stats['region'])} · 종류 {dict(stats['kind'])}")
+    if n:
+        print(f"   반전 {dict(stats['twist'])} · chaos {chaos / n:.0%}(30% 이상이어야 함) · 어휘 단어장 일치 {stats['known'] / max(1, stats['lemmas']):.0%}")
+        if n >= 10 and chaos / n < 0.30:
+            print("  ERROR chaos 비율 30% 미만")
+            total_err += 1
     sys.exit(1 if total_err else 0)
 
 
