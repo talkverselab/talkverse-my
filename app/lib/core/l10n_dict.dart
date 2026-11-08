@@ -154,6 +154,10 @@ const Map<String, String> kDictEn = {
   '힘들어도 독음을 보지 않고 익혀보세요': 'Even if it is hard, try learning without the reading',
   '독음 숨기기': 'Hide reading',
   '독음 표시': 'Show reading',
+  '문법 표지': 'Grammar markers',
+  '같은 글자가 낱말 안에도 쓰인다': 'The same letters also appear inside words',
+  '빈도표 맨 위 10개는 낱말 뒤에 붙는 문법 표지예요 — 「~을/를·~이/가·~요·~까?」 같은 일을 해요. 위 줄을 소리 내어 외워 두세요.': 'The top 10 of the frequency list are grammar markers that follow words — they work like object/subject markers, polite endings and question endings. Say the line above aloud to memorize them.',
+  '※ 낱말 속 글자는 문법 표지가 아니에요 — 성조 부호(့ း)만 다른 것도 같은 글자로 보았어요.': '※ Letters inside a word are not grammar markers — forms differing only by tone marks (့ း) are counted as the same letters.',
 };
 
 const Map<String, String> kDictJa = {
@@ -296,6 +300,10 @@ const Map<String, String> kDictJa = {
   '힘들어도 독음을 보지 않고 익혀보세요': '大変でも読みを見ずに覚えてみましょう',
   '독음 숨기기': '読みを隠す',
   '독음 표시': '読みを表示',
+  '문법 표지': '文法標識',
+  '같은 글자가 낱말 안에도 쓰인다': '同じ文字は単語の中にも使われる',
+  '빈도표 맨 위 10개는 낱말 뒤에 붙는 문법 표지예요 — 「~을/를·~이/가·~요·~까?」 같은 일을 해요. 위 줄을 소리 내어 외워 두세요.': '頻度表の上位10個は単語の後に付く文法標識です —「を・が・です・か?」のような働きをします。上の行を声に出して覚えましょう。',
+  '※ 낱말 속 글자는 문법 표지가 아니에요 — 성조 부호(့ း)만 다른 것도 같은 글자로 보았어요.': '※ 単語の中の文字は文法標識ではありません — 声調記号(့ း)だけが違うものも同じ文字としています。',
 };
 
 const Map<String, String> kDictZh = {
@@ -438,4 +446,8 @@ const Map<String, String> kDictZh = {
   '힘들어도 독음을 보지 않고 익혀보세요': '再难也试着不看读音来学习',
   '독음 숨기기': '隐藏读音',
   '독음 표시': '显示读音',
+  '문법 표지': '语法标记',
+  '같은 글자가 낱말 안에도 쓰인다': '同样的字母也出现在词里',
+  '빈도표 맨 위 10개는 낱말 뒤에 붙는 문법 표지예요 — 「~을/를·~이/가·~요·~까?」 같은 일을 해요. 위 줄을 소리 내어 외워 두세요.': '频率表前10个是附在词后的语法标记 — 起宾语、主语、礼貌和疑问等作用。把上面一行读出声来记住吧。',
+  '※ 낱말 속 글자는 문법 표지가 아니에요 — 성조 부호(့ း)만 다른 것도 같은 글자로 보았어요.': '※ 词里的字母不是语法标记 — 只差声调符号(့ း)的也算同样的字母。',
 };

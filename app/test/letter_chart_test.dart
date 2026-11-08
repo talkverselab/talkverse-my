@@ -1,4 +1,7 @@
 // 2026-11-08 「글자와 발음」 기초 메뉴 — 격자·시트가 아이패드(1024×1366)·폰(390×844)에서 넘치지 않는지, 로마자 기본 감춤.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:burmese_universe/core/theme.dart';
 import 'package:burmese_universe/screens/letter_chart_screen.dart';
 import 'package:burmese_universe/services/my_letters.dart';
+import 'package:burmese_universe/services/my_particles.dart';
 import 'package:burmese_universe/widgets/letter_sound_sheet.dart';
 
 void main() {
@@ -41,7 +45,56 @@ void main() {
     }
   });
 
+  test('문법 표지 10 — JSON 10개, 각 예문 2개 이상(회화 턴에서)', () {
+    final raw = File('assets/data/letters/particles_my.json').readAsStringSync();
+    final d = ParticleSet.parse(raw);
+    expect(d.items.map((p) => p.p).toList(), ['ကို', 'က', 'မှာ', 'နဲ့', 'ပါ', 'တယ်', 'မယ်', 'လား', 'လဲ', 'တာ']);
+    expect(d.mnemonicRd, isNotEmpty);
+    // 예문은 기존 편 파일의 턴 그대로
+    final turns = <String>{};
+    for (final f in Directory('assets/data/dialogues').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.json'))) {
+      final j = json.decode(f.readAsStringSync()) as Map<String, dynamic>;
+      for (final t in (j['turns'] as List? ?? const [])) {
+        turns.add((t as Map<String, dynamic>)['my'] as String);
+      }
+    }
+    for (final p in d.items) {
+      expect(p.examples.length, greaterThanOrEqualTo(2), reason: p.p);
+      for (final e in p.examples) {
+        expect(turns.contains(e.my), isTrue, reason: e.my);
+        expect(e.my.split(' ').length, lessThanOrEqualTo(5));
+        expect(e.my, contains(p.p));
+      }
+      for (final w in p.inWords) {
+        expect(w.w, isNot(p.p));
+      }
+    }
+  });
+
   for (final size in sizes) {
+    testWidgets('문법 표지 10 — 넘침 없음, 외우는 말·예문 탭 = 소리 (${size.width.toInt()})', (t) async {
+      await pumpAt(t, size, const LetterChartScreen());
+      await t.tap(find.byKey(const ValueKey('chip-particles')));
+      await t.pump();
+      for (var i = 0; i < 50 && find.byKey(const ValueKey('particle-list')).evaluate().isEmpty; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await t.pump();
+      }
+      expect(find.byKey(const ValueKey('particle-list')), findsOneWidget);
+      expect(t.takeException(), isNull);
+      ttsCalls.clear();
+      await t.tap(find.byKey(const ValueKey('particle-mnemonic')));
+      await t.pump();
+      expect(ttsCalls.single, contains('ကို'));
+      // 끝까지 내리며 넘침 확인
+      for (var i = 0; i < 20; i++) {
+        await t.drag(find.byKey(const ValueKey('particle-list')), const Offset(0, -500));
+        await t.pump();
+        expect(t.takeException(), isNull);
+      }
+      expect(find.text('같은 글자가 낱말 안에도 쓰인다'), findsOneWidget);
+    });
+
     testWidgets('격자 — 넘침 없음, 로마자 기본 감춤 (${size.width.toInt()})', (t) async {
       await pumpAt(t, size, const LetterChartScreen());
       expect(find.text('က'), findsOneWidget);
