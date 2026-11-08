@@ -11,6 +11,7 @@ import '../services/dialogue_service.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
 import 'grammar_lesson_screen.dart';
+import 'letter_chart_screen.dart';
 import 'profile_screen.dart';
 import 'sentence_flashcard_screen.dart';
 import 'speaking_practice_screen.dart';
@@ -168,7 +169,7 @@ class LearnScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final sections = <(String, List<(String, String, IconData, Color, WidgetBuilder)>)>[
       (tr('기초'), [
-        (tr('발음'), 'အသံထွက်', Icons.record_voice_over_outlined, AppColors.er, (_) => _ComingSoon(title: tr('발음 · 성조'))),
+        (tr('글자와 발음'), tr('자음 33 · 모음 부호 · 받침 · 성조 · 반모음'), Icons.record_voice_over_outlined, AppColors.er, (_) => const LetterChartScreen()),
       ]),
       (tr('문법'), [
         (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
@@ -470,8 +471,8 @@ class _MenuGrid extends StatelessWidget {
             asset: 'assets/data/vocab/travel_expressions.json')),
       _MenuItem(label: tr('절벽 단어'), sub: 'R1~R3', badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
-      _MenuItem(label: tr('발음'), sub: 'အသံထွက်', badge: 'ါး', color: AppColors.er,
-        builder: (_) => _ComingSoon(title: tr('발음 · 성조'))),
+      _MenuItem(label: tr('글자와 발음'), sub: 'က ခ ဂ', badge: 'ါး', color: AppColors.er,
+        builder: (_) => const LetterChartScreen()),
       _MenuItem(label: tr('단어 카드'), sub: 'ကတ်', badge: 'R', color: AppColors.gualdaDeep,
         builder: (_) => const WordFlashcardScreen()),
     ];
@@ -554,25 +555,6 @@ class _MenuTile extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ComingSoon extends StatelessWidget {
-  final String title;
-  const _ComingSoon({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.cal,
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(
-          tr('준비 중'),
-          style: TextStyle(color: AppColors.tintaLight, letterSpacing: 2),
         ),
       ),
     );
