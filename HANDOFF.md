@@ -11,7 +11,7 @@
 | iOS | **TestFlight 2611091158**(빌드 9 와 같은 내용). Sign in with Apple 권한 들어감(2611082022 부터 — 포털 켬 + `ios_release.sh` 에 entitlements ad-hoc 서명 단계 추가) |
 | 서명 키 | alias `burmese`, SHA-1 `8b13253e…34a6`(PKCS12, 키 비번 = 스토어 비번) · Doppler `keys/prd` `SIGNKEY_TALKVERSE_MY_*` + `SIGNKEY_INDEX` · PC `D:\keys\talkverse-my\` · 커밋 금지 |
 | 학습자 | **알렉스 `အဲလက်စ်` 고정**(사용자 결정 11-07, {name} 자리표 없음, 1인칭·성별 끝말 안 씀 → 남녀 공용) |
-| 회화 | **150편 Claude 초안 완료**(R1 70·R2 50·R3 30, 1,565턴, chaos 40%, 검사기 오류 0, 전부 `status: draft`). 독음은 `tools/rd_my.py` 로 통일. Grok 재작성 → Gemini 검수 **미진행**(Grok 11-09 13:30 재개) |
+| 회화 | **Grok 재작성 136/150 반영**(11-10 00시대 사용자 지시로 중단): R1 70·R2 50·R3 16(culture·friends 10, life b1~b4, love b1·b2) — 커밋 15bfe03…f9858aa, 시트 `data/review/write/grok_batch_*.md`. **남은 R3 14편**: life_b5, love_b3~b5, travel b1~b5, work b1~b5(초안 그대로, 감정 열 없음; offbeat r3_work_b2·b5 현실화 필요). Grok 3분 제한(`grok_run.py` --wait 180, 넘으면 생성 중지·FAIL). **Gemini 검수 0/150** — PC 9245 Chrome 구글 로그인이 안 됨(쿠키 복사는 구글이 끊음) → 사용자가 RustDesk 로 직접 로그인 필요, 그 뒤 3.1 Pro 로 `gemini_prompt.py --list` → `gemini_batch.py -j 1 --gap 60` |
 | 음성 | VoxCPM2 시험 = 미얀마어 판독 불가(whisper 도 미얀마어 못 읽음) → **사용자 결정: Azure**. 키 Doppler `keys/prd` `AZURE_SPEECH_KEY`·`AZURE_SPEECH_REGION`(koreacentral). `tools/tts/azure_tts.py` 로 시험 2편 생성·전송(`~/tts_work/my_az/listen/`) — **사용자 통과 대기**. 통과면 150편 생성 → `pack.py --upload` → `review_html.py` → uk 「REVIEW_my 갱신」 |
 | 가격·결제 | PRICING.md 대로 6종(`lang_my_1m·3m·1y·life`, `all_1y·all_life`), 잠금 없음(출시 때 전부 무료). 스토어 상품 등록 전 |
 | 스토어 | `app/docs/store/`(설명 한/영·심사 메모·스크린샷 계획·`release_readiness.md` = **출시 불가**, 막는 것 16개). 지금 심사는 한자앱만 |
