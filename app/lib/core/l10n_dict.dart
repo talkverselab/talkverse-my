@@ -194,6 +194,9 @@ const Map<String, String> kDictEn = {
   '듣기': 'Listen',
   '지우기': 'Clear',
   '새로 고침': 'Refresh',
+  // 통합 앱(2026-11-09)
+  '다른 언어 배우기': 'Learn another language',
+  'Talkverse 의 다른 언어로 이동': 'Switch to another Talkverse language',
 };
 
 const Map<String, String> kDictJa = {
@@ -376,6 +379,9 @@ const Map<String, String> kDictJa = {
   '듣기': '聞く',
   '지우기': 'クリア',
   '새로 고침': '更新',
+  // 통합 앱(2026-11-09)
+  '다른 언어 배우기': '他の言語を学ぶ',
+  'Talkverse 의 다른 언어로 이동': 'Talkverse の他の言語へ',
 };
 
 const Map<String, String> kDictZh = {
@@ -558,4 +564,7 @@ const Map<String, String> kDictZh = {
   '듣기': '收听',
   '지우기': '清除',
   '새로 고침': '刷新',
+  // 통합 앱(2026-11-09)
+  '다른 언어 배우기': '学习其他语言',
+  'Talkverse 의 다른 언어로 이동': '切换到 Talkverse 的其他语言',
 };

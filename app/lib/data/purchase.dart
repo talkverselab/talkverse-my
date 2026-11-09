@@ -1,3 +1,4 @@
+import '../core/embed_env.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -5,7 +6,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../core/prefs.dart';
 
 import 'account.dart';
 
@@ -56,14 +57,15 @@ class Purchase {
   static Future<void> configure(String code, List<Plan> list) async {
     lang = code;
     plans = list;
-    final p = await SharedPreferences.getInstance();
+    final p = await Prefs.getInstance();
     final raw = p.getString('iap_owned2');
     final m = <String, int>{if (raw != null) ...(jsonDecode(raw) as Map).map((k, v) => MapEntry('$k', (v as num).toInt()))};
     if ((p.getStringList('iap_owned') ?? const []).contains(code)) m['lang_${code}_life'] = 0; // 옛 저장 방식(평생 하나)
     owned.value = m;
     Account.user.addListener(_onAccount);
     if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) return;
-    _sub ??= InAppPurchase.instance.purchaseStream.listen(_onUpdates, onError: (_) => status.value = 'error');
+    // 통합 앱에서는 구매 스트림을 통합 앱 하나만 듣는다 — 그쪽이 이 언어 상품을 [onPurchaseUpdates] 로 넘긴다(2026-11-09, EMBED_GUIDE 5)
+    if (!embedded) _sub ??= InAppPurchase.instance.purchaseStream.listen(onPurchaseUpdates, onError: (_) => status.value = 'error');
     try {
       if (!await InAppPurchase.instance.isAvailable()) return;
       final r = await InAppPurchase.instance.queryProductDetails({for (final x in list) x.id});
@@ -105,8 +107,17 @@ class Purchase {
     return plan(id) != null || id.startsWith('lang_') || id.startsWith('all_') ? id : null;
   }
 
-  static Future<void> _onUpdates(List<PurchaseDetails> list) async {
+  /// 이 언어 상품인가(lang_my_*·all_*·옛 상품 ID). 통합 앱이 넘긴 목록에서 다른 언어 상품을 거르는 데 쓴다.
+  static bool isMine(String productId) {
+    final id = _legacy[productId] ?? productId;
+    return plan(id) != null || id.startsWith('lang_${lang}_') || id.startsWith('all_');
+  }
+
+  /// 구매 갱신 처리. 단독 앱은 스토어 스트림이 직접 부르고, 통합 앱은 공용 결제가 이 언어 상품(lang_my_*·all_*)을 넘긴다
+  /// — 다른 언어 상품이 섞여 와도 무시한다. completePurchase 는 통합 앱이 한다.
+  static Future<void> onPurchaseUpdates(List<PurchaseDetails> list) async {
     for (final pd in list) {
+      if (embedded && !isMine(pd.productID)) continue;
       final id = _known(pd.productID);
       switch (pd.status) {
         case PurchaseStatus.pending:
@@ -124,7 +135,7 @@ class Purchase {
             if (_restoring) _restoring = false;
           }
       }
-      if (pd.pendingCompletePurchase) await InAppPurchase.instance.completePurchase(pd);
+      if (!embedded && pd.pendingCompletePurchase) await InAppPurchase.instance.completePurchase(pd); // 통합 앱이면 완료 처리는 통합 앱이
     }
   }
 
@@ -140,7 +151,7 @@ class Purchase {
     final cur = owned.value[id];
     final keep = cur != null && (cur == 0 || (exp != 0 && cur > exp)); // 더 긴 기한이 있으면 유지
     if (!keep) owned.value = {...owned.value, id: exp};
-    final p = await SharedPreferences.getInstance();
+    final p = await Prefs.getInstance();
     await p.setString('iap_owned2', jsonEncode(owned.value));
     // 서버로 보낼 영수증 — 로그인 전이면 쌓아 두었다가 로그인 때 보낸다
     final rec = {
@@ -161,7 +172,7 @@ class Purchase {
   static Future<void> _flush() async {
     final at = Account.signedIn ? await Account.accessToken() : null;
     if (at == null) return;
-    final p = await SharedPreferences.getInstance();
+    final p = await Prefs.getInstance();
     final left = <String>[];
     var sent = false;
     for (final s in [...?p.getStringList('iap_pending')]) {

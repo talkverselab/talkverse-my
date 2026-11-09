@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  package_info_plus: ^8.1.1
+  package_info_plus: ^10.0.0
   cupertino_icons: ^1.0.8
 
   # Audio
@@ -23,7 +23,7 @@ dependencies:
   # Talkverse ID 로그인·스토어 결제 (한자 앱과 같은 구성, 2026-11-02)
   http: ^1.6.0
   flutter_web_auth_2: ^5.1.0
-  flutter_secure_storage: ^10.3.4  # 11 은 package_info_plus 8(win32 5)과 충돌 — 쓰는 API(read·write·deleteAll)는 같음
+  flutter_secure_storage: ^11.2.0  # 통합 앱과 맞춤(2026-11-09, EMBED_GUIDE 7) — package_info_plus 10 과 함께 올림
   sign_in_with_apple: ^8.2.0
   crypto: ^3.0.8
   in_app_purchase: ^3.3.1
@@ -37,9 +37,9 @@ dependencies:
   flutter_tts: ^4.2.0
 
   # Drift (SQLite ORM)
-  drift: ^2.20.3
-  drift_flutter: ^0.2.0
-  sqlite3_flutter_libs: ^0.5.24
+  # 통합 앱(Talkverse)과 맞춤 — EMBED_GUIDE 7(2026-11-09). sqlite3_flutter_libs 는 drift_flutter 0.3 이 sqlite3 를 직접 묶어 뺐다(한국어앱과 같음).
+  drift: ^2.33.0
+  drift_flutter: ^0.3.0
 
 dev_dependencies:
   flutter_test:
@@ -49,8 +49,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
   # Drift codegen
-  drift_dev: ^2.20.3
-  build_runner: ^2.4.13
+  drift_dev: ^2.33.0
+  build_runner: ^2.15.0
 
 
 flutter:

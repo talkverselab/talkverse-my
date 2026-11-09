@@ -61,3 +61,11 @@
 - `ios/Runner/Info.plist` 의 마이크·음성 인식 권한 문구를 지우면 iOS 크래시. `ITSAppUsesNonExemptEncryption=false` 있음.
 - **읽기 보조**: 회화 한글 독음·단어 타일 읽기는 전역 `LearnerPrefs.readingAid`(기본 꺼짐) 하나 — 앱바 「독」(`widgets/reading_toggle.dart`)·리더 독음 칩·프로필 설정이 같은 값. 문장·카드 뒷면의 미얀마어는 `widgets/lemma_sentence.dart`(탭 = 단어 시트, 길게 = 글자 조립 시트). 옛 `KoReadingPrefs`(「한」 버튼)는 문장 카드·문법·주제 단어 등 나머지 화면에 그대로 있다.
 - 폰 케이블 설치는 `adb install --user 0 -r <apk>`(듀얼 메신저 프로필 복제 방지).
+
+## 8. 통합 앱(Talkverse) 연결 — 2026-11-09, `~/talkverse/talkverse-app/EMBED_GUIDE.md`
+
+- 연결점 `lib/embed.dart`: `embedInit({embedded})`(초기화 전부, 한 번만) · `embedApp({onSwitchLanguage, onOrientation})`. 단독 `main()` = `embedInit()` + `runApp(embedApp(onOrientation: …))`.
+- `lib/core/embed_env.dart`: `embedded`·`assetPath()`(통합이면 `packages/burmese_universe/` 접두)·`unpackAsset()`(AssetManifest 키)·`dataDir()`(Application Support/my)·`dbName = my_burmese_universe`. **새 에셋 읽기는 반드시 `rootBundle.loadString(assetPath(...))`.**
+- 설정 저장은 `SharedPreferences` 대신 `lib/core/prefs.dart` 의 `Prefs`(키에 `my_` 자동 접두). 단독 앱은 옛 키·`burmese_universe.sqlite`·`art/` 를 처음 한 번 옮긴다(통합 앱은 안 옮김).
+- 통합 모드: `Account.clientId = 'talkverse'`(스킴 `talkverse.my://auth` 그대로), 로그아웃은 `tv_refresh·tv_user·tv_ent` 만 삭제, 결제 스트림은 안 듣고 통합 앱이 `Purchase.onPurchaseUpdates(list)` 로 넘김(completePurchase 는 통합 앱). 프로필 설정 맨 위 「다른 언어 배우기」. 시험 `test/embed_test.dart`.
+- 통합 앱 저장소는 이 세션이 고치거나 빌드하지 않는다(연결은 talkverse-uk).

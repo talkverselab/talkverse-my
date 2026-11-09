@@ -40,7 +40,7 @@ void main() {
     await AppLangPrefs.load();
     await LearnerPrefs.load();
     await AchievementService.instance.load();
-    await t.pumpWidget(const GermanUniverseApp());  // syncFirst=false — 그림 내려받기 화면은 실기기에서 확인
+    await t.pumpWidget(const BurmeseUniverseApp());  // syncFirst=false — 그림 내려받기 화면은 실기기에서 확인
     await wait(t, 1500);
     await shot(t, '01_home_wide');
 

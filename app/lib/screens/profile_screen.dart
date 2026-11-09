@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../core/prefs.dart';
 
 import 'about_screen.dart';
 import 'login_screen.dart';
 
 import '../core/pane.dart';
 import '../core/theme.dart';
-import '../main.dart';
+import '../embed.dart';
 import '../widgets/achievement_desk.dart';
 import '../widgets/reading_toggle.dart';
 import '../widgets/spanish_decor.dart';
@@ -39,7 +39,7 @@ class ProfileScreen extends StatelessWidget {
     if (ok != true) return;
     await appDb.delete(appDb.userProgress).go();
     await AchievementService.instance.reset();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await Prefs.getInstance();
     for (final k in prefs.getKeys().where((k) => k.startsWith('speak_best_') || k.startsWith('card:')).toList()) {
       await prefs.remove(k);
     }
@@ -125,6 +125,9 @@ class ProfileScreen extends StatelessWidget {
           ValueListenableBuilder<bool>(
             valueListenable: LearnerPrefs.readingAid,
             builder: (context, aid, _) => _SettingsGroup(items: [
+              // 통합 앱(Talkverse)에서만: 다른 언어로(2026-11-09, EMBED_GUIDE 6)
+              if (switchLanguage != null)
+                _SettingItem(icon: Icons.swap_horiz, title: tr('다른 언어 배우기'), subtitle: tr('Talkverse 의 다른 언어로 이동'), onTap: switchLanguage),
               _SettingItem(
                   icon: Icons.language,
                   title: tr('언어 / Language'),

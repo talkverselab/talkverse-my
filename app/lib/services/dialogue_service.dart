@@ -1,7 +1,8 @@
+import '../core/embed_env.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
-import 'package:shared_preferences/shared_preferences.dart';
+import '../core/prefs.dart';
 
 import 'learner_prefs.dart';
 
@@ -232,18 +233,18 @@ class DialogueService {
   String? get lastOpenedId => _lastOpened;
   Future<void> setLastOpened(String id) async {
     _lastOpened = id;
-    (await SharedPreferences.getInstance()).setString(_prefLast, id);
+    (await Prefs.getInstance()).setString(_prefLast, id);
   }
 
   /// 여러 화면이 동시에 불러도 한 번만 읽는다(넓은 화면에서 탭이 함께 떠 목록이 두 번 채워지는 경쟁 방지).
   Future<void> ensureLoaded() => _loading ??= _load();
 
   Future<void> _load() async {
-    _lastOpened = (await SharedPreferences.getInstance()).getString(_prefLast);
+    _lastOpened = (await Prefs.getInstance()).getString(_prefLast);
     final loaded = <Dialogue>[];
     for (final key in await episodeAssetKeys()) {
       try {
-        final j = json.decode(await rootBundle.loadString(key)) as Map<String, dynamic>;
+        final j = json.decode(await rootBundle.loadString(assetPath(key))) as Map<String, dynamic>;
         final d = Dialogue.fromJson(j, fallbackId: key.split('/').last.replaceAll('.json', ''));
         if (d != null) loaded.add(d);
       } catch (_) {
@@ -258,18 +259,23 @@ class DialogueService {
   }
 
   /// 번들 안 편 파일 경로(`assets/data/dialogues/R*/…/*.json`) — AssetManifest 에서. 매니페스트를 못 읽으면 빈 목록.
+  /// 통합 앱이면 매니페스트 키에 `packages/burmese_universe/` 가 붙어 온다 — 접두를 뗀 앱 기준 경로를 돌려주고, 읽을 때 [assetPath] 로 다시 붙인다.
   static Future<List<String>> episodeAssetKeys() async {
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      return manifest
-          .listAssets()
-          .where((k) => k.startsWith('${assetRoot}R') && k.endsWith('.json') && k.split('/').length == 6)
-          .toList()
-        ..sort();
+      return episodeKeysFrom(manifest.listAssets());
     } catch (_) {
       return const [];
     }
   }
+
+  /// 매니페스트 키 목록 → 편 파일 경로(앱 기준, 정렬). 시험에서 통합 모드 접두 처리를 확인하는 자리.
+  static List<String> episodeKeysFrom(Iterable<String> manifestKeys) => manifestKeys
+      .map(unpackAsset)
+      .whereType<String>()
+      .where((k) => k.startsWith('${assetRoot}R') && k.endsWith('.json') && k.split('/').length == 6)
+      .toList()
+    ..sort();
 
   /// 정렬: 구간(R1→R3) → 주제 순서 → 편 id(숫자는 수로: a2 < a10).
   static int compare(Dialogue a, Dialogue b) {

@@ -1,3 +1,4 @@
+import '../../core/embed_env.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -108,6 +109,6 @@ class AppDatabase extends _$AppDatabase {
       );
 
   static QueryExecutor _openConnection() {
-    return driftDatabase(name: 'burmese_universe');
+    return driftDatabase(name: dbName); // my_burmese_universe — 통합 앱 충돌 방지(2026-11-09), 옛 burmese_universe.sqlite 는 단독 앱이 migrateLegacyFiles 로 옮김
   }
 }

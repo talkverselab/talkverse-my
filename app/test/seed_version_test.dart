@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:burmese_universe/core/prefs.dart';
 import 'package:burmese_universe/data/db/app_database.dart';
 import 'package:burmese_universe/data/db/seed_loader.dart';
 import 'package:burmese_universe/services/dialogue_service.dart';
@@ -22,7 +23,7 @@ void main() {
     final bundled = await SeedLoader.bundledVersion();
 
     await loader.seedIfNeeded();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await Prefs.getInstance(); // my_ 접두 저장(2026-11-09) — 옛 키는 이전된 뒤 SeedLoader 가 지운다
     expect(prefs.getInt(SeedLoader.kDbVersionKey), bundled);
     expect(prefs.containsKey('db_seeded_v2'), isFalse);
     expect(prefs.containsKey('words_cliff_v1'), isFalse);

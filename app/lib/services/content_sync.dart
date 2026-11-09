@@ -1,11 +1,11 @@
+import '../core/embed_env.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/widgets.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../core/prefs.dart';
 
 /// 그림(장면 컷·단어 그림) 기기 내려받기 + 버전 관리 — 일본어앱 `content_sync.dart`(2026-11-04)를 미얀마어(`art/my`)로 옮김.
 ///
@@ -53,14 +53,14 @@ class ContentSync {
   Future<bool> init({bool large = false}) async {
     _large = large;
     try {
-      _dir = Directory('${(await getApplicationSupportDirectory()).path}/art');
+      _dir = Directory('${await dataDir()}/art'); // Application Support/my/art — 통합 앱에서 다른 언어 그림 폴더와 분리(2026-11-09)
       if (!await _dir!.exists()) await _dir!.create(recursive: true);
       final f = File('${_dir!.path}/index.json');
       if (await f.exists()) _index.addAll((json.decode(await f.readAsString()) as Map).cast<String, String>());
     } catch (e) {
       debugPrint('ContentSync: 색인 읽기 실패 $e');
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await Prefs.getInstance();
     // 저장된 장면 매니페스트가 있으면 먼저 색인으로(오프라인 대비)
     final cachedScene = prefs.getString(_prefScene);
     if (cachedScene != null) _applyScene(cachedScene);
@@ -78,7 +78,7 @@ class ContentSync {
     return need;
   }
 
-  Future<bool> _fetchManifests(SharedPreferences prefs) async {
+  Future<bool> _fetchManifests(Prefs prefs) async {
     try {
       final w = await _get(wordsManifestUrl);
       if (w == null) return false; // 단어 그림 목록이 없으면 오프라인으로 본다
@@ -172,7 +172,7 @@ class ContentSync {
     await _saveIndex();
     final left = _wanted.entries.where((e) => _index[e.key] != e.value).length;
     if (left == 0 && _wantedVersion != null) {
-      (await SharedPreferences.getInstance()).setString(_prefVersion, _wantedVersion!);
+      (await Prefs.getInstance()).setString(_prefVersion, _wantedVersion!);
     }
     progress.value = SyncProgress(left == 0 ? 'done' : 'download', _wanted.length - left, _wanted.length, false);
   }

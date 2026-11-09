@@ -1,3 +1,4 @@
+import '../core/embed_env.dart';
 
 import 'dart:convert';
 
@@ -23,7 +24,7 @@ class WordService {
   Future<Map<String, String>> readings() async {
     if (_readings != null) return _readings!;
     try {
-      final j = json.decode(await rootBundle.loadString('assets/data/freq/word_readings_my.json')) as Map<String, dynamic>;
+      final j = json.decode(await rootBundle.loadString(assetPath('assets/data/freq/word_readings_my.json'))) as Map<String, dynamic>;
       return _readings = j.map((k, v) => MapEntry(k, '$v'));
     } catch (_) {
       return _readings = const {};

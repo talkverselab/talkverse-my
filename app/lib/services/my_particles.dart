@@ -1,3 +1,4 @@
+import '../core/embed_env.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -45,5 +46,5 @@ class ParticleSet {
         [for (final e in j['particles'] as List) MyParticle.fromJson(e as Map<String, dynamic>)]);
   }
 
-  static Future<ParticleSet> load() async => parse(await rootBundle.loadString(asset, cache: false));
+  static Future<ParticleSet> load() async => parse(await rootBundle.loadString(assetPath(asset), cache: false));
 }
