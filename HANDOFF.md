@@ -33,6 +33,7 @@
 4. 권한 확인 창 줄이기: Shift+Tab 으로 「모두 허용」 또는 `/permissions` 에 Bash 추가(세션이 스스로 못 바꿈).
 
 ## 다음 세션이 할 일
+- **Grok 사용법 바뀜(허브 공지 2026-11-09, `~/logs/rc/RELAY_grok_20261109.md`)**: 한자 세션 대행 **중단** — 이 세션이 직접 한다. M4 에 자기 Chrome(포트는 `~/talkverse/GROK_CHROME_PORTS.md` 배정)을 켜고 `ssh macmini4 /usr/bin/python3 ~/talkverse-uk/tools/grok_cookie_sync.py 9231 <자기 포트>` 로 쿠키 동기화(옛 계정·한도 남음), 도구는 M6 `~/Hanja/tools/grok_req.py`·`grok_cdp.py` 를 `app/tools/` 로 복사. uk 의 방(9231)은 건드리지 않는다.
 - Grok 재작성(11-09 13:30 이후, `~/talkverse/GROK_PROMPT_GUIDE.md`, 편마다 새 방, 감정 열 `emotion`/`segs` 채우기) → Gemini 검수(필수, `~/talkverse/GEMINI_REVIEW_GUIDE.md`, -j 1 --gap 60) → 사용자 리뷰 → `approved` → 장면 컷(편당 4장, 한자 세션 경유).
 - Azure 통과 시: `doppler run -p keys -c prd -- python3 app/tools/tts/azure_tts.py ~/tts_work/my_az`(전편) → `pack.py ~/tts_work/my_az/wav <편…> --upload` → `review_html.py` → uk 「REVIEW_my 갱신」. VoxCPM2 경로(`make_jobs.py`·PC)는 쓰지 않음.
 - 조연 캐릭터 시트 2장(Grok), 조음 그림 Grok 교체, 문법 강의 확장, 주제 단어 그림.
