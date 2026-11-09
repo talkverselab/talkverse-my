@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """편 JSON → Grok 재작성 요청문(최소형, 2026-11-09 사용자 지시 "프롬프터 최소화").
 고정 규칙은 Grok 프로젝트 「미얀마어 회화 재작성」 지시 사항(prompts/rewrite_rules_my.md, grok_project.py 가 넣음)에 한 번만 — 편마다는
-  첫 줄 `전부 새로 쓰기 — <id> | <레벨> | <장면> | B=<인물·성격>` + 초안 `번호 화자: 미얀마어 / 한국어` 만 보낸다(독음·note·태그 없음).
+  첫 줄 `전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시) — <id> | <레벨> | <장면> | B=<인물·성격>` + 초안 `번호 화자: 미얀마어 / 한국어` 만 보낸다(독음·note·태그 없음).
   python3 tools/grok/rewrite_request.py <편.json> [...]   → <git 루트>/data/review/rewrite/<편id>_grok_prompt.md (경로 출력)
   --stdout 이면 파일 대신 표준 출력."""
 import json, re, sys
@@ -47,7 +47,7 @@ def fixes():
 def build(e):
     fix = fixes().get(e['id'])
     others = ' '.join(f"{k}={who(v)}" for k, v in e['speakers'].items() if k != 'A')
-    head = f"전부 새로 쓰기 — {e['id']} | {e.get('region', 'R1')} | {e['scene']} · 말투 {REG_SHORT.get(e.get('register'), e.get('register', ''))} · 반전 턴 {e.get('twist')}({e.get('twist_type')}) | {others}"
+    head = f"전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시) — {e['id']} | {e.get('region', 'R1')} | {e['scene']} · 말투 {REG_SHORT.get(e.get('register'), e.get('register', ''))} · 반전 턴 {e.get('twist')}({e.get('twist_type')}) | {others}"
     if fix:
         head += '\n현실적으로 고칠 것: ' + fix
     return head + '\n' + '\n'.join(f"{t['num']} {t['speaker']}: {t['my']} / {t['ko']}" for t in e['turns'])
