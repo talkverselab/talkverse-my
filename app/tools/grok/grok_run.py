@@ -23,7 +23,7 @@ for k in ('--room', '--wait'):
     if k in a:
         i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
 ROOM = opt.get('--room') or open(os.path.join(HERE, 'prompts/grok_project_my.txt')).read().strip()  # 프로젝트 「미얀마어 회화 재작성」(지시 사항 = 고정 규칙) 안의 새 대화
-WAIT = int(opt.get('--wait', 600))
+WAIT = int(opt.get('--wait', 180))  # 사용자 지시 2026-11-10 "그록 3분만, 넘어가면 대화방 중지 — 토큰 낭비": 보낸 뒤 3분 넘으면 생성 중지·FAIL
 MODEL = '전문가'
 LIMIT_RE = re.compile(r'한도에 도달|한도|limit reached|Rate limit|사용량', re.I)
 TIME_RE = re.compile(r'(\d{1,2}):(\d{2})')
@@ -115,6 +115,7 @@ def one(eid):
         if (c.ev("document.querySelector('.ProseMirror').innerText.trim().length") or 0) > 5:
             return 'FAIL %s 전송 안 됨' % eid
         got, stable, last, reloaded = None, 0, '', 0
+        t0 = time.time()  # 3분은 보낸 순간부터
         while time.time() - t0 < WAIT:
             time.sleep(8)
             tail = (c.ev("document.body.innerText.slice(-1500)") or '')
@@ -128,7 +129,7 @@ def one(eid):
                 # 응답은 끝났는데 화면에 앞 몇 줄만 그려진 경우(프로젝트 대화, 2026-11-09) → 새로 고치면 전체가 보인다
                 c.call('Page.reload'); reloaded += 1; time.sleep(10); continue
             done = '추천 표현' in cur and len(re.findall(r'감정\s*[:：]', cur)) >= len(e['turns'])  # 끝까지 와야 저장(15:07 2줄에서 잘린 저장 사고)
-            if cur and not busy and len(cur) > 200 and cur == last and (done or time.time() - t0 > WAIT - 60):
+            if cur and not busy and len(cur) > 200 and cur == last and (done or time.time() - t0 > WAIT - 30):
                 stable += 1
                 if stable >= 2:
                     got = cur; break
@@ -136,7 +137,12 @@ def one(eid):
                 stable = 0
             last = cur
         if not got:
-            return 'FAIL %s 시간 초과' % eid
+            hit = c.ev("""(()=>{const b=[...document.querySelectorAll('button')].find(e=>/중지|stop/i.test((e.getAttribute('aria-label')||'')+' '+e.innerText));if(b){b.click();return 'button'}return ''})()""")
+            if not hit:
+                for typ in ('keyDown', 'keyUp'):
+                    c.call('Input.dispatchKeyEvent', type=typ, key='Escape', code='Escape', windowsVirtualKeyCode=27, nativeVirtualKeyCode=27)
+            time.sleep(2)
+            return 'FAIL %s 3분 초과 — 생성 중지(%s)' % (eid, hit or 'escape')
         time.sleep(30)  # 저장본이 중간에 잘린 경우가 있어 다시 받는다(GROK_PROMPT_GUIDE §0)
         els = c.ev(ANS) or []
         if els and len(els[-1]) >= len(got):
