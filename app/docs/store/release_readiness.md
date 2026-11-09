@@ -30,7 +30,7 @@
 16. **서버가 새 상품을 아직 모름** — `auth.talkverse.uk/providers` `purchases` = ios·android false. `/me/purchases` 가 새 ID·구독 만료를 처리해야 계정 이용권이 된다.
 17. **`ios/Runner/PrivacyInfo.xcprivacy` 없음** — 개인정보 매니페스트 추가.
 18. **개인정보처리방침에 마이크·음성 인식 항목 확인** — 「문장 말하기」가 씀(iOS 권한 문구 유지, 지우면 크래시).
-19. **App Store Connect** — TestFlight 업로드는 됨(2026-11-03), Apple 로그인 권한 설정 대기. GitHub 저장소 `talkverselab/talkverse-my` 없음(사용자 결정 대기).
+19. **App Store Connect** — TestFlight 업로드는 됨(2026-11-03), Apple 로그인 권한 설정 대기. GitHub 저장소 `talkverselab/talkverse-my` 는 있음(공개 여부·CI 시크릿 확인).
 20. **스크린샷 미촬영** — 위 5(임시 그림)·1~3(draft) 해결 뒤 `screenshots.md` 순서로.
 
 ## 이미 된 것
