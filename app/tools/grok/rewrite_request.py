@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""편 JSON → Grok 재작성 요청문(최소형, 2026-11-09 사용자 지시 "프롬프터 최소화").
+고정 규칙은 Grok 프로젝트 「미얀마어 회화 재작성」 지시 사항(prompts/rewrite_rules_my.md, grok_project.py 가 넣음)에 한 번만 — 편마다는
+  첫 줄 `<id> | <레벨> | <장면> | B=<인물·성격>` + 초안 `번호 화자: 미얀마어 / 한국어` 만 보낸다(독음·note·태그 없음).
+  python3 tools/grok/rewrite_request.py <편.json> [...]   → <git 루트>/data/review/rewrite/<편id>_grok_prompt.md (경로 출력)
+  --stdout 이면 파일 대신 표준 출력."""
+import json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+GIT = HERE.parents[2]  # my/
+OUT = GIT / 'data/review/rewrite'
+REG = {'casual': '친구·연인 사이 평서(ပါ 생략, 한국어는 반말)', 'chat': '바이버 채팅(평서·줄임말·이모지)',
+       'polite': '처음 보는 사이·가게(정중 ပါ, 한국어는 존댓말)', 'mixed': '처음엔 정중(ပါ), 가까워지며 평서'}
+LEVEL = {'R1': ('왕초보~초보(쉬운 단어 위주, 한 턴 1~2문장)', '9어절 이하(공백 덩어리 기준, 한 단어 단답은 반전·마지막 턴만)'),
+         'R2': ('중급 입문(R1 보다 한 걸음 — 일상 단어 위주, 한 턴 1~2문장)', '12어절 이하'),
+         'R3': ('고급(자연스러운 속도의 구어, 한 턴 1~3문장)', '길이 제한 없음(그래도 구어답게 짧게)')}
+# 고정 인물(CHARACTERS.md) — B 성격 한 줄
+CAST = {'အဲလက်စ်': '학습자 「알렉스」(အဲလက်စ် — 이름 고정, 국적·성별 비고정, 호기심 많음)',
+        'စုစု': '수수(စုစု, 20대 초 여 — 다정하고 잘 웃는 찻집 단골, 친구 챙기기 담당)',
+        'မေ': '메(မေ, 20대 중 여 — 빠르고 똑 부러지는 사무직, 휴대폰을 손에서 안 놓음, 농담에 바로 받아침, 연애에서 먼저 다가감)',
+        'ကိုကို': '코코(ကိုကို, 20대 초 남 — 느긋한 먹보, 길거리 음식 박사, 말이 짧음)',
+        'ဇော်': '조(ဇော်, 20대 중 남 — 솔직·직진, 시내 안내하는 듬직한 친구, 무심한 듯 다정)'}
+
+
+# 편마다 보내는 인물 한 줄(규칙 본문에 고정 인물 설명이 있으므로 짧게)
+SHORT = {'စုစု': '수수(다정·찻집 단골)', 'မေ': '메(똑 부러진 사무직, 먼저 다가감)', 'ကိုကို': '코코(느긋한 먹보, 말 짧음)', 'ဇော်': '조(직진·무심한 듯 다정)'}
+REG_SHORT = {'polite': '정중', 'casual': '평서', 'chat': '채팅', 'mixed': '정중→평서'}
+
+
+def who(v):
+    return SHORT.get(v, v + '(조연)')
+
+
+def build(e):
+    others = ' '.join(f"{k}={who(v)}" for k, v in e['speakers'].items() if k != 'A')
+    head = f"{e['id']} | {e.get('region', 'R1')} | {e['scene']} · 말투 {REG_SHORT.get(e.get('register'), e.get('register', ''))} · 반전 턴 {e.get('twist')}({e.get('twist_type')}) | {others}"
+    return head + '\n' + '\n'.join(f"{t['num']} {t['speaker']}: {t['my']} / {t['ko']}" for t in e['turns'])
+
+
+if __name__ == '__main__':
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    for p in args:
+        e = json.load(open(p, encoding='utf-8'))
+        txt = build(e)
+        if '--stdout' in sys.argv:
+            print(txt); continue
+        OUT.mkdir(parents=True, exist_ok=True)
+        out = OUT / f"{e['id']}_grok_prompt.md"
+        out.write_text(txt, encoding='utf-8'); print(out)
