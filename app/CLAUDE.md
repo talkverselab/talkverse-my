@@ -51,7 +51,7 @@
 - **Zealot 앱이름: 미얀마어유니버스** — `bash tools/zealot_push.sh ["변경 한 줄"]`(최근 release APK 를 올림, 서명 SHA-1 이 §1 과 다르면 거부). 빌드: `flutter build apk --release --build-number=<직전보다 큰 수>`; 첫 Zealot 빌드 번호 = 1(2026-11-02).
 - PC 백업: `D:\OneDrive\app project\burmese_universe\burmese_universe-latest.apk`(+ 판별 파일) — 빌드마다.
 - iOS: `bash tools/ios_release.sh` (아카이브 → 자동 서명 export → PC 백업 → App Store Connect 업로드). App Store Connect 에 앱 레코드(번들 ID `com.talkverse.my`)가 없으면 `missingApp` → 사용자가 레코드를 만든 뒤 `--no-build` 로 재실행.
-- GitHub 저장소 `talkverselab/talkverse-my`(공개) — **2026-11-02 아직 없음**(사용자 결정 대기). 생기면 `release.yml` 이 main 푸시마다 서명 APK 를 `latest` 릴리스에 올린다. 앱 안 「앱 업데이트」 타일은 2026-11-07 프로필에서 뺐다(배포는 Zealot·TestFlight; `update_screen.dart`·`update_service.dart` 는 파일만 남아 있음).
+- GitHub 저장소 `talkverselab/talkverse-my` — 2026-11-07 비공개로 생성(Actions 꺼 둠). 생기면 `release.yml` 이 main 푸시마다 서명 APK 를 `latest` 릴리스에 올린다. 앱 안 「앱 업데이트」 타일은 2026-11-07 프로필에서 뺐다(배포는 Zealot·TestFlight; `update_screen.dart`·`update_service.dart` 는 파일만 남아 있음).
 - 공개 저장소 규칙: 출처(자막·말뭉치·책·영상 이름) 금지, 저작권 원문 금지. 커밋은 바꾼 파일만 경로 지정(`git add -A` 금지).
 
 ## 7. 템플릿 공통 규칙(아랍어앱에서 그대로)
