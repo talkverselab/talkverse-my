@@ -147,7 +147,7 @@ class _VerbCard extends StatelessWidget {
           ],
         ),
         subtitle: Text(verb.meaningKo ?? '', style: const TextStyle(fontSize: 12)),
-        trailing: IconButton(
+        trailing: IconButton(tooltip: tr('듣기'), 
           icon: const Icon(Icons.volume_up_outlined),
           onPressed: () => TtsService.instance.speak(verb.infinitive),
         ),

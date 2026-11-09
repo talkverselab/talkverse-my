@@ -206,7 +206,7 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
               subtitle: Text(trf('{0}\n내 답: {1}', [q.ko, mine]),
                   style: const TextStyle(fontSize: 12, height: 1.4)),
               isThreeLine: true,
-              trailing: IconButton(
+              trailing: IconButton(tooltip: tr('듣기'), 
                 icon: const Icon(Icons.volume_up, color: AppColors.rojo),
                 onPressed: () => TtsService.instance.speak(q.answer),
               ),

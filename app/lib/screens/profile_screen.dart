@@ -10,6 +10,7 @@ import '../main.dart';
 import '../widgets/achievement_desk.dart';
 import '../widgets/reading_toggle.dart';
 import '../widgets/spanish_decor.dart';
+import '../widgets/legal_links.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../data/account.dart';
@@ -141,6 +142,8 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 8),
           _SettingsGroup(items: [
             _SettingItem(icon: Icons.menu_book_outlined, title: tr('앱 소개'), subtitle: tr('절벽구간 — 이 앱이 단어를 나누는 기준'), onTap: () => openPane(context, (_) => const AboutScreen())),
+            _SettingItem(icon: Icons.description_outlined, title: tr('이용약관'), subtitle: 'talkverse.uk/terms', onTap: () => Legal.open(Legal.terms)),
+            _SettingItem(icon: Icons.privacy_tip_outlined, title: tr('개인정보처리방침'), subtitle: 'talkverse.uk/talkverse/my/privacy', onTap: () => Legal.open(Legal.privacy)),
             _SettingItem(icon: Icons.info_outline, title: tr('앱 버전'), subtitle: '0.1.0 · alpha'),
             _SettingItem(icon: Icons.copyright, title: tr('저작권'), subtitle: tr('미얀마어유니버스 · 2026')),
           ]),
@@ -238,14 +241,14 @@ class _SettingItem {
 }
 
 
-/// 계정 칸 — Talkverse ID 로그인(선택)·로그아웃·계정 삭제 + 평생 이용권·구매 복원 (한자 앱 me_screen `_account` 방식, 2026-11-02).
+/// 계정 칸 — Talkverse ID 로그인(선택)·로그아웃·계정 삭제 + 이용권(1개월·3개월·1년·평생, 2026-11-09)·구매 복원 (한자 앱 me_screen `_account` 방식, 2026-11-02).
 class _AccountSection extends StatelessWidget {
   const _AccountSection();
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Map<String, dynamic>?>(
         valueListenable: Account.user,
-        builder: (context, u, _) => ValueListenableBuilder<Set<String>>(
+        builder: (context, u, _) => ValueListenableBuilder<Map<String, int>>(
           valueListenable: Purchase.owned,
           builder: (context, _, _) => _SettingsGroup(items: [
             if (u == null)
@@ -268,13 +271,13 @@ class _AccountSection extends StatelessWidget {
             ],
             _SettingItem(
                 icon: Icons.workspace_premium_outlined,
-                title: t2('평생 이용권', 'Lifetime Pass'),
-                subtitle: Entitlement.premium ? t2('이용 중', 'Active') : t2('가격 보기 · 구매', 'See price · buy'),
+                title: tr('이용권'),
+                subtitle: Entitlement.premium ? t2('이용 중', 'Active') : tr('1개월·3개월·1년·평생 · 구매 또는 이전 구매 복원'),
                 onTap: () => Entitlement.showPaywall(context)),
             _SettingItem(
                 icon: Icons.restore,
                 title: t2('구매 복원', 'Restore purchases'),
-                subtitle: t2('이전에 산 평생 이용권을 이 기기에서 다시 엽니다', 'Unlock a lifetime pass you bought before'),
+                subtitle: t2('이전에 산 이용권을 이 기기에서 다시 엽니다', 'Unlock a pass you bought before'),
                 onTap: () => Purchase.restore()),
           ]),
         ),

@@ -486,7 +486,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
                         trf('{0}\n인식: {1}', [r.turn.ko ?? '', r.heard.isEmpty ? '(없음)' : r.heard]),
                         style: const TextStyle(fontSize: 12, height: 1.4)),
                     isThreeLine: true,
-                    trailing: IconButton(
+                    trailing: IconButton(tooltip: tr('듣기'), 
                       icon: const Icon(Icons.volume_up, color: AppColors.rojo),
                       onPressed: () => _say(r.turn),
                     ),

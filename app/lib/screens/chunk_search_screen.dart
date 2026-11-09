@@ -68,7 +68,7 @@ class _ChunkSearchScreenState extends State<ChunkSearchScreen> {
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _ctrl.text.isEmpty
                           ? null
-                          : IconButton(
+                          : IconButton(tooltip: tr('지우기'), 
                               icon: const Icon(Icons.clear),
                               onPressed: () {
                                 _ctrl.clear();
@@ -170,7 +170,7 @@ class _HitCardState extends State<_HitCard> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
+                IconButton(tooltip: tr('듣기'), 
                   icon: const Icon(Icons.volume_up, color: AppColors.rojo),
                   onPressed: () => TtsService.instance.speak(h.chunk),
                 ),

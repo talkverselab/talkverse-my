@@ -38,7 +38,7 @@ class WordSheet extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(child: Text(w.word, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.beni, height: 1.3))),
-                IconButton(
+                IconButton(tooltip: tr('듣기'), 
                   icon: const Icon(Icons.volume_up, color: AppColors.beni, size: 28),
                   onPressed: () => TtsService.instance.speak(w.word),
                 ),

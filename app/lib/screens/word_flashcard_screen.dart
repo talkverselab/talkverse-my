@@ -191,7 +191,7 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
                             textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 16, color: AppColors.gualdaDeep)),
                       const SizedBox(height: 8),
-                      IconButton(
+                      IconButton(tooltip: tr('듣기'), 
                         icon: const Icon(Icons.volume_up, color: AppColors.rojo, size: 30),
                         onPressed: () => TtsService.instance.speak(w.tx),
                       ),

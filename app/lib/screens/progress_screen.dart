@@ -56,7 +56,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       appBar: AppBar(
         title: Text(tr('진행 · တိုးတက်မှု')),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: tr('새로 고침'), icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading

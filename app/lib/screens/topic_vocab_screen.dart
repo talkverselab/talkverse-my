@@ -647,7 +647,7 @@ class _WordRowState extends State<_WordRow> {
                     ),
                     onPressed: () => MemorizedStore.toggle(word.tx),
                   ),
-                IconButton(
+                IconButton(tooltip: tr('듣기'), 
                   icon: const Icon(Icons.volume_up,
                       size: 20, color: AppColors.rojo),
                   onPressed: () => TtsService.instance.speak(word.tx),

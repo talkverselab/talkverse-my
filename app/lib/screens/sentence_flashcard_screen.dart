@@ -264,7 +264,7 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
                       const SizedBox(height: 18),
                       Row(
                         children: [
-                          IconButton(
+                          IconButton(tooltip: tr('듣기'), 
                             icon: const Icon(Icons.volume_up,
                                 color: AppColors.rojo),
                             onPressed: () => _speak(t),

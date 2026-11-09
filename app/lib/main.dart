@@ -26,7 +26,7 @@ void main() async {
   await LearnerPrefs.load();
   await AchievementService.instance.load();
   Account.load(); // 저장된 로그인 표시 + 뒤에서 토큰 갱신(기다리지 않음)
-  Purchase.configure({Entitlement.lang: (Entitlement.iosProduct, Entitlement.androidProduct)});
+  Purchase.configure(Entitlement.lang, Entitlement.plans); // 가격·상품 ID = Talkverse 공통(talkverse/PRICING.md, 2026-11-09)
   await _setOrientations(); // 폰은 세로 고정, 태블릿·폴드 펼침(짧은 변 600 이상)은 회전 허용
   // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작(일본어앱 2026-11-04 방식)
   final needSync = await ContentSync.instance.init(large: _wide ?? false);
