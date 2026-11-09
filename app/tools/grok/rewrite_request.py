@@ -32,9 +32,24 @@ def who(v):
     return SHORT.get(v, v + '(조연)')
 
 
+OFFBEAT = GIT / 'data/review/write/offbeat_check_01.md'  # 일상과 동떨어진 편 표(| 편 id | 문제 | 고칠 방향 |) — 2026-11-09 사용자 지시 "일상이 먼저"
+
+
+def fixes():
+    d = {}
+    if OFFBEAT.exists():
+        for l in OFFBEAT.read_text(encoding='utf-8').splitlines():
+            m = re.match(r'^\|\s*(r\d_[a-z]+_[a-z]\d+)\s*\|[^|]*\|\s*(.+?)\s*\|$', l)
+            if m: d[m.group(1)] = m.group(2)
+    return d
+
+
 def build(e):
+    fix = fixes().get(e['id'])
     others = ' '.join(f"{k}={who(v)}" for k, v in e['speakers'].items() if k != 'A')
     head = f"{e['id']} | {e.get('region', 'R1')} | {e['scene']} · 말투 {REG_SHORT.get(e.get('register'), e.get('register', ''))} · 반전 턴 {e.get('twist')}({e.get('twist_type')}) | {others}"
+    if fix:
+        head += '\n현실적으로 고칠 것: ' + fix
     return head + '\n' + '\n'.join(f"{t['num']} {t['speaker']}: {t['my']} / {t['ko']}" for t in e['turns'])
 
 
