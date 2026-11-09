@@ -3,6 +3,7 @@
   GROK_CDP_PORT=9245 /usr/bin/python3 tools/grok/grok_run.py <편id> [...] [--room <grok 주소>] [--wait 600]
 - Chrome = M4 ~/chrome-grok-my(9245). M6 에서는 먼저 터널: ssh -fN -L 9245:127.0.0.1:9245 macmini4
 - 방 = Grok 프로젝트 「미얀마어 회화 재작성」(prompts/grok_project_my.txt, 지시 사항 = prompts/rewrite_rules_my.md — grok_project.py) 안의 새 대화.
+- 모델: 새 대화를 열 때 「전문가」로 맞추고, 보내기 직전에 다시 확인 — 아니면 보내지 않고 FAIL(2026-11-09 사용자 지시).
 - 편마다: 최소 요청문(tools/grok/rewrite_request.py) → 새 탭(백그라운드로 열고 모델 고를 때만 그 탭을 활성화) → 모델 「전문가」 →
   전송 → 답 대기 → 30초 뒤 다시 받기(새 대화에선 답 = 마지막 .response-content-markdown) → data/review/rewrite/<편id>_grok.md → 탭 닫기.
 - 저장 파일이 이미 있으면 건너뜀. 한도 문구면 그 시각 +5분까지 기다렸다 같은 편을 다시(시각을 못 읽으면 30분).
@@ -92,6 +93,13 @@ def one(eid):
         m = ensure_model(c, tid)
         if MODEL not in m:
             return 'FAIL %s 모델 선택 실패(%s)' % (eid, m)
+        # 보내기 직전에 한 번 더 확인(사용자 지시 2026-11-09 "전문가 모드인지 확인하고 아니면 전문가모드로")
+        m = c.ev("(document.getElementById('model-select-trigger')||{getAttribute:()=>''}).getAttribute('aria-label')") or ''
+        if MODEL not in m:
+            m = ensure_model(c, tid)
+            if MODEL not in m:
+                return 'FAIL %s 보내기 직전 모델이 %s' % (eid, m)
+        print('  model', eid, m, flush=True)
         c.ev("document.querySelector('.ProseMirror').focus()")
         c.call('Input.insertText', text=text); time.sleep(1)
         c.ev("(()=>{const b=[...document.querySelectorAll('button')].find(e=>/^(제출|보내기|Submit|Send)$/.test(e.getAttribute('aria-label')||''));if(b)b.click()})()")  # 프로젝트 화면은 「보내기」
@@ -134,9 +142,9 @@ def one(eid):
         if els and len(els[-1]) >= len(got):
             got = els[-1]
         chat = c.ev('location.pathname')
-        dst.write_text(f'<!-- Grok 전문가 재작성 {dt.datetime.now():%Y-%m-%d %H:%M} · 대화 {chat} -->\n' + clean(got), encoding='utf-8')
+        dst.write_text(f'<!-- Grok 전문가 재작성(모델 확인: {m}) {dt.datetime.now():%Y-%m-%d %H:%M} · 대화 {chat} -->\n' + clean(got), encoding='utf-8')
         n = len(re.findall(r'^\s*\**\d+\s*\**\s*[ABC]\s*:', got, re.M))
-        return 'OK %s %d/%d %ds' % (eid, n, len(e['turns']), time.time() - t0)
+        return 'OK %s %d/%d %ds [%s]' % (eid, n, len(e['turns']), time.time() - t0, m)
     finally:
         try:
             urllib.request.urlopen(g.BASE + '/json/close/' + tid, timeout=10).read()
