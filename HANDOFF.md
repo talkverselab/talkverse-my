@@ -18,6 +18,13 @@
 | 통합 앱 | 연결 준비 완료 `49f2cca`(embed.dart, my_ 접두, 통합 모드 clientId talkverse) — uk 가 통합 앱 빌드 3 에 넣음 |
 | 절벽 | 일본어 방식(결합형 분리) R1 47 · R2 60 · R3 122(55/60/70%), 1,500어 89.0% / 2,500어 91.2%. 원본 빈도표 `corpus/`(git 제외)·PC `D:\api_db\talkverse_my\` |
 
+## 2026-11-10 정리·종료 (허브 지시 「M6 꽉 참 — 마무리·캐시 삭제·세션 닫기」)
+- 지운 것: `app/build`·`app/.dart_tool`·`app/android/.gradle`·`app/ios/Pods`·`.wrangler/`. 다음 빌드 전 `flutter pub get`·`cd ios && pod install` 필요.
+- 지울 후보(남아 있음): 세션 스크래치 `/private/tmp/claude-501/-Users-talkverse-talkverse-my/…/scratchpad/ipa5·8·9·10`(IPA 사본 약 344MB, TestFlight 업로드분).
+- 남긴 것: `~/tts_work/my_az`(Azure 시험 음성 2편 — 두 편 대본이 Grok 재작성으로 바뀌어 다시 만들어야 함), `corpus/`, 서명 키.
+- 「모든 자산 DB 업로드」(uk 전달 11-10): D1 콘텐츠 표는 `audio_lines`·`art_*` 뿐 — 미얀마어는 확정 음성·장면 컷이 없어 올린 것 0. 회화 150편은 앱 번들+GitHub.
+- 다음 할 일: ① R3 남은 14편 Grok 재작성(주간 한도 11/16 초기화 뒤, 3분 제한) ② 사용자가 PC 9245 Chrome 에 구글 직접 로그인 → Gemini 3.1 Pro 검수 150편 ③ 사용자 결정: chaos 비율 R1 40%·R2 42%·R3 37%(기준 30%) ④ 음성(새벽 01~07시만) → pack.py --upload ⑤ version.json db 올리고 Android+iOS 재빌드.
+
 ## 이번 세션(11-07~11-09)에 한 것
 - 단어·메뉴 개편(일본어앱 11-07) `788d1ea`: 절벽 단어 20어 단원·타일, 앱 소개, 메뉴 정리, 「문장 말하기」, 낱말 탭 → 단어창·길게 누름 → 글자 조립, 읽기 보조 「독」(기본 미표시).
 - 회화 새 구조(R1~R3/주제별 편 파일) + 검사기 v2 + 작성 지침 `3a2025c` → 150편(8개 하위 에이전트) → 로더 교체 `4f0e285`(옛 L1 폐기) → 독음 변환기·알렉스 고정 `618cb7c`.
