@@ -40,6 +40,8 @@
 4. 권한 확인 창 줄이기: Shift+Tab 으로 「모두 허용」 또는 `/permissions` 에 Bash 추가(세션이 스스로 못 바꿈).
 
 ## 다음 세션이 할 일
+- **회화 원칙 바뀜(uk 전달 2026-11-18, `~/talkverse/LANG_APP_REPLICATE_PROMPT.md` §12 맨 위)**: Claude 는 초안(상황·인물·반전·단어 배치)까지, 대사는 Grok(「빠른」)이 모든 줄 새로 → **그대로 붙여 넣기**(Claude 가 문장 고치지 않음, 고칠 것은 Grok 에 다시). Claude 는 형식·독음·감정 열·단어 칩·검사기만. Grok 시작 전 uk 에 「Grok 대사 작성 N편」 알리고 순서 받기. uk 에 보고함: Grok 안 거친 14편(R3 남은 것) + Grok 뒤 Claude 가 손본 136편 — 다시 쓸지는 사용자 결정 대기(지금 다시 쓰지 말 것).
+- **서버 원고 받기(일본어앱 113·114 이식, `04fded4`)**: 서버 첫 올리기 `python3 app/tools/script_publish.py --init` 은 자동 판단이 막아 사용자 확인 대기(기준표 rev 1 은 커밋됨). 남은 일본어앱 수준: 언어감각 과정·단어 3단계 퀴즈·회화 그림 10장, 그 뒤 Android+iOS 빌드. `letter_chart_test` 「문법 표지 10」 예문 시험은 재작성 뒤부터 실패(기존 문제).
 - **Grok 사용법 바뀜(허브 공지 2026-11-09, `~/logs/rc/RELAY_grok_20261109.md`)**: 한자 세션 대행 **중단** — 이 세션이 직접 한다. M4 에 자기 Chrome(포트는 `~/talkverse/GROK_CHROME_PORTS.md` 배정)을 켜고 `ssh macmini4 /usr/bin/python3 ~/talkverse-uk/tools/grok_cookie_sync.py 9231 <자기 포트>` 로 쿠키 동기화(옛 계정·한도 남음), 도구는 M6 `~/Hanja/tools/grok_req.py`·`grok_cdp.py` 를 `app/tools/` 로 복사. uk 의 방(9231)은 건드리지 않는다.
 - Grok 재작성(11-09 13:30 이후, `~/talkverse/GROK_PROMPT_GUIDE.md`, 편마다 새 방, 감정 열 `emotion`/`segs` 채우기) → Gemini 검수(필수, `~/talkverse/GEMINI_REVIEW_GUIDE.md`, -j 1 --gap 60) → 사용자 리뷰 → `approved` → 장면 컷(편당 4장, 한자 세션 경유).
 - Azure 통과 시: `doppler run -p keys -c prd -- python3 app/tools/tts/azure_tts.py ~/tts_work/my_az`(전편) → `pack.py ~/tts_work/my_az/wav <편…> --upload` → `review_html.py` → uk 「REVIEW_my 갱신」. VoxCPM2 경로(`make_jobs.py`·PC)는 쓰지 않음.
