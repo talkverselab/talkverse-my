@@ -1,9 +1,11 @@
 import '../core/embed_env.dart';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import '../core/prefs.dart';
 
+import 'script_sync.dart';
 import 'learner_prefs.dart';
 
 /// 회화 리더(일본어앱 시안 02 「만화책 읽기형」)용 회화 모델 — 2026-11-02, 일본어앱 `dialogue_service.dart` 를 옮김.
@@ -241,11 +243,33 @@ class DialogueService {
 
   Future<void> _load() async {
     _lastOpened = (await Prefs.getInstance()).getString(_prefLast);
+    await _readAll();
+    _loaded = true;
+    // 서버에 더 새 원고가 있으면 뒤에서 받아 다시 읽는다(없거나 실패하면 그대로) — 일본어앱 빌드 113·114 와 같음
+    ScriptSync.instance.refresh().then((changed) async {
+      if (!changed) return;
+      await _readAll();
+      revision.value++;
+    });
+  }
+
+  /// 원고가 서버 판으로 바뀌어 다시 읽힐 때마다 오른다.
+  final ValueNotifier<int> revision = ValueNotifier(0);
+
+  /// 앱 안 편 + 서버에서 받은 새 편 − 서버에서 빠진 편. 각 파일은 덮어쓴 판이 있으면 그것([ScriptSync]).
+  Future<void> _readAll() async {
+    final sync = ScriptSync.instance;
+    await sync.init();
+    const data = 'assets/data/';
+    final rels = <String>{
+      for (final k in await episodeAssetKeys()) k.substring(data.length),
+      ...episodeKeysFrom(sync.added.map((p) => '$data$p')).map((k) => k.substring(data.length)),
+    }..removeAll(sync.removed);
     final loaded = <Dialogue>[];
-    for (final key in await episodeAssetKeys()) {
+    for (final rel in rels) {
       try {
-        final j = json.decode(await rootBundle.loadString(assetPath(key))) as Map<String, dynamic>;
-        final d = Dialogue.fromJson(j, fallbackId: key.split('/').last.replaceAll('.json', ''));
+        final j = json.decode(await sync.load(rel)) as Map<String, dynamic>;
+        final d = Dialogue.fromJson(j, fallbackId: rel.split('/').last.replaceAll('.json', ''));
         if (d != null) loaded.add(d);
       } catch (_) {
         // 깨진 편 하나가 전체를 막지 않게 — 작성 중인 파일은 건너뛴다(tools/check_dialogues.py 가 잡는다)
@@ -255,7 +279,6 @@ class DialogueService {
     _all
       ..clear()
       ..addAll(loaded);
-    _loaded = true;
   }
 
   /// 번들 안 편 파일 경로(`assets/data/dialogues/R*/…/*.json`) — AssetManifest 에서. 매니페스트를 못 읽으면 빈 목록.
