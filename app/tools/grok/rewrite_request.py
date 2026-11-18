@@ -28,6 +28,9 @@ SHORT = {'စုစု': '수수(다정·찻집 단골)', 'မေ': '메(똑 부
 REG_SHORT = {'polite': '정중', 'casual': '평서', 'chat': '채팅', 'mixed': '정중→평서'}
 
 
+SKELETON = True  # 2026-11-18 부터 뼈대만(옛 방식 = False)
+
+
 def who(v):
     return SHORT.get(v, v + '(조연)')
 
@@ -50,6 +53,16 @@ def build(e):
     head = f"전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시) — {e['id']} | {e.get('region', 'R1')} | {e['scene']} · 말투 {REG_SHORT.get(e.get('register'), e.get('register', ''))} · 반전 턴 {e.get('twist')}({e.get('twist_type')}) | {others}"
     if fix:
         head += '\n현실적으로 고칠 것: ' + fix
+    if SKELETON:
+        # 2026-11-18 uk 전달·사용자 지시: Claude 는 초안(상황·인물·반전·단어 배치)까지 — 대사·뜻 칸은 비운 뼈대만 보낸다(대사째 주면 「빠른」 모드가 베낌)
+        head = head.replace('전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시)', '대사 새로 쓰기(초안 대사는 비움 — 「초안과 다르게 쓴 이유」 칸은 -)')
+        if e.get('goal'):
+            head += '\n목표: ' + e['goal']
+        if e.get('expressions'):
+            head += '\n넣을 표현: ' + '; '.join(e['expressions'])
+        return head + '\n' + '\n'.join(
+            f"{t['num']} {t['speaker']}: ___" + (f" / 넣을 낱말 {','.join(t['new'])}" if t.get('new') else '') + (' / 반전' if t['num'] == e.get('twist') else '')
+            for t in e['turns'])
     return head + '\n' + '\n'.join(f"{t['num']} {t['speaker']}: {t['my']} / {t['ko']}" for t in e['turns'])
 
 

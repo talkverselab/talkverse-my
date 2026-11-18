@@ -24,7 +24,7 @@ for k in ('--room', '--wait'):
         i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
 ROOM = opt.get('--room') or open(os.path.join(HERE, 'prompts/grok_project_my.txt')).read().strip()  # 프로젝트 「미얀마어 회화 재작성」(지시 사항 = 고정 규칙) 안의 새 대화
 WAIT = int(opt.get('--wait', 180))  # 사용자 지시 2026-11-10 "그록 3분만, 넘어가면 대화방 중지 — 토큰 낭비": 보낸 뒤 3분 넘으면 생성 중지·FAIL
-MODEL = '전문가'
+MODEL = '빠른'  # 사용자 지시 2026-11-18(uk 전달): 「빠른」 모드 — 11-09 「전문가」 지시를 바꿈
 LIMIT_RE = re.compile(r'한도에 도달|한도|limit reached|Rate limit|사용량', re.I)
 TIME_RE = re.compile(r'(\d{1,2}):(\d{2})')
 ANS = "[...document.querySelectorAll('.response-content-markdown')].map(e=>e.innerText)"
@@ -148,7 +148,7 @@ def one(eid):
         if els and len(els[-1]) >= len(got):
             got = els[-1]
         chat = c.ev('location.pathname')
-        dst.write_text(f'<!-- Grok 전문가 재작성(모델 확인: {m}) {dt.datetime.now():%Y-%m-%d %H:%M} · 대화 {chat} -->\n' + clean(got), encoding='utf-8')
+        dst.write_text(f'<!-- Grok 빠른 대사 작성(모델 확인: {m}) {dt.datetime.now():%Y-%m-%d %H:%M} · 대화 {chat} -->\n' + clean(got), encoding='utf-8')
         n = len(re.findall(r'^\s*\**\d+\s*\**\s*[ABC]\s*:', got, re.M))
         return 'OK %s %d/%d %ds [%s]' % (eid, n, len(e['turns']), time.time() - t0, m)
     finally:

@@ -151,7 +151,8 @@ def check_file(path: Path, known: set, ranks: dict, stats: dict):
             errors.append(f"{tid}: 뜻(ko) 없음")
         if s == "A":
             for f_ in LEARNER_FORBIDDEN:
-                if f_ in my + "။":
+                # ရှင်းရှင်း(분명히)·ရှင်း(깨끗) 은 다른 낱말 — ရှင် 바로 뒤에 း 가 오면 끝말이 아님(2026-11-18)
+                if f_ in (my + "။").replace("ရှင်း", "◇"):
                     errors.append(f"{tid}: 학습자(A) 대사에 1인칭·성별 끝말 {f_.strip()} — 남녀 공용으로")
                     break
         ws = words(my)

@@ -29,8 +29,8 @@ def parse(txt):
         if m and not in_expr:
             parts = [x.strip() for x in m.group(3).split(' / ')]
             emo = None
-            if parts and re.match(r'^감정\s*[:：]', parts[-1]):
-                emo = re.sub(r'^감정\s*[:：]\s*', '', parts.pop()).strip().lower()
+            if parts and re.match(r'^(감정|emotion)\s*[:：]', parts[-1], re.I):
+                emo = re.sub(r'^(감정|emotion)\s*[:：]\s*', '', parts.pop(), flags=re.I).strip().lower()
             elif parts and parts[-1].lower() in EMO:
                 emo = parts.pop().lower()
             while len(parts) < 4: parts.append('')
