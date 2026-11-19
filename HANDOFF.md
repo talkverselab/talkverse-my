@@ -7,8 +7,8 @@
 | 항목 | 상태 |
 |---|---|
 | 앱 | `~/talkverse/my`(git 루트, GitHub `talkverselab/talkverse-my` **비공개**·Actions 꺼 둠) / Flutter `app/`, 패키지 `burmese_universe` 「미얀마어유니버스」, ID `com.talkverse.my`, 팀 QP8QRMA9CC |
-| Android | **빌드 9** https://apps.talkverse.uk/JoLGd/412 (통합 앱 연결 준비 반영, 11-09) · 빌드 8 /405 · PC `D:\OneDrive\app project\burmese_universe\` |
-| iOS | **TestFlight 2611091158**(빌드 9 와 같은 내용). Sign in with Apple 권한 들어감(2611082022 부터 — 포털 켬 + `ios_release.sh` 에 entitlements ad-hoc 서명 단계 추가) |
+| Android | **빌드 10** https://apps.talkverse.uk/JoLGd/517 (11-19: 서버 원고 받기·언어감각 L1~L10·외국어 단어·R3 14편 Grok·메모 정리) · 빌드 9 /412 · PC `D:\OneDrive\app project\burmese_universe\` |
+| iOS | **TestFlight 2611192019**(빌드 10 과 같은 내용) · 이전 2611091158. Sign in with Apple 권한 들어감(2611082022 부터 — 포털 켬 + `ios_release.sh` 에 entitlements ad-hoc 서명 단계 추가) |
 | 서명 키 | alias `burmese`, SHA-1 `8b13253e…34a6`(PKCS12, 키 비번 = 스토어 비번) · Doppler `keys/prd` `SIGNKEY_TALKVERSE_MY_*` + `SIGNKEY_INDEX` · PC `D:\keys\talkverse-my\` · 커밋 금지 |
 | 학습자 | **알렉스 `အဲလက်စ်` 고정**(사용자 결정 11-07, {name} 자리표 없음, 1인칭·성별 끝말 안 씀 → 남녀 공용) |
 | 회화 | **Grok 재작성 136/150 반영**(11-10 00시대 사용자 지시로 중단): R1 70·R2 50·R3 16(culture·friends 10, life b1~b4, love b1·b2) — 커밋 15bfe03…f9858aa, 시트 `data/review/write/grok_batch_*.md`. **남은 R3 14편**: life_b5, love_b3~b5, travel b1~b5, work b1~b5(초안 그대로, 감정 열 없음; offbeat r3_work_b2·b5 현실화 필요). Grok 3분 제한(`grok_run.py` --wait 180, 넘으면 생성 중지·FAIL). **Gemini 검수 0/150** — PC 9245 Chrome 구글 로그인이 안 됨(쿠키 복사는 구글이 끊음) → 사용자가 RustDesk 로 직접 로그인 필요, 그 뒤 3.1 Pro 로 `gemini_prompt.py --list` → `gemini_batch.py -j 1 --gap 60` |
