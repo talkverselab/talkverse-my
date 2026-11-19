@@ -10,6 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]; GIT = APP.parent
+ALIAS = {'curious': 'neutral'}  # 감정 표에 없는 Grok 감정 → 가까운 표 값(2026-11-19, 형식 맞춤)
 EMO = set('neutral polite stiff cheerful amused teasing excited surprised shout tsukkomi annoyed sad worried flustered shy gentle'.split())
 LINE = re.compile(r'^\s*\**\s*(\d+)\s*\**\s*([ABC])\s*\**\s*[:：]\s*(.+)$')
 
@@ -31,6 +32,7 @@ def parse(txt):
             emo = None
             if parts and re.match(r'^(감정|emotion)\s*[:：]', parts[-1], re.I):
                 emo = re.sub(r'^(감정|emotion)\s*[:：]\s*', '', parts.pop(), flags=re.I).strip().lower()
+                emo = ALIAS.get(emo, emo)
             elif parts and parts[-1].lower() in EMO:
                 emo = parts.pop().lower()
             while len(parts) < 4: parts.append('')
