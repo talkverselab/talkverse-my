@@ -40,6 +40,7 @@
 4. 권한 확인 창 줄이기: Shift+Tab 으로 「모두 허용」 또는 `/permissions` 에 Bash 추가(세션이 스스로 못 바꿈).
 
 ## 다음 세션이 할 일
+- **11-19 일본어앱 수준 이식**: 「언어감각 익히기」 L1~L10(외울 대화 = 회화 편 턴 그대로, `tools/sense_course_my.py`) · 「외국어 단어」 3단계 + 퀴즈(`tools/gairaigo_my.py`) · 장면 설명의 A → 알렉스(`Dialogue.sceneShown`). 빌드·서버 원고 올리기(`script_publish.py --publish`, sense_course 포함)는 아직. 회화 재작성 뒤에는 `sense_course_my.py --check` → 다르면 다시 생성·구간 확인.
 - **회화 원칙 바뀜(uk 전달 2026-11-18, `~/talkverse/LANG_APP_REPLICATE_PROMPT.md` §12 맨 위)**: Claude 는 초안(상황·인물·반전·단어 배치)까지, 대사는 Grok(「빠른」)이 모든 줄 새로 → **그대로 붙여 넣기**(Claude 가 문장 고치지 않음, 고칠 것은 Grok 에 다시). Claude 는 형식·독음·감정 열·단어 칩·검사기만. Grok 시작 전 uk 에 「Grok 대사 작성 N편」 알리고 순서 받기. uk 에 보고함: Grok 안 거친 14편(R3 남은 것) + Grok 뒤 Claude 가 손본 136편 → **사용자 결정 11-18: 섞여 있어도 괜찮음, 136편 그대로**. **11-18~19 남은 14편 완료**(`860cfe2`): 뼈대만 첨부·「빠른」·Grok 대사 그대로(`tools/grok/apply_paste.py` → `space_my.py` 띄어쓰기만 → `add_lemmas.py`). Grok 프로젝트는 지금 계정에 새로 만듦(`prompts/grok_project_my.txt`). → **회화 150편 전부 Grok 거침**, 검사 오류 0. 이 14편은 Gemini 검수 전(`ebe6e4f` 의 150편 검수 답은 옛 초안 기준).
 - **메모 칸 정리(uk 알림 11-19)**: 작성용 구성 표시(심쿵·반전·의외·콜백·킥·일이 커진다·읽씹·여운·암기 한 줄 등) 144줄 지움(낱말 풀이·문화 설명·헷갈리는 낱말 설명은 남김, 대사 그대로), db 6. Grok 「새로 씀·필수」 표시·밀린 칸 값은 0. 새 대사와 안 맞던 옛 메모 12줄(r3_life_b3 6줄은 한 턴씩 밀려 있었음) 새 대사에 맞춰 다시 씀 — 검사는 메모 속 미얀마어 낱말이 그 턴에 있는지로만 함.
 - **서버 원고 받기(일본어앱 113·114 이식, `04fded4`)**: 서버 첫 올리기 `python3 app/tools/script_publish.py --init` 은 자동 판단이 막아 사용자 확인 대기(기준표 rev 1 은 커밋됨). 남은 일본어앱 수준: 언어감각 과정·단어 3단계 퀴즈·회화 그림 10장, 그 뒤 Android+iOS 빌드. `letter_chart_test` 「문법 표지 10」 예문 시험은 재작성 뒤부터 실패(기존 문제).

@@ -10,9 +10,11 @@ import 'chunk_search_screen.dart';
 import '../services/dialogue_service.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
+import 'gairaigo_screen.dart';
 import 'grammar_lesson_screen.dart';
 import 'letter_chart_screen.dart';
 import 'profile_screen.dart';
+import 'sense_course_screen.dart';
 import 'sentence_flashcard_screen.dart';
 import 'speaking_practice_screen.dart';
 import 'progress_screen.dart';
@@ -453,6 +455,8 @@ class _MenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_MenuItem>[
+      _MenuItem(label: tr('언어감각 익히기'), sub: tr('L1~L10 · 대화 외우기'), badge: '感', color: AppColors.ai,
+        builder: (_) => const SenseCourseScreen()),
       _MenuItem(label: tr('회화'), sub: 'စကားပြော', badge: 'Ch', color: AppColors.beni,
         builder: (_) => const DialogueHomeScreen()),
       _MenuItem(label: tr('문장 말하기'), sub: tr('한글 보고 미얀마어로'), badge: '🎙', color: AppColors.rojo,
@@ -471,6 +475,8 @@ class _MenuGrid extends StatelessWidget {
             asset: 'assets/data/vocab/travel_expressions.json')),
       _MenuItem(label: tr('절벽 단어'), sub: 'R1~R3', badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
+      _MenuItem(label: tr('외국어 단어'), sub: tr('영어에서 온 말 · 퀴즈'), badge: 'En', color: AppColors.mar,
+        builder: (_) => const GairaigoScreen()),
       _MenuItem(label: tr('글자와 발음'), sub: 'က ခ ဂ', badge: 'ါး', color: AppColors.er,
         builder: (_) => const LetterChartScreen()),
       _MenuItem(label: tr('단어 카드'), sub: 'ကတ်', badge: 'R', color: AppColors.gualdaDeep,
