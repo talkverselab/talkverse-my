@@ -75,7 +75,7 @@ def one(eid):
     if not path:
         return 'FAIL %s 편 파일 없음' % eid
     e = json.load(open(path[0], encoding='utf-8'))
-    dst = OUT / f'{eid}_grok.md'
+    dst = OUT / f'{eid}_grok{RQ.SUFFIX}.md'
     if dst.exists() and dst.stat().st_size > 200:
         return 'SKIP %s' % eid
     OUT.mkdir(parents=True, exist_ok=True)

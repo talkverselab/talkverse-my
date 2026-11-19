@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]; GIT = APP.parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(APP / 'tools'))
 from apply_rewrite import parse  # noqa: E402
+import rewrite_request as RQ  # noqa: E402  GROK_ROUND=2 → <편id>_grok2.md
 from rd_my import read  # noqa: E402
 
 
@@ -19,7 +20,7 @@ def main():
     bad = 0
     for eid in sys.argv[1:]:
         p = glob.glob(f'{APP}/assets/data/dialogues/R*/*/{eid}.json')[0]
-        src = GIT / f'data/review/rewrite/{eid}_grok.md'
+        src = GIT / f'data/review/rewrite/{eid}_grok{RQ.SUFFIX}.md'
         e = json.load(open(p, encoding='utf-8'))
         turns, expr = parse(src.read_text(encoding='utf-8'))
         if [t['speaker'] for t in turns] != [t['speaker'] for t in e['turns']] or any(not t['my'] or not t['emotion'] for t in turns):
@@ -34,7 +35,7 @@ def main():
         if ex:
             e['expressions'] = ex
         rv = e.get('review') or {}
-        rv.update({'grok_rewrite': str(src.relative_to(GIT)), 'final': '2026-11-18 Grok 「빠른」 대사 그대로(뼈대 첨부, Claude 문장 없음)'})
+        rv.update({'grok_rewrite': str(src.relative_to(GIT)), 'final': '2026-11-18 Grok 「빠른」 대사 그대로(뼈대 첨부, Claude 문장 없음)' if 'grok.md' in src.name else '2026-11-19 Grok 「빠른」 2차(Gemini 3.1 Pro 검수 반영) 대사 그대로'})
         e['review'] = rv
         json.dump(e, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('OK', eid, len(turns), '턴')

@@ -28,6 +28,35 @@ SHORT = {'စုစု': '수수(다정·찻집 단골)', 'မေ': '메(똑 부
 REG_SHORT = {'polite': '정중', 'casual': '평서', 'chat': '채팅', 'mixed': '정중→평서'}
 
 
+ROUND = int(__import__('os').environ.get('GROK_ROUND', '1'))  # 2 = Gemini 검수 반영(2026-11-19 사용자 지시 「1 2 3 진행」)
+SUFFIX = '' if ROUND == 1 else f'{ROUND}'
+REVIEW = GIT / 'data/review/dialogues'
+CAT = {'①': '문법', '②': '안 쓰는 말', '③': '말투', '④': '뜻 안 맞음', '⑤': '오해 소지'}
+
+
+def findings(eid):
+    """Gemini 답에서 「몇 줄 · 무엇 → 무엇」만 — 괄호 속 한국어 설명·예문은 뺀다(uk 전달: Grok 이 한국어를 직역하지 않게)."""
+    f = REVIEW / f'{eid}_gemini.md'
+    if not f.exists():
+        return []
+    out, cat = [], ''
+    for l in f.read_text(encoding='utf-8').splitlines():
+        l = l.strip()
+        m = re.match(r'^\**\s*([①②③④⑤])', l)
+        if m:
+            cat = CAT[m.group(1)]; continue
+        if not cat or not re.search('[\u1000-\u109f]', l):
+            continue
+        l = re.sub(r'\s*\([^)]*\)', '', l)
+        l = re.sub(r"[‘'][^’']*[가-힣][^’']*[’']", '', l)
+        l = re.sub(r'[가-힣][가-힣 ,.·~「」"]*', lambda x: x.group(0) if re.match(r'^\d*줄', x.group(0)) else '', l)
+        l = re.sub(r"[‘’'\"()]", '', l).replace('→ /', '→ ').replace('/→', '→')
+        l = re.sub(r'\s+', ' ', re.sub(r'^[-*\s]+', '', l)).strip(' :/→')
+        if re.search('[\u1000-\u109f]', l):
+            out.append(f'[{cat}] {l}')
+    return out
+
+
 SKELETON = True  # 2026-11-18 부터 뼈대만(옛 방식 = False)
 
 
@@ -53,6 +82,14 @@ def build(e):
     head = f"전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시) — {e['id']} | {e.get('region', 'R1')} | {e['scene']} · 말투 {REG_SHORT.get(e.get('register'), e.get('register', ''))} · 반전 턴 {e.get('twist')}({e.get('twist_type')}) | {others}"
     if fix:
         head += '\n현실적으로 고칠 것: ' + fix
+    if ROUND >= 2:
+        head = head.split(' — ', 1)
+        head = '검수 반영해 대사 다시 쓰기(지난 네 대사 + 원어민 검수 지적 — 지적 줄은 고치고 나머지도 더 자연스럽게, 턴 수·화자·반전 자리 그대로, 「초안과 다르게 쓴 이유」 칸은 고친 점) — ' + head[-1]
+        if e.get('goal'):
+            head += '\n목표: ' + e['goal']
+        body = '\n'.join(f"{t['num']} {t['speaker']}: {t['my']}" + (' / 반전' if t['num'] == e.get('twist') else '') for t in e['turns'])
+        fx = findings(e['id'])
+        return head + '\n지난 대사:\n' + body + ('\n검수 지적:\n' + '\n'.join(fx) if fx else '')
     if SKELETON:
         # 2026-11-18 uk 전달·사용자 지시: Claude 는 초안(상황·인물·반전·단어 배치)까지 — 대사·뜻 칸은 비운 뼈대만 보낸다(대사째 주면 「빠른」 모드가 베낌)
         head = head.replace('전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시)', '대사 새로 쓰기(초안 대사는 비움 — 「초안과 다르게 쓴 이유」 칸은 -)')
@@ -74,5 +111,5 @@ if __name__ == '__main__':
         if '--stdout' in sys.argv:
             print(txt); continue
         OUT.mkdir(parents=True, exist_ok=True)
-        out = OUT / f"{e['id']}_grok_prompt.md"
+        out = OUT / f"{e['id']}_grok{SUFFIX}_prompt.md"
         out.write_text(txt, encoding='utf-8'); print(out)
