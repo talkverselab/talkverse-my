@@ -169,6 +169,9 @@ class Dialogue {
     );
   }
 
+  /// 화면에 보일 장면 설명 — 원고의 「A」(학습자 표시)를 이름 「알렉스」로(일본어앱 b9685e1, 2026-11-19).
+  String get sceneShown => scene.replaceAll(RegExp(r'(?<![A-Za-z])A(?![A-Za-z])'), DialogueService.learnerNameKo);
+
   /// 화자 표시 이름. A(학습자)는 고정 이름 「알렉스」(데이터 အဲလက်စ် 를 화면에서는 한글로), 옛 `{name}` 자리표시가 남아 있어도 같다.
   String speakerName(String sp) {
     final raw = speakers[sp] ?? sp;

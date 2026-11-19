@@ -46,6 +46,7 @@ void main() {
       expect(d.turns.where((t) => t.isNew).length, greaterThanOrEqualTo(1), reason: '${d.id} 반전 턴 없음');
       expect(d.speakers['A'], DialogueService.learnerNameMy); // 고정 이름 အဲလက်စ်(2026-11-07)
       expect(d.speakerName('A'), '알렉스'); // 화면에는 한글 고정 이름
+      expect(RegExp(r'(?<![A-Za-z])A(?![A-Za-z])').hasMatch(d.sceneShown), isFalse, reason: '${d.id} 장면 설명에 A 남음');
       expect(d.turns.every((t) => !t.tl.contains('{name}') && !t.rd.contains('{name}') && !t.ko.contains('{name}')), isTrue, reason: '${d.id} {name} 자리표시 남음');
       expect(d.voiceGender('A'), 'male'); // 성별판 데이터 전까지 남자 고정
       for (final sp in d.speakers.keys.where((k) => k != 'A')) {
