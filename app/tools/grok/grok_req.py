@@ -31,9 +31,13 @@ def download(src):
     """assets.grok.com 그림은 grok.com 에서 fetch 하면 CORS 로 빈 값 → 그림 주소를 새 탭으로 열어 같은 출처에서 받는다(2026-11-09 확인)."""
     t = new_tab(src)
     try:
-        time.sleep(5)
         c = G.CDP(t)
-        b64 = c.ev("(async()=>{const r=await fetch(location.href);const b=await r.blob();return await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]||'');f.readAsDataURL(b)})})()")
+        # 2026-11-22: 새 탭 fetch 가 빈 값 → 그림이 다 뜬 뒤 canvas 로 뽑는다(카자흐어앱 grok_req 방식)
+        for _ in range(20):
+            time.sleep(1)
+            if c.ev("document.images.length&&document.images[0].complete&&document.images[0].naturalWidth>0"):
+                break
+        b64 = c.ev("(()=>{const i=document.images[0];if(!i)return '';const cv=document.createElement('canvas');cv.width=i.naturalWidth;cv.height=i.naturalHeight;cv.getContext('2d').drawImage(i,0,0);try{return cv.toDataURL('image/jpeg',0.95).split(',')[1]}catch(e){return ''}})()")
         return base64.b64decode(b64 or '')
     finally:
         close_tab(t)
@@ -45,6 +49,10 @@ def main():
     for k in ('--chat', '--wait', '--model'):
         if k in a:
             i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
+    if a and a[0] == '--recover':  # 이미 그려진 그림만 받기: grok_req.py --recover <그림 주소> <결과.jpg>
+        raw = download(a[1]); open(a[2] + '.dl', 'wb').write(raw)
+        subprocess.run(['sips', '-s', 'format', 'jpeg', a[2] + '.dl', '--out', a[2]], check=True, capture_output=True); os.remove(a[2] + '.dl')
+        print('저장', a[2], len(raw)); return
     req, out, atts = a[0], a[1], a[2:]
     wait = int(opt.get('--wait', 600))
     # 첨부 → M4 /tmp/grok_att
