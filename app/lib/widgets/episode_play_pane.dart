@@ -10,6 +10,7 @@ import '../screens/dialogue_card_screen.dart';
 import '../services/achievement_service.dart';
 import '../services/art_service.dart';
 import '../services/content_sync.dart';
+import '../services/dialogue_audio.dart';
 import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
@@ -78,17 +79,29 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
   void dispose() {
     LearnerPrefs.readingAid.removeListener(_onReadingAid);
     _session++;
-    TtsService.instance.stop();
+    DialogueAudio.instance.stop();
     super.dispose();
+  }
+
+  static bool _ttsNoticeShown = false;
+
+  /// 기기에 미얀마어 TTS 음성이 없으면 한 번 안내(녹음 음성이 있는 줄은 그대로 소리가 난다).
+  Future<void> _ttsNotice() async {
+    if (_ttsNoticeShown || await TtsService.instance.available() || !mounted) return;
+    _ttsNoticeShown = true;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        duration: const Duration(seconds: 6),
+        content: Text(tr('기기에 미얀마어 음성(TTS)이 없어 녹음이 없는 줄은 소리 없이 글자만 보여요. 설정 → 텍스트 음성 변환에서 미얀마어를 설치해 주세요.'))));
   }
 
   Future<void> _play() async {
     final my = ++_session;
     setState(() => _playing = true);
+    _ttsNotice();
     while (mounted && my == _session && _i < d.turns.length) {
       final t = d.turns[_i];
       _scrollTo(_i);
-      await TtsService.instance.speakAs(_ttsText(t), gender: _gender(t.speaker), rate: _rate * 0.45);
+      await speakTurn(d, t, rate: _rate);
       if (!mounted || my != _session) return;
       await Future.delayed(Duration(milliseconds: (650 / _rate).round())); // 턴 사이 숨
       if (!mounted || my != _session) return;
@@ -105,14 +118,14 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
 
   void _pause() {
     _session++;
-    TtsService.instance.stop();
+    DialogueAudio.instance.stop();
     setState(() => _playing = false);
   }
 
   void _goto(int n, {bool play = false}) {
     n = n.clamp(0, d.turns.length - 1);
     _session++;
-    TtsService.instance.stop();
+    DialogueAudio.instance.stop();
     setState(() {
       _i = n;
       _playing = false;
@@ -121,20 +134,13 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
     if (play) _play();
   }
 
-  void _speakOne(DialogueTurn t) => TtsService.instance.speakAs(_ttsText(t), gender: _gender(t.speaker), rate: _rate * 0.45);
+  void _speakOne(DialogueTurn t) => speakTurn(d, t, rate: _rate);
 
   void _scrollTo(int i) {
     final ctx = _keys[i].currentContext;
     if (ctx == null) return;
     Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), curve: Curves.easeOut, alignment: 0.3);
   }
-
-  String _ttsText(DialogueTurn t) {
-    return t.tl.replaceAll(RegExp(r'\([^)]*\)'), '').replaceAll(RegExp(r'\{[a-z_]+\}'), '').trim();
-  }
-
-  // A = 지금은 남자 고정(성별판 데이터가 생기면 프로필 성별로, `Dialogue.voiceGender`), B·C = 편 `speakers` 이름표의 성별(စုစု·မေ 여, ကိုကို·ဇော် 남, 역할명)
-  String _gender(String sp) => d.voiceGender(sp);
 
   void _openGlyphs(DialogueTurn t) {
     if (_playing) _pause();

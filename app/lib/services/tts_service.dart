@@ -70,6 +70,20 @@ class TtsService {
     }
   }
 
+  bool? _available;
+
+  /// 기기에 미얀마어(my-MM) TTS 음성이 있는가(앱 실행마다 한 번 확인). 없으면 TTS 줄은 소리가 나지 않는다.
+  Future<bool> available() async {
+    if (_available != null) return _available!;
+    try {
+      final r = await _tts.isLanguageAvailable(locale);
+      _available = r == true || r == 1;
+    } catch (_) {
+      _available = true; // 확인할 수 없으면 안내를 띄우지 않는다
+    }
+    return _available!;
+  }
+
   bool isSpeaking(String text) => _speaking == text;
 
   Future<void> speak(String text) => _speakWith(text, null, 1.0);
