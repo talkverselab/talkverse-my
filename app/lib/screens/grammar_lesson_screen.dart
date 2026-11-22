@@ -25,21 +25,41 @@ class GrammarLesson {
   int get exampleCount =>
       patterns.fold(0, (n, p) => n + ((p['examples'] as List?)?.length ?? 0));
 
-  static Future<List<GrammarLesson>> loadAll() async {
+  static const stepsFile = 'grammar/steps.json';
+  /// steps.json 을 못 읽을 때만 쓰는 대체 목록 길이 — 평소엔 서버(없으면 묶음) steps.json 의 스텝만 그린다(개수·순서·제목 모두 데이터).
+  static const fallbackSteps = 15;
+
+  /// 문법 스텝(사용자 지시 2026-11-23 「스텝 10까지 미리 만들어 놓고 DB 업데이트하면서 업뎃」→「스텝 15까지」→「빌드 없이 늘어날 수도 줄어들 수도」).
+  /// 틀 = `grammar/steps.json`(스텝 번호·제목·순서·내용 파일), 내용 = 각 `lessonN.json`. 둘 다 [ScriptSync] 로 읽어
+  /// 서버 원고(`/art/script/my/`)에 새 판이 있으면 그것, 없으면 앱 안 묶음. 내용 파일이 없거나 패턴이 비면 그 스텝은 숨김 —
+  /// 서버에 내용이 올라오면 다음 실행부터 저절로 보인다. [read] = 시험용으로 바꿔 끼우는 읽기.
+  static Future<List<GrammarLesson>> loadAll({Future<String> Function(String rel)? read}) async {
+    final rd = read ?? ScriptSync.instance.load;
+    var steps = <Map<String, dynamic>>[
+      for (var i = 1; i <= fallbackSteps; i++) {'step': i, 'file': 'grammar/lesson$i.json'},
+    ];
+    try {
+      final j = json.decode(await rd(stepsFile)) as Map<String, dynamic>;
+      final l = [for (final s in (j['steps'] as List? ?? const [])) if (s is Map && s['file'] is String) Map<String, dynamic>.from(s)];
+      if (l.isNotEmpty) steps = l;
+    } catch (_) {}
     final out = <GrammarLesson>[];
-    for (var i = 1; i <= 20; i++) {
+    for (var k = 0; k < steps.length; k++) {
+      final st = steps[k];
+      final n = (st['step'] as num?)?.toInt() ?? k + 1;
       try {
-        final raw = await ScriptSync.instance.load('grammar/lesson$i.json'); // 서버 원고 판이 있으면 그것
-        final d = json.decode(raw) as Map<String, dynamic>;
+        final d = json.decode(await rd('${st['file']}')) as Map<String, dynamic>;
+        final patterns = [for (final p in (d['patterns'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+        if (patterns.isEmpty) continue; // 내용 없는 스텝은 숨김
         out.add(GrammarLesson(
-          (d['lesson'] as num?)?.toInt() ?? i,
-          d['title'] as String? ?? trf('문법 {0}', [i]),
+          n,
+          d['title'] as String? ?? st['title'] as String? ?? trf('문법 {0}', [n]),
           d['subtitle'] as String? ?? '',
           [for (final s in (d['stages'] as List? ?? const [])) Map<String, dynamic>.from(s as Map)],
-          [for (final p in (d['patterns'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)],
+          patterns,
         ));
       } catch (_) {
-        break;
+        continue; // 파일 없음(아직 안 올라온 스텝)
       }
     }
     return out;

@@ -35,7 +35,7 @@ class SenseCourse {
   /// 모든 회차를 순서대로 (급, 회차) 쌍으로.
   static List<(Map<String, dynamic>, Map<String, dynamic>)> flat(Map<String, dynamic> d) => [
         for (final lv in (d['levels'] as List).cast<Map<String, dynamic>>())
-          for (final ls in (lv['lessons'] as List).cast<Map<String, dynamic>>()) (lv, ls),
+          for (final ls in ((lv['lessons'] as List?) ?? const []).cast<Map<String, dynamic>>()) (lv, ls),
       ];
 }
 
@@ -99,6 +99,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
     ];
     var i = 0;
     for (final lv in (d['levels'] as List).cast<Map<String, dynamic>>()) {
+      if (((lv['lessons'] as List?) ?? const []).isEmpty) continue; // 내용 없는 급은 숨김 — 서버 원고에 채워지면 보인다(2026-11-23)
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
         child: Text('${lv['id']}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
