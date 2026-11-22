@@ -1,90 +1,130 @@
-import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
-
-import 'package:burmese_universe/services/curriculum.dart';
-import 'package:burmese_universe/services/dialogue_service.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:burmese_universe/screens/curriculum_screen.dart';
+import 'package:burmese_universe/services/curriculum_service.dart';
+import 'package:burmese_universe/services/dialogue_service.dart';
 
-/// 토크버스 커리큘럼(CURRICULUM_SPEC.md) — 80% 경계, 간격 반복 날짜, 저장 형식, 문제 생성.
-List<Dialogue> loadR1() => [
-      for (final f in Directory('assets/data/dialogues/R1').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.json')))
-        Dialogue.fromJson(json.decode(f.readAsStringSync()) as Map<String, dynamic>),
-    ].whereType<Dialogue>().toList();
+Dialogue _d(String id, String island, int n) => Dialogue.fromJson({
+      'id': id,
+      'region': 'R1',
+      'island': island,
+      'turns': [
+        for (var i = 1; i <= n; i++) {'num': i, 'speaker': i.isOdd ? 'A' : 'B', 'my': 'စာ$id$i', 'ko': '뜻$id$i'}
+      ],
+    })!;
 
 void main() {
-  test('점수 = 정답/문제 소수점 버림, 80% 이상 통과', () {
-    expect(scoreOf(8, 10), 80);
-    expect(passes(scoreOf(8, 10)), isTrue);
-    expect(scoreOf(79, 99), 79); // 79.79… → 79
-    expect(passes(scoreOf(79, 99)), isFalse);
-    expect(scoreOf(4, 5), 80);
-    expect(passes(scoreOf(23, 29)), isFalse); // 79.3
-    expect(passes(scoreOf(24, 30)), isTrue);
-    expect(scoreOf(0, 0), 0);
+  group('점수 80% 경계', () {
+    test('소수점 버림', () {
+      expect(scorePercent(7, 9), 77);
+      expect(scorePercent(2, 3), 66);
+      expect(scorePercent(0, 0), 0);
+    });
+    test('80% 이상만 통과', () {
+      expect(isPass(8, 10), isTrue);
+      expect(isPass(79, 100), isFalse);
+      expect(isPass(4, 5), isTrue);
+      expect(isPass(23, 29), isFalse); // 79.3 → 79
+      expect(isPass(24, 30), isTrue);
+    });
+    test('시험 기록 — 통과면 편 통과, 아니면 틀린 편 연습 다시', () {
+      final st = CurriculumState(course: Course('c', ['a', 'b'], practiced: ['a', 'b']));
+      expect(st.recordExam(7, 10, {'b'}, '2026-11-22'), isFalse);
+      expect(st.course!.practiced, ['a']);
+      expect(st.passedDialogues, isEmpty);
+      st.course!.practiced.add('b');
+      expect(st.recordExam(8, 10, {}, '2026-11-23'), isTrue);
+      expect(st.course!.passedAt, '2026-11-23');
+      expect(st.passedDialogues, ['a', 'b']);
+      expect(st.course!.examScores, [70, 80]);
+    });
   });
 
-  test('복습 간격 1 → 3 → 7일, 틀리면 1일, 7일까지 맞히면 졸업', () {
-    const today = '2026-11-22';
-    var r = const ReviewItem('x#1', today, 0);
-    r = r.answered(true, today)!;
-    expect((r.step, r.due), (1, '2026-11-25'));
-    r = r.answered(true, '2026-11-25')!;
-    expect((r.step, r.due), (2, '2026-12-02'));
-    expect(r.answered(true, '2026-12-02'), isNull);
-    final w = r.answered(false, '2026-12-02')!;
-    expect((w.step, w.due), (0, '2026-12-03'));
-    expect(addDays('2026-12-31', 1), '2027-01-01');
+  group('간격 반복 날짜', () {
+    test('1일 → 3일 → 7일 → 졸업', () {
+      final st = CurriculumState();
+      st.enqueue('x#1', '2026-11-22');
+      expect(st.review.single.due, '2026-11-23');
+      st.grade('x#1', true, '2026-11-23');
+      expect(st.review.single.due, '2026-11-26');
+      st.grade('x#1', true, '2026-11-26');
+      expect(st.review.single.due, '2026-12-03');
+      st.grade('x#1', true, '2026-12-03');
+      expect(st.review, isEmpty);
+    });
+    test('틀리면 1일 뒤 처음 간격으로', () {
+      final st = CurriculumState();
+      st.enqueue('x#1', '2026-11-22');
+      st.grade('x#1', true, '2026-11-23');
+      st.grade('x#1', false, '2026-11-26');
+      expect(st.review.single.step, 0);
+      expect(st.review.single.due, '2026-11-27');
+    });
+    test('달·해 넘김', () {
+      expect(addDays('2026-12-30', 3), '2027-01-02');
+      expect(addDays('2028-02-28', 1), '2028-02-29');
+    });
   });
 
-  test('연습 → 복습 대기열 1일 뒤, 시험 통과·불합격, 저장 형식 왕복', () {
-    final eps = loadR1().take(3).toList();
-    final s = CurriculumState(level: 'R1')..course = Course(id: 'c1', dialogueIds: [for (final d in eps) d.id]);
-    const today = '2026-11-22';
-    expect(s.newLeft(today), 2);
-    for (final d in eps) {
-      s.practiceDone(d, today);
-    }
-    expect(s.course!.allPracticed, isTrue);
-    expect(s.review.every((r) => r.due == '2026-11-23'), isTrue);
-    expect(s.dueOn(today), isEmpty);
-    expect(s.dueOn('2026-11-23').length, s.review.length);
-    expect(s.streakCount, 1);
-    expect(s.examDone(79, {eps[0].id}, today), isFalse);
-    expect(s.course!.practiced, isNot(contains(eps[0].id)));
-    s.practiceDone(eps[0], today);
-    expect(s.examDone(80, {}, today), isTrue);
-    expect(s.passedDialogues.toSet(), {for (final d in eps) d.id});
-    final back = CurriculumState.fromJson(json.decode(json.encode(s.toJson())) as Map);
-    expect(back.toJson(), s.toJson());
-    expect(s.toJson().keys, containsAll(['level', 'dailyGoal', 'course', 'passedDialogues', 'review', 'streak']));
-    expect(Curriculum.prefKey, 'curriculum_v1');
+  group('하루 분량·연속', () {
+    test('새 편 목표를 채우고 복습이 없으면 끝, 연속 일수', () {
+      final st = CurriculumState(dailyGoal: 1, course: Course('c', ['a', 'b']));
+      expect(st.dayDone('2026-11-22'), isFalse);
+      st.markPracticed('a', [1, 2], '2026-11-22');
+      expect(st.dayDone('2026-11-22'), isTrue);
+      expect(st.streakShown('2026-11-22'), 1);
+      // 다음 날: 복습 2줄 + 새 편 1
+      expect(st.dueReview('2026-11-23').length, 2);
+      st.grade('a#1', true, '2026-11-23');
+      st.grade('a#2', true, '2026-11-23');
+      st.markPracticed('b', [1], '2026-11-23');
+      expect(st.todayReview, 2);
+      expect(st.streakShown('2026-11-23'), 2);
+      expect(st.streakShown('2026-11-25'), 0);
+    });
+    test('저장 형식 왕복', () {
+      final st = CurriculumState(level: 'R1', course: Course('c', ['a']));
+      st.markPracticed('a', [1], '2026-11-22');
+      final back = CurriculumState.fromJson(st.toJson());
+      expect(back.toJson(), st.toJson());
+      expect(st.toJson().keys, containsAll(['level', 'dailyGoal', 'course', 'passedDialogues', 'review', 'streak']));
+    });
   });
 
-  test('문제 생성: 편 최대 10문제·정답 하나, 시험 편당 3↑·최대 30, 추천은 주제 안 겹침', () {
-    final eps = loadR1();
-    final r = Random(1);
-    for (final d in eps.take(20)) {
-      final qs = Curriculum.practiceQuiz(d, eps, rnd: r);
-      expect(qs.length, inInclusiveRange(1, 10), reason: d.id);
-      expect(qs.length, lessThanOrEqualTo(d.turns.length));
+  group('문제·추천', () {
+    test('편마다 줄 수만큼, 최대 10, 보기 4개 중 정답 1', () {
+      final a = _d('a', 'friends', 12), b = _d('b', 'life', 4);
+      final qs = buildQuestions(a, limit: 10, pool: [b]);
+      expect(qs.length, 10);
       for (final q in qs) {
         expect(q.choices.length, 4);
-        expect(q.choices.toSet().length, 4, reason: '${q.lineId} ${q.choices}');
-        expect(q.answer, inInclusiveRange(0, 3));
+        expect(q.choices.toSet().length, 4);
+        expect(q.choices[q.answer], '뜻a${q.turn}');
       }
+      expect(buildQuestions(b, limit: 10, pool: [a]).length, 4);
+    });
+    test('시험 문제 수: 편당 최소 3, 전체 최대 30', () {
+      expect(examPerDialogue(3), 10);
+      expect(examPerDialogue(5), 6);
+      expect(examPerDialogue(10), 3);
+    });
+    test('추천 = 안 한 편, 주제 겹치지 않게', () {
+      final list = [_d('f1', 'friends', 2), _d('f2', 'friends', 2), _d('l1', 'life', 2), _d('w1', 'work', 2)];
+      final r = recommend(list, {'l1'}, {}, 3);
+      expect(r, ['f1', 'w1', 'f2']);
+    });
+  });
+
+  testWidgets('시험 화면 — 고르고 결과까지', (t) async {
+    final a = _d('a', 'friends', 5);
+    final qs = buildQuestions(a, limit: 2);
+    await t.pumpWidget(MaterialApp(home: CurriculumQuizScreen(title: 'T', questions: qs, mode: QuizMode.exam)));
+    for (var i = 0; i < 2; i++) {
+      await t.tap(find.text(qs[i].choices[qs[i].answer]));
+      await t.pump();
+      await t.tap(find.byType(FilledButton).last);
+      await t.pump();
     }
-    final ex = Curriculum.exam(eps.take(10).toList(), eps, rnd: r);
-    expect(ex.length, 30);
-    for (final d in eps.take(10)) {
-      expect(ex.where((q) => q.dialogueId == d.id).length, greaterThanOrEqualTo(2));
-    }
-    final ex3 = Curriculum.exam(eps.take(3).toList(), eps, rnd: r);
-    for (final d in eps.take(3)) {
-      expect(ex3.where((q) => q.dialogueId == d.id).length, greaterThanOrEqualTo(3));
-    }
-    final rec = Curriculum.recommend(eps, {}, 5);
-    expect(rec.length, 5);
-    expect(rec.map((id) => eps.firstWhere((d) => d.id == id).island).toSet().length, 5);
+    expect(find.textContaining('100'), findsOneWidget);
   });
 }
