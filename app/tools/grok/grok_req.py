@@ -42,7 +42,7 @@ def download(src):
 def main():
     a = sys.argv[1:]
     opt = {}
-    for k in ('--chat', '--wait'):
+    for k in ('--chat', '--wait', '--model'):
         if k in a:
             i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
     req, out, atts = a[0], a[1], a[2:]
@@ -63,6 +63,13 @@ def main():
             if c.ev("!!(%s)" % G.FIND):
                 break
             time.sleep(1)
+        if '--model' in opt:  # 2026-11-22 장면 컷 = 「빠른」(uk 순서) — 아니면 보내지 않음
+            import grok_run as GR
+            GR.MODEL = opt['--model']
+            m = GR.ensure_model(c, t['id'])
+            if opt['--model'] not in m:
+                raise SystemExit('모델 선택 실패: %s' % m)
+            print('모델', m)
         if remote:
             doc = c.call('DOM.getDocument', depth=-1, pierce=True)
             node = c.call('DOM.querySelector', nodeId=doc['root']['nodeId'], selector='input[type=file]')
