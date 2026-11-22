@@ -151,7 +151,8 @@
 "dialogues/R3/work/r3_work_b4.json": "422acdfba8c6",
 "dialogues/R3/work/r3_work_b5.json": "596014d21de0",
 "grammar/lesson1.json": "bb4dee71d879",
-"grammar/sense_course.json": "cc1a66efbf77"
+"grammar/sense_course.json": "cc1a66efbf77",
+"grammar/steps.json": "132058d9df86"
 },
-"rev": 3
+"rev": 4
 }
