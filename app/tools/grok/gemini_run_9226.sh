@@ -23,6 +23,9 @@ cleanup() {
   echo "터널 끔"
 }
 trap cleanup EXIT
+# 로그인 판정(계정 단추 있고 「로그인」 단추 0개) — 로그아웃이면 재시도 없이 물러남(uk 11-23: 쿠키 복사 안 됨, 사용자가 M4 에서 직접 로그인)
+login=$(GEMINI_CDP_PORT=$P /usr/bin/python3 tools/grok/gemini_login.py); echo "$(date +%H:%M) $login"
+[ "$login" = LOGGEDIN ] || { echo "Gemini 로그아웃 — 물러남(uk 「9226 로그인 확인」 기다림)"; exit 6; }
 # 모드 고르기(11-23 새 화면: 「심층 분석」) — 한도면 보내지 않고 물러남
 pick=$(GEMINI_CDP_PORT=$P /usr/bin/python3 tools/grok/gemini_pick.py); echo "$(date +%H:%M) $pick"
 case "$pick" in PICKED*) ;; *) echo "모드 못 고름 — 물러남"; exit 3;; esac
