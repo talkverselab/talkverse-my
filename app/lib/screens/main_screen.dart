@@ -7,6 +7,7 @@ import '../main.dart';
 import '../widgets/spanish_decor.dart';
 import 'about_screen.dart';
 import 'chunk_search_screen.dart';
+import 'curriculum_screen.dart';
 import '../services/dialogue_service.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
@@ -177,6 +178,7 @@ class LearnScreen extends StatelessWidget {
         (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
       ]),
       (tr('회화'), [
+        (tr('토크버스 커리큘럼'), tr('레벨에서 회화를 골라 연습 · 복습 · 코스 시험'), Icons.school_outlined, AppColors.beni, (_) => const CurriculumScreen()),
         (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
         (tr('문장 말하기'), tr('한글 보고 미얀마어로'), Icons.mic_none, AppColors.rojo, (_) => const SpeakingPracticeScreen()),
         (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
@@ -294,6 +296,8 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const _TodayMission(),
+                const SizedBox(height: 12),
+                const CurriculumHomeCard(),
                 const SizedBox(height: 22),
                 Row(
                   children: [

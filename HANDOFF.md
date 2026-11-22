@@ -59,3 +59,9 @@
 ## 공통 메모
 - 빌드 뒤 `app/linux|macos|windows` 플러그인 등록 파일·`ios/Podfile.lock` 잡음은 `git checkout --`. `app/data/tts/audio_my.json` 은 시험 묶음 산출물 — 커밋하지 않음.
 - 그림 요청은 한자 세션 경유(그림만), 글 시안은 직접. 사용자 결정이 필요하면 PushNotification.
+
+## 2026-11-22 밤 — 토크버스 커리큘럼 메뉴(uk 전달, 전 언어 공통 `~/talkverse/CURRICULUM_SPEC.md`)
+- 홈 「오늘의 학습」 아래 카드 + 학습 탭 회화 맨 위 「토크버스 커리큘럼」. `lib/services/curriculum.dart`(로직·저장) · `lib/screens/curriculum_screen.dart`(레벨 고르기 → 편 3·5·10 고르기/추천 채우기 → 편 연습(듣기·줄 뜻·🔁 세 번 듣기·확인 문제 최대 10) → 복습 1·3·7일 → 코스 시험(편당 3↑·최대 30, 80% 통과, 틀린 편만 다시) → 레벨 편 모두 통과면 다음 레벨) · `test/curriculum_test.dart`.
+- 저장 = `Prefs` 키 `curriculum_v1`(실제 `my_curriculum_v1`, uk 정정 §7 그대로), 형식 §7 + `today{day,new,review}`(매일 분량 표시용).
+- 내 정함(일본어 기준 커밋 나오면 맞출 것): 레벨은 잠그지 않고 고를 수 있게(처음엔 가장 낮은 레벨 「추천」), 연습한 편의 줄은 모두 1일 뒤 복습, 7일 간격까지 맞히면 대기열에서 뺌, 복습 한 번에 최대 20문제, 문제 꼴 = 뜻 고르기·빈칸 낱말(4지선다).
+- AI 다이얼로그 작성(§9)은 일본어앱 공유를 uk 가 다시 보낼 때까지 대기.
