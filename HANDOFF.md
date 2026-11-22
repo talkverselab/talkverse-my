@@ -63,4 +63,5 @@
 ## 2026-11-22 밤 — 토크버스 커리큘럼 메뉴 · AI 회화 작성(숨김) (uk 전달, 전 언어 공통 `~/talkverse/CURRICULUM_SPEC.md` §10·§11)
 - 커리큘럼 = **일본어 기준 구현(ja ceb91c3)을 그대로 옮김**: `lib/services/curriculum_service.dart` · `lib/screens/curriculum_screen.dart` · `test/curriculum_test.dart`(12건) · l10n_dict 커리큘럼 줄(en/ja/zh). 미얀마어 맞춤: `t.ja`→`t.tl`(괄호 주석 뺌), `DialogueService.levels`→`regions`, `d.view()` 없음(녹음 글 바꿔 보이기는 미얀마어엔 아직 없음), SealStamp→TileBadge.
 - 위치: 홈 「오늘의 학습」 아래 카드(`CurriculumHomeCard`) + 학습 탭 회화 맨 위. 저장 `Prefs` 키 `curriculum_v1` = 실제 `my_curriculum_v1`, `today:{day,new,review}`.
+- → **빌드 12**(Zealot /614, TestFlight 2611222156) — 커리큘럼 보임(사용자 「넣어야지」, uk 경유), 칩 줄 Wrap(242d3a3).
 - AI 회화 작성 = ja `custom_script_screen.dart`·`custom_script_service.dart` 를 옮겨 서버 `https://talkverse.uk/api/script/my`, `kCustomScriptLive=false` → 학습 탭 회화 칸 「맞춤 회화 만들기」는 숨김. 켜는 것은 사용자 결정(작성기는 uk 공용으로 만들 예정, 결제 흐름 없음).
