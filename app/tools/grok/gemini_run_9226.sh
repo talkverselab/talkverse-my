@@ -1,7 +1,7 @@
 #!/bin/bash
 # Gemini 검수 묶음 — M4 9226(~/chrome-grok-vi, 구글 로그인됨) 공용 크롬, uk 순서표(11-22: kk → hi → fa → my → pl → hu)에서 my 차례일 때만.
 #   bash tools/grok/gemini_run_9226.sh [목록=../data/review/gemini_list_r3b.tsv]
-# 다른 세션의 Gemini 탭이 돌고 있으면 건너뜀(종료 5). 크롬은 켜지도 끄지도 않음(uk 관리). 쿠키는 hu 가 사용자 허용으로 9222→9226 옮겨 둠(11-23) — 이 스크립트는 복사 안 함.
+# 다른 세션의 Gemini 탭이 돌고 있으면 건너뜀(종료 5). 크롬은 켜지도 끄지도 않음(uk 관리). 로그인은 사용자가 M4 에서 직접(11-23) — 쿠키 복사 절대 안 함.
 # 한도·모델 안내(BADMODEL)·로봇 확인(BLOCKED)이면 gemini_batch 가 멈춤 → 물러남.
 cd "$(dirname "$0")/../.." || exit 1
 LIST=${1:-../data/review/gemini_list_r3b.tsv}
