@@ -65,3 +65,4 @@
 - 위치: 홈 「오늘의 학습」 아래 카드(`CurriculumHomeCard`) + 학습 탭 회화 맨 위. 저장 `Prefs` 키 `curriculum_v1` = 실제 `my_curriculum_v1`, `today:{day,new,review}`.
 - → **빌드 12**(Zealot /614, TestFlight 2611222156) — 커리큘럼 보임(사용자 「넣어야지」, uk 경유), 칩 줄 Wrap(242d3a3).
 - AI 회화 작성 = ja `custom_script_screen.dart`·`custom_script_service.dart` 를 옮겨 서버 `https://talkverse.uk/api/script/my`, `kCustomScriptLive=false` → 학습 탭 회화 칸 「맞춤 회화 만들기」는 숨김. 켜는 것은 사용자 결정(작성기는 uk 공용으로 만들 예정, 결제 흐름 없음).
+- **11-22 23시대 Gemini 계속(사용자 「완료되더라도 제미나이 검수는 풀리면 계속」, uk 경유)**: 남은 검수 = R3 14편(11-18 Grok 이 새로 쓰고 11-19 2차까지 — 지금 대사는 Gemini 를 한 번도 안 거침, 옛 초안 검수 답은 `<편>_gemini_v1.md` 로 보관). 목록 `data/review/gemini_list_r3b.tsv`(14줄) → `GEMINI_CDP_PORT=<포트> /usr/bin/python3 app/tools/grok/gemini_batch.py data/review/gemini_list_r3b.tsv -j 1 --gap 60`. 이 세션 크롬(M4 9245 `~/chrome-grok-my`)엔 구글 로그인이 없고 쿠키 복사 금지 → 로그인된 Gemini 크롬 차례를 uk 에 요청. 지적 반영은 「재개」 뒤(Grok).
