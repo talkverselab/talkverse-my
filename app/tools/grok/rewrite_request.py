@@ -4,7 +4,7 @@
   첫 줄 `전부 새로 쓰기(초안과 같은 어절 3개 이상 이어지면 다시) — <id> | <레벨> | <장면> | B=<인물·성격>` + 초안 `번호 화자: 미얀마어 / 한국어` 만 보낸다(독음·note·태그 없음).
   python3 tools/grok/rewrite_request.py <편.json> [...]   → <git 루트>/data/review/rewrite/<편id>_grok_prompt.md (경로 출력)
   --stdout 이면 파일 대신 표준 출력."""
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,7 +47,8 @@ def findings(eid):
             cat = CAT[m.group(1)]; continue
         if not cat or not re.search('[\u1000-\u109f]', l):
             continue
-        l = re.sub(r'\s*\([^)]*\)', '', l)
+        # 괄호 속 미얀마어 고칠 말(→ ...)은 남기고 한국어 설명만 뺀다(11-23 Neon 답은 고칠 말이 괄호 안에 있음)
+        l = re.sub(r'\s*\(([^)]*)\)', lambda m: (' → ' + ' / '.join(re.findall('[\u1000-\u109f][\u1000-\u109f ]*[\u1000-\u109f]|[\u1000-\u109f]', m.group(1)))) if re.search('[\u1000-\u109f]', m.group(1)) else '', l)
         l = re.sub(r"[‘'][^’']*[가-힣][^’']*[’']", '', l)
         l = re.sub(r'[가-힣][가-힣 ,.·~「」"]*', lambda x: x.group(0) if re.match(r'^\d*줄', x.group(0)) else '', l)
         l = re.sub(r"[‘’'\"()]", '', l).replace('→ /', '→ ').replace('/→', '→')
@@ -89,6 +90,8 @@ def build(e):
             head += '\n목표: ' + e['goal']
         body = '\n'.join(f"{t['num']} {t['speaker']}: {t['my']}" + (' / 반전' if t['num'] == e.get('twist') else '') for t in e['turns'])
         fx = findings(e['id'])
+        if os.environ.get('GROK_EXTRA'):
+            head += '\n꼭 지킬 것: ' + os.environ['GROK_EXTRA']
         return head + '\n지난 대사:\n' + body + ('\n검수 지적:\n' + '\n'.join(fx) if fx else '')
     if SKELETON:
         # 2026-11-18 uk 전달·사용자 지시: Claude 는 초안(상황·인물·반전·단어 배치)까지 — 대사·뜻 칸은 비운 뼈대만 보낸다(대사째 주면 「빠른」 모드가 베낌)

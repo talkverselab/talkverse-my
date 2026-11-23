@@ -35,7 +35,7 @@ def main():
         if ex:
             e['expressions'] = ex
         rv = e.get('review') or {}
-        rv.update({'grok_rewrite': str(src.relative_to(GIT)), 'final': '2026-11-18 Grok 「빠른」 대사 그대로(뼈대 첨부, Claude 문장 없음)' if 'grok.md' in src.name else '2026-11-19 Grok 「빠른」 2차(Gemini 3.1 Pro 검수 반영) 대사 그대로'})
+        rv.update({'grok_rewrite': str(src.relative_to(GIT)), 'final': '2026-11-18 Grok 「빠른」 대사 그대로(뼈대 첨부, Claude 문장 없음)' if 'grok.md' in src.name else ('2026-11-19 Grok 「빠른」 2차(Gemini 3.1 Pro 검수 반영) 대사 그대로' if 'grok2.md' in src.name else f'2026-11-23 Grok 「빠른」 {RQ.ROUND}차(Gemini 심층 분석 검수 반영) 대사 그대로')})
         e['review'] = rv
         json.dump(e, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('OK', eid, len(turns), '턴')

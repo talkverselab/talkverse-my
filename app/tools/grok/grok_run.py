@@ -164,6 +164,8 @@ if __name__ == '__main__':
         for attempt in range(3):
             r = one(eid)
             print(r, flush=True)
+            if r.startswith('LIMIT') and os.environ.get('GROK_STOP_ON_LIMIT'):
+                print('LIMIT — 멈춤(uk 11-23: 한도 경고면 바로 멈추고 알림)', flush=True); sys.exit(3)
             if r.startswith('LIMIT'):
                 mm = TIME_RE.search(r[6:12])
                 now = dt.datetime.now()
