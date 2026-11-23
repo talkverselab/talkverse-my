@@ -80,7 +80,8 @@ class Purchase {
     // 통합 앱에서는 구매 스트림을 통합 앱 하나만 듣는다 — 그쪽이 이 언어 상품을 [onPurchaseUpdates] 로 넘긴다(2026-11-09, EMBED_GUIDE 5)
     if (!embedded) _sub ??= InAppPurchase.instance.purchaseStream.listen(onPurchaseUpdates, onError: (_) => status.value = 'error');
     await loadProducts();
-    if (!embedded) unawaited(restore(silent: true)); // 시작 때 복원 조회(§4) — 화면 알림 없이
+    // 시작 때 조용히 복원 조회는 안드로이드만 — iOS 는 restorePurchases 가 Apple ID 암호 창을 띄울 수 있어 사용자가 누르는 「구매 복원」 단추로만(uk 11-23). iOS 미완료 거래는 purchaseStream 이 받음.
+    if (!embedded && Platform.isAndroid) unawaited(restore(silent: true));
   }
 
   /// 스토어 상품 불러오기(10초 안에 못 받으면 fail).
