@@ -10,7 +10,7 @@ import '../services/dialogue_service.dart';
 import '../widgets/spanish_decor.dart';
 
 /// 토크버스 커리큘럼 — 전 언어 공통 기준(`~/talkverse/CURRICULUM_SPEC.md`, 2026-11-22). 일본어앱이 기준 구현.
-/// 레벨 고르기 → 다이얼로그 고르기(3·5·10) → 편마다 듣기·확인 문제 → 코스 시험(80% 이상 통과) → 다음 코스. 하루 분량·복습.
+/// 레벨 고르기 → 다이얼로그 고르기(3·5·10) → 편마다 듣기·확인 문제 → 코스 시험(통과 점수 = 단계 JSON pass, 기본 80) → 다음 코스. 하루 분량·복습.
 class CurriculumScreen extends StatefulWidget {
   const CurriculumScreen({super.key});
   @override
@@ -72,7 +72,8 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
     final qs = [for (final d in ds) ...buildQuestions(d, limit: per, pool: ds, seed: seed)]..shuffle();
     final res = await openFull<QuizResult>(context, (_) => CurriculumQuizScreen(title: tr('코스 시험'), questions: qs.take(30).toList(), mode: QuizMode.exam));
     if (res == null || !mounted) return;
-    final passed = _st.recordExam(res.correct, res.total, res.wrongDialogues, _svc.today);
+    final pass = _svc.passFor();
+    final passed = _st.recordExam(res.correct, res.total, res.wrongDialogues, _svc.today, pass: pass);
     await _svc.save();
     if (!mounted) return;
     setState(() {});
@@ -81,8 +82,8 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(passed ? tr('코스 통과!') : tr('조금만 더')),
         content: Text(passed
-            ? trf('{0}점 — 80점을 넘었어요. 다음 코스를 골라요.', [scorePercent(res.correct, res.total)])
-            : trf('{0}점 — 80점이 넘어야 통과예요. 틀린 편만 다시 연습하고 시험을 봐요.', [scorePercent(res.correct, res.total)])),
+            ? trf('{0}점 — {1}점을 넘었어요. 다음 코스를 골라요.', [scorePercent(res.correct, res.total), pass])
+            : trf('{0}점 — {1}점이 넘어야 통과예요. 틀린 편만 다시 연습하고 시험을 봐요.', [scorePercent(res.correct, res.total), pass])),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('확인')))],
       ),
     );
@@ -125,7 +126,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
           if (!_loading && _st.level != null && !_levelPick)
             TextButton(
               onPressed: () => setState(() => _levelPick = true),
-              child: Text('${_st.level} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
+              child: Text(_svc.usesStages ? tr(_svc.levelTitle(_st.level!)) : '${_st.level} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
             ),
         ],
       ),
@@ -140,14 +141,13 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
 
   // ── 레벨 고르기 ──
   List<Widget> _levelPicker() {
-    final lowest = DialogueService.instance.regions.firstWhere((l) => DialogueService.instance.count(l) > 0, orElse: () => 'R1');
+    final lowest = _svc.levels.isEmpty ? '' : _svc.levels.first;
     return [
       Text(tr('회화 레벨을 골라요'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       const SizedBox(height: 4),
       Text(tr('처음이면 가장 낮은 레벨부터 권해요. 문법 레벨과는 따로예요.'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
       const SizedBox(height: 12),
-      for (final lv in DialogueService.instance.regions)
-        if (DialogueService.instance.count(lv) > 0)
+      for (final lv in _svc.levels)
           _card(
             onTap: () => _setLevel(lv),
             selected: _st.level == lv,
@@ -156,9 +156,10 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr(DialogueService.levelKo[lv] ?? lv), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                  Text(tr(_svc.levelTitle(lv)), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                  if (_svc.levelDesc(lv).isNotEmpty) Text(_svc.levelDesc(lv), style: const TextStyle(fontSize: 12, color: AppColors.sumiLight)),
                   Text(
-                    trf('{0}편 · 통과 {1}', [DialogueService.instance.count(lv), _svc.levelList(lv).where((d) => _st.passedDialogues.contains(d.id)).length]),
+                    trf('{0}편 · 통과 {1}', [_svc.levelList(lv).length, _svc.levelList(lv).where((d) => _st.passedDialogues.contains(d.id)).length]),
                     style: const TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ]),
@@ -301,7 +302,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
           style: FilledButton.styleFrom(backgroundColor: AppColors.sumi, padding: const EdgeInsets.symmetric(vertical: 12)),
           onPressed: c.allPracticed && ds.isNotEmpty ? _exam : null,
           icon: const Icon(Icons.flag, size: 18),
-          label: Text(c.allPracticed ? tr('코스 시험 보기 (80% 이상 통과)') : tr('모든 편을 연습하면 시험이 열려요')),
+          label: Text(c.allPracticed ? trf('코스 시험 보기 ({0}% 이상 통과)', [_svc.passFor()]) : tr('모든 편을 연습하면 시험이 열려요')),
         ),
       ),
       if (_svc.levelDone(lv) && _svc.nextLevel(lv) != null) ...[
@@ -315,6 +316,8 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
   }
 
   List<Widget> _picker() {
+    final ps = _svc.pickSizes();
+    if (!ps.contains(_pickCount)) _pickCount = ps[ps.length ~/ 2]; // 서버 pick 에 지금 개수가 없으면 가운데 값
     final lv = _st.level!;
     final list = _svc.levelList(lv);
     final passed = _st.passedDialogues.toSet();
@@ -323,7 +326,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
     return [
       Text(tr('다이얼로그 고르기'), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.sumi, fontSize: 15)),
       const SizedBox(height: 2),
-      Text(tr('이 편들로 연습하고, 코스 시험에서 80% 이상이면 다음 코스로 넘어가요.'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+      Text(trf('이 편들로 연습하고, 코스 시험에서 {0}% 이상이면 다음 코스로 넘어가요.', [_svc.passFor()]), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
       if (doneLevel && next != null) ...[
         const SizedBox(height: 8),
         _card(
@@ -334,7 +337,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
       const SizedBox(height: 10),
       // 300 칸(아이패드 분할 왼쪽)에서 넘치지 않게 Wrap(몽골어앱 c774c05 발견, uk 전달 2026-11-22).
       Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        for (final n in const [3, 5, 10])
+        for (final n in ps)
           Padding(
             padding: EdgeInsets.zero,
             child: ChoiceChip(
@@ -697,7 +700,7 @@ class _CurriculumHomeCardState extends State<CurriculumHomeCard> {
     final total = doneN + due + newLeft;
     final streak = _ready ? st.streakShown(today) : 0;
     final sub = !_ready || st.level == null
-        ? tr('레벨에서 다이얼로그를 골라 연습 · 80% 넘으면 다음 코스')
+        ? trf('레벨에서 다이얼로그를 골라 연습 · {0}% 넘으면 다음 코스', [CurriculumService.instance.passFor()])
         : st.dayDone(today)
             ? (streak > 0 ? trf('오늘 분량 끝 · 🔥 {0}일 연속', [streak]) : tr('오늘 분량 끝'))
             : trf('오늘: 복습 {0} · 새 편 {1}', [due, newLeft]);

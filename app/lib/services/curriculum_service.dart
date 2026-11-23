@@ -1,8 +1,14 @@
+import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:http/http.dart' as http;
+import 'package:flutter/services.dart' show rootBundle;
+
+import '../core/embed_env.dart';
 import '../core/prefs.dart';
 import 'dialogue_service.dart';
 
@@ -68,7 +74,9 @@ class Course {
 /// `curriculum_v1` 한 벌. 기준 형식 + `today`(오늘 한 양 — 홈 카드 진행 막대용, 기준 문서에 없는 칸이라 uk 에 알림).
 class CurriculumState {
   String? level;
-  int dailyGoal; // 새 편 수: 1 가볍게 · 2 보통 · 3 집중
+  int dailyGoal; // 하루 목표 칸: 1 가볍게 · 2 보통 · 3 집중
+  /// 칸별 새 편 수(가볍게·보통·집중) — 저장하지 않음, 단계 JSON 의 daily 로 서비스가 채움(§12 덧붙임, 없으면 1·2·3).
+  List<int> dailyCounts = const [1, 2, 3];
   Course? course;
   final List<String> passedDialogues;
   final List<ReviewItem> review;
@@ -128,7 +136,7 @@ class CurriculumState {
   List<ReviewItem> dueReview(String today) => review.where((r) => r.due.compareTo(today) <= 0).toList();
 
   /// 오늘 남은 새 편 수.
-  int newLeft(String today) => max(0, dailyGoal - (todayDay == today ? todayNew : 0));
+  int newLeft(String today) => max(0, dailyCounts[(dailyGoal - 1).clamp(0, 2)] - (todayDay == today ? todayNew : 0));
 
   /// 오늘 분량을 다 했나(복습 0 + 새 편 목표 채움).
   bool dayDone(String today) => dueReview(today).isEmpty && newLeft(today) == 0;
@@ -182,12 +190,12 @@ class CurriculumState {
   }
 
   /// 코스 시험 결과. 통과면 코스 완료·통과 편 기록, 아니면 틀린 편의 연습 표시를 지워 다시 연습하게.
-  bool recordExam(int correct, int total, Set<String> wrongDialogues, String today) {
+  bool recordExam(int correct, int total, Set<String> wrongDialogues, String today, {int pass = kPassPercent}) {
     final c = course;
     if (c == null) return false;
     final s = scorePercent(correct, total);
     c.examScores.add(s);
-    if (s >= kPassPercent) {
+    if (s >= pass) {
       c.passedAt = today;
       for (final id in c.dialogueIds) {
         if (!passedDialogues.contains(id)) passedDialogues.add(id);
@@ -293,24 +301,167 @@ class CurriculumService {
   DateTime Function() now = DateTime.now;
   String get today => ymd(now());
 
+  // ── 단계·편 목록(CURRICULUM_SPEC §12, 사용자 11-23 「커리큘럼 내용도 모두 DB 에서 · 5단계까지」) ──
+  // 앱 묶음 `assets/curriculum_my.json` → 기기에 받아 둔 서버 판(rev 가 더 높을 때) → 시작 때 서버 `GET /api/curriculum/my` 가 더 높으면 받아 바꿈.
+  // 단계 = '1'~'5'(state.level 에 단계 번호), 단계의 편 = 서버 dialogueIds 중 앱에 있는 것, 편 0개 단계는 숨김.
+  // JSON 이 없거나 깨졌거나 쓸 단계가 하나도 없으면 옛 동작(회화 레벨 R1~R3).
+  static const contentAsset = 'assets/curriculum_my.json';
+  static const contentUrl = 'https://talkverse.uk/api/curriculum/my';
+  static const _contentKey = 'curriculum_content';
+  Map<String, dynamic>? _content;
+  int get contentRev => (_content?['rev'] as num?)?.toInt() ?? 0;
+
+  /// 시험용 — 내용 JSON 을 바꿔 끼운다(null = 옛 동작).
+  @visibleForTesting
+  set content(Map<String, dynamic>? c) => _content = c;
+
+  /// 쓸 수 있는 단계(편이 1개 이상) — 단계 번호 → 편 id(앱에 있는 것만).
+  Map<String, List<String>> get _stages {
+    final c = _content;
+    if (c == null) return const {};
+    final ds = DialogueService.instance;
+    final out = <String, List<String>>{};
+    for (final st in (c['stages'] as List? ?? const [])) {
+      if (st is! Map) continue;
+      final ids = [for (final id in (st['dialogueIds'] as List? ?? const [])) if (ds.byId('$id') != null) '$id'];
+      if (ids.isNotEmpty) out['${st['n']}'] = ids;
+    }
+    return out;
+  }
+
+  bool get usesStages => _stages.isNotEmpty;
+
+  /// 고를 수 있는 레벨(단계 번호 또는 옛 회화 레벨) — 편 있는 것만, 순서대로.
+  List<String> get levels => usesStages
+      ? (_stages.keys.toList()..sort((a, b) => (int.tryParse(a) ?? 0).compareTo(int.tryParse(b) ?? 0)))
+      : DialogueService.instance.regions.where((r) => DialogueService.instance.count(r) > 0).toList();
+
+  /// 화면 이름 — 단계면 서버 title(없으면 「N단계」), 옛 동작이면 R1 초급 식.
+  String levelTitle(String lv) {
+    if (usesStages) {
+      for (final st in (_content?['stages'] as List? ?? const [])) {
+        if (st is Map && '${st['n']}' == lv) return '${st['title'] ?? '$lv단계'}';
+      }
+      return '$lv단계';
+    }
+    return '$lv ${DialogueService.levelKo[lv] ?? ''}'.trim();
+  }
+
+  Map? _stageMap(String? lv) {
+    if (lv == null || !usesStages) return null;
+    for (final st in (_content?['stages'] as List? ?? const [])) {
+      if (st is Map && '${st['n']}' == lv) return st;
+    }
+    return null;
+  }
+
+  /// 단계 설명(서버 desc, 없으면 빈 글).
+  String levelDesc(String lv) => '${_stageMap(lv)?['desc'] ?? ''}';
+
+  /// 고를 개수(서버 pick, 없으면 3·5·10).
+  List<int> pickSizes([String? lv]) {
+    final l = [for (final x in (_stageMap(lv ?? state.level)?['pick'] as List? ?? const [])) if (x is num && x > 0) x.toInt()];
+    return l.isEmpty ? const [3, 5, 10] : l;
+  }
+
+  /// 통과 점수(서버 pass, 없으면 80).
+  int passFor([String? lv]) => ((_stageMap(lv ?? state.level)?['pass'] as num?)?.toInt() ?? kPassPercent).clamp(1, 100);
+
+  /// 하루 새 편 수(가볍게·보통·집중) — 서버 daily{light,normal,focus}, 없으면 1·2·3.
+  List<int> dailyCounts([String? lv]) {
+    final d = _stageMap(lv ?? state.level)?['daily'];
+    int g(String k, int def) => d is Map && d[k] is num ? (d[k] as num).toInt() : def;
+    return [g('light', 1), g('normal', 2), g('focus', 3)];
+  }
+
+  void _applyStageSettings() => state.dailyCounts = dailyCounts();
+
+  /// 옛 R 값 → 단계(기본 대응 R0·R1→1, R2→2 …).
+  static String stageOfRegion(String r) {
+    final n = int.tryParse(r.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
+    return '${n <= 1 ? 1 : n}';
+  }
+
+  void _migrateLevel() {
+    final lv = state.level;
+    if (lv == null) return;
+    if (usesStages && lv.startsWith('R')) state.level = stageOfRegion(lv);
+    if (!usesStages && !lv.startsWith('R')) state.level = null; // 단계 JSON 을 못 읽게 됐으면 레벨 다시 고르기
+    if (state.level != null && !levels.contains(state.level)) state.level = levels.isEmpty ? null : levels.first;
+  }
+
+  Future<void> _loadContent() async {
+    Map<String, dynamic>? best;
+    try {
+      best = json.decode(await rootBundle.loadString(assetPath(contentAsset))) as Map<String, dynamic>;
+    } catch (_) {}
+    try {
+      final raw = (await Prefs.getInstance()).getString(_contentKey);
+      if (raw != null) {
+        final j = json.decode(raw) as Map<String, dynamic>;
+        if (((j['rev'] as num?)?.toInt() ?? 0) > ((best?['rev'] as num?)?.toInt() ?? 0)) best = j;
+      }
+    } catch (_) {}
+    _content = best;
+  }
+
+  /// 서버 판이 더 높으면 받아 바꾼다(실패·404 는 조용히 지금 것 그대로). 바뀌었으면 true.
+  Future<bool> refreshContent({Future<String?> Function(String url)? fetch}) async {
+    try {
+      final body = await (fetch ?? _get)('$contentUrl?t=${DateTime.now().millisecondsSinceEpoch ~/ 600000}');
+      if (body == null) return false;
+      final j = json.decode(body) as Map<String, dynamic>;
+      if (((j['rev'] as num?)?.toInt() ?? 0) <= contentRev || j['stages'] is! List) return false;
+      final before = _content;
+      _content = j;
+      if (!usesStages) {
+        _content = before; // 쓸 단계가 없는 판은 받지 않음
+        return false;
+      }
+      await (await Prefs.getInstance()).setString(_contentKey, body);
+      _migrateLevel();
+      await save();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<String?> _get(String url) async {
+    final r = await http.get(Uri.parse(url), headers: {'User-Agent': 'talkverse-my-app'}).timeout(const Duration(seconds: 8));
+    return r.statusCode == 200 ? utf8.decode(r.bodyBytes) : null;
+  }
+
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     await DialogueService.instance.ensureLoaded();
+    await _loadContent();
     final raw = (await Prefs.getInstance()).getString(key);
     if (raw != null) {
       try {
         state = CurriculumState.fromJson(json.decode(raw) as Map);
       } catch (_) {}
     }
+    _migrateLevel();
+    _applyStageSettings();
     _loaded = true;
+    if (!Platform.environment.containsKey('FLUTTER_TEST')) unawaited(refreshContent()); // 시험에선 네트워크 안 씀
   }
 
   Future<void> save() async {
+    _applyStageSettings();
     await (await Prefs.getInstance()).setString(key, json.encode(state.toJson()));
     changed.value++;
   }
 
-  List<Dialogue> levelList([String? level]) => DialogueService.instance.list(region: level ?? state.level);
+  /// 레벨(단계)의 편.
+  List<Dialogue> levelList([String? level]) {
+    final lv = level ?? state.level;
+    if (lv == null) return const [];
+    final ids = _stages[lv];
+    if (ids != null) return [for (final id in ids) DialogueService.instance.byId(id)!];
+    return DialogueService.instance.list(region: lv);
+  }
 
   /// 레벨의 편을 모두 통과했나.
   bool levelDone(String level) {
@@ -320,11 +471,9 @@ class CurriculumService {
 
   /// 다음 레벨(편이 있는 것), 없으면 null.
   String? nextLevel(String level) {
-    final lv = DialogueService.instance.regions;
-    for (var i = lv.indexOf(level) + 1; i < lv.length; i++) {
-      if (DialogueService.instance.count(lv[i]) > 0) return lv[i];
-    }
-    return null;
+    final lv = levels;
+    final i = lv.indexOf(level);
+    return i >= 0 && i + 1 < lv.length ? lv[i + 1] : null;
   }
 
   Future<void> startCourse(List<String> ids) async {
