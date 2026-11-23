@@ -6,6 +6,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/prefs.dart';
 
 import 'account.dart';
@@ -41,6 +42,8 @@ class Purchase {
   static final products = ValueNotifier<Map<String, ProductDetails>>(const {});
   /// 구매 진행 상태 알림(화면이 듣고 안내): null = 없음, 'pending' · 'error' · 'done' · 'restored' · 'nothing'
   static final status = ValueNotifier<String?>(null);
+  /// 상품 불러오기 상태: 'loading' · 'ok' · 'fail'(스토어 연결 실패·상품 없음 — 결제 화면은 「잠시 뒤 다시 시도」와 닫기, 끝없이 돌지 않음).
+  static final productsState = ValueNotifier<String>('loading');
   static StreamSubscription<List<PurchaseDetails>>? _sub;
   static bool _restoring = false, _restoredAny = false;
   /// 옛 평생 상품 ID(2026-11-02 첫 판) — 복원·영수증에 오면 `lang_my_life` 로 친다.
@@ -61,16 +64,57 @@ class Purchase {
     final raw = p.getString('iap_owned2');
     final m = <String, int>{if (raw != null) ...(jsonDecode(raw) as Map).map((k, v) => MapEntry('$k', (v as num).toInt()))};
     if ((p.getStringList('iap_owned') ?? const []).contains(code)) m['lang_${code}_life'] = 0; // 옛 저장 방식(평생 하나)
+    // PAYWALL_SPEC §4: 언어 키 <언어>_entitlement_v1(Prefs 접두) + 종합은 22개 언어 공통 all_entitlement_v1(접두 없음)
+    for (final r in [p.getString(entKey), (await SharedPreferences.getInstance()).getString(allKey)]) {
+      if (r == null) continue;
+      try {
+        (jsonDecode(r) as Map).forEach((k, v) => m['$k'] = (v as num).toInt());
+      } catch (_) {}
+    }
     owned.value = m;
     Account.user.addListener(_onAccount);
-    if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) return;
+    if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) {
+      productsState.value = 'fail';
+      return;
+    }
     // 통합 앱에서는 구매 스트림을 통합 앱 하나만 듣는다 — 그쪽이 이 언어 상품을 [onPurchaseUpdates] 로 넘긴다(2026-11-09, EMBED_GUIDE 5)
     if (!embedded) _sub ??= InAppPurchase.instance.purchaseStream.listen(onPurchaseUpdates, onError: (_) => status.value = 'error');
+    await loadProducts();
+    if (!embedded) unawaited(restore(silent: true)); // 시작 때 복원 조회(§4) — 화면 알림 없이
+  }
+
+  /// 스토어 상품 불러오기(10초 안에 못 받으면 fail).
+  static Future<void> loadProducts() async {
+    productsState.value = 'loading';
     try {
-      if (!await InAppPurchase.instance.isAvailable()) return;
-      final r = await InAppPurchase.instance.queryProductDetails({for (final x in list) x.id});
+      if (!await InAppPurchase.instance.isAvailable().timeout(const Duration(seconds: 10))) {
+        productsState.value = 'fail';
+        return;
+      }
+      final r = await InAppPurchase.instance.queryProductDetails({for (final x in plans) x.id}).timeout(const Duration(seconds: 10));
       products.value = {for (final d in r.productDetails) d.id: d};
-    } catch (_) {}
+      productsState.value = products.value.isEmpty ? 'fail' : 'ok';
+    } catch (_) {
+      productsState.value = 'fail';
+    }
+  }
+
+  static const entKey = 'entitlement_v1';
+  static const allKey = 'all_entitlement_v1';
+
+  static Future<void> _store() async {
+    final p = await Prefs.getInstance();
+    await p.setString('iap_owned2', jsonEncode(owned.value));
+    await p.setString(entKey, jsonEncode(owned.value));
+    final all = {for (final e in owned.value.entries) if (e.key.startsWith('all_')) e.key: e.value};
+    if (all.isNotEmpty) {
+      final sp = await SharedPreferences.getInstance();
+      final cur = <String, int>{};
+      try {
+        (jsonDecode(sp.getString(allKey) ?? '{}') as Map).forEach((k, v) => cur['$k'] = (v as num).toInt());
+      } catch (_) {}
+      await sp.setString(allKey, jsonEncode({...cur, ...all}));
+    }
   }
 
   /// 스토어 표시 가격(예 ₩3,900). 상품을 못 받았으면 null.
@@ -88,7 +132,13 @@ class Purchase {
   }
 
   /// 구매 복원(스토어 심사 요구). 결과는 [status] 로: 'restored' 또는 'nothing'.
-  static Future<void> restore() async {
+  static Future<void> restore({bool silent = false}) async {
+    if (silent) {
+      try {
+        await InAppPurchase.instance.restorePurchases(); // 결과는 스트림 → _grant(화면 상태는 건드리지 않음)
+      } catch (_) {}
+      return;
+    }
     _restoring = true;
     _restoredAny = false;
     status.value = 'pending';
@@ -151,8 +201,8 @@ class Purchase {
     final cur = owned.value[id];
     final keep = cur != null && (cur == 0 || (exp != 0 && cur > exp)); // 더 긴 기한이 있으면 유지
     if (!keep) owned.value = {...owned.value, id: exp};
+    await _store();
     final p = await Prefs.getInstance();
-    await p.setString('iap_owned2', jsonEncode(owned.value));
     // 서버로 보낼 영수증 — 로그인 전이면 쌓아 두었다가 로그인 때 보낸다
     final rec = {
       'platform': Platform.isIOS ? 'ios' : 'android',

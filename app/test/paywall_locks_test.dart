@@ -1,0 +1,61 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:burmese_universe/data/entitlement.dart';
+import 'package:burmese_universe/services/curriculum_service.dart';
+import 'package:burmese_universe/services/dialogue_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 이용권 잠금 경계(PAYWALL_SPEC §2·§5): 1단계 열림 · 2단계 잠김 · 이용권 있으면 열림. 값은 커리큘럼 JSON(free·freeSteps·freeSenseLevels).
+void main() {
+  final svc = CurriculumService.instance;
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  tearDown(() {
+    Entitlement.testPremium = null;
+    svc.content = null;
+  });
+
+  testWidgets('앱 묶음 rev 2 — 1단계 무료·2단계 잠김·이용권이면 열림', (t) async {
+    if (!DialogueService.instance.isLoaded) await t.runAsync(() => DialogueService.instance.ensureLoaded());
+    final j = json.decode(File('assets/curriculum_my.json').readAsStringSync()) as Map<String, dynamic>;
+    expect(j['rev'], greaterThanOrEqualTo(2));
+    svc.content = j;
+    Entitlement.testPremium = false;
+    expect(Entitlement.stageOpen('1'), isTrue);
+    expect(Entitlement.stageOpen('2'), isFalse);
+    expect(Entitlement.stageOpen('3'), isFalse);
+    expect(Entitlement.grammarStepOpen(2), isTrue);
+    expect(Entitlement.grammarStepOpen(3), isFalse);
+    expect(Entitlement.senseLevelOpen(1), isTrue);
+    expect(Entitlement.senseLevelOpen(2), isFalse);
+    final r1 = DialogueService.instance.list(region: 'R1').first, r2 = DialogueService.instance.list(region: 'R2').first;
+    expect(Entitlement.dialogueOpen(r1), isTrue);
+    expect(Entitlement.dialogueOpen(r2), isFalse);
+    Entitlement.testPremium = true;
+    expect(Entitlement.stageOpen('2'), isTrue);
+    expect(Entitlement.grammarStepOpen(9), isTrue);
+    expect(Entitlement.senseLevelOpen(10), isTrue);
+    expect(Entitlement.dialogueOpen(r2), isTrue);
+  });
+
+  testWidgets('서버 값이 바뀌면 그대로(free·freeSteps·freeSenseLevels)', (t) async {
+    if (!DialogueService.instance.isLoaded) await t.runAsync(() => DialogueService.instance.ensureLoaded());
+    final ids = DialogueService.instance.all.take(2).map((d) => d.id).toList();
+    svc.content = {
+      'rev': 9,
+      'freeSteps': 1,
+      'freeSenseLevels': 3,
+      'stages': [
+        {'n': 1, 'dialogueIds': ids, 'free': true},
+        {'n': 2, 'dialogueIds': ids, 'free': true},
+        {'n': 3, 'dialogueIds': ids},
+      ],
+    };
+    Entitlement.testPremium = false;
+    expect(Entitlement.stageOpen('2'), isTrue);
+    expect(Entitlement.stageOpen('3'), isFalse); // free 없음 → 1단계만 기본
+    expect(Entitlement.grammarStepOpen(2), isFalse);
+    expect(Entitlement.senseLevelOpen(3), isTrue);
+  });
+}

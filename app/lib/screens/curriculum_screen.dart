@@ -1,3 +1,4 @@
+import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -35,13 +36,15 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _levelPick = _st.level == null;
+        _levelPick = _st.level == null || !Entitlement.stageOpen(_st.level!); // 잠긴 단계면 다시 고르기
         _picking = _st.level != null && _st.course == null;
       });
     });
   }
 
   Future<void> _setLevel(String lv) async {
+    // 이용권: 서버 free 가 아닌 단계(기본 2단계~)는 결제 화면(PAYWALL_SPEC §2·3)
+    if (!await Entitlement.gate(context, Entitlement.stageOpen(lv)) || !mounted) return;
     _st.level = lv;
     await _svc.save();
     setState(() {
@@ -164,7 +167,10 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
                   ),
                 ]),
               ),
-              if (_st.level == null && lv == lowest) _pill(tr('추천'), AppColors.matcha),
+              if (!Entitlement.stageOpen(lv))
+                const Icon(Icons.lock_outline, size: 20, color: AppColors.muted)
+              else if (_st.level == null && lv == lowest)
+                _pill(tr('추천'), AppColors.matcha),
             ]),
           ),
     ];

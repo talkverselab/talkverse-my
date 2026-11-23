@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:burmese_universe/data/entitlement.dart';
 import 'package:burmese_universe/screens/sense_course_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -68,6 +69,8 @@ void main() {
   }
 
   testWidgets('암기 회차 — 색 뜻·장면 제목, 표시 글자가 안 남음, 마침 → 참고를 건너뛰고 L2 대화', (t) async {
+    Entitlement.testPremium = true; // L2(언어감각 2급)는 이용권 — 이 시험은 이어 가기를 본다
+    addTearDown(() => Entitlement.testPremium = null);
     t.view.physicalSize = const Size(320, 4000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);

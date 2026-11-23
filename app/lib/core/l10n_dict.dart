@@ -326,6 +326,15 @@ const Map<String, String> kDictEn = {
   '결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': 'Payments are processed by Google Play. Prices follow the store and may include tax. No hidden fees.',
   '로그인하면 아이폰·아이패드 어디서나': 'Sign in to use it on iPhone and iPad',
   '로그인하면 휴대폰·태블릿 어디서나': 'Sign in to use it on any phone or tablet',
+  // 이용권(11-23)
+  '토크버스 커리큘럼 2단계 이상': 'Talkverse Curriculum stage 2 and up',
+  '회화 2단계 이상 편(중급·고급)': 'Conversations from stage 2 (intermediate & advanced)',
+  '문법 3스텝 이후': 'Grammar from step 3',
+  '언어감각 익히기 2급 이상': 'Language Sense level 2 and up',
+  '커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 1급은 무료': 'Free: curriculum & conversations stage 1, letters, pronunciation, words, grammar steps 1–2, Language Sense level 1',
+  '스토어에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.': 'Could not connect to the store. Please try again later.',
+  '다시 시도': 'Try again',
+  '잠시 뒤 다시 시도해 주세요': 'Please try again later',
 };
 
 const Map<String, String> kDictJa = {
@@ -640,6 +649,15 @@ const Map<String, String> kDictJa = {
   '결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': '決済は Google Play で行われます。表示価格はストア価格に従い、税込の場合があります。隠れた料金はありません。',
   '로그인하면 아이폰·아이패드 어디서나': 'ログインすれば iPhone・iPad どこでも',
   '로그인하면 휴대폰·태블릿 어디서나': 'ログインすればスマホ・タブレットのどこでも',
+  // 이용권(11-23)
+  '토크버스 커리큘럼 2단계 이상': 'トークバース・カリキュラム ステージ2以上',
+  '회화 2단계 이상 편(중급·고급)': '会話 ステージ2以上（中級・上級）',
+  '문법 3스텝 이후': '文法 ステップ3以降',
+  '언어감각 익히기 2급 이상': '言語感覚 2級以上',
+  '커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 1급은 무료': '無料：カリキュラム・会話ステージ1、文字・発音・単語、文法ステップ1〜2、言語感覚1級',
+  '스토어에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.': 'ストアに接続できませんでした。しばらくしてから再度お試しください。',
+  '다시 시도': '再試行',
+  '잠시 뒤 다시 시도해 주세요': 'しばらくしてから再度お試しください',
 };
 
 const Map<String, String> kDictZh = {
@@ -954,4 +972,13 @@ const Map<String, String> kDictZh = {
   '결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': '付款由 Google Play 处理。显示价格以商店为准，可能含税。无隐藏费用。',
   '로그인하면 아이폰·아이패드 어디서나': '登录后可在 iPhone・iPad 上使用',
   '로그인하면 휴대폰·태블릿 어디서나': '登录后可在任何手机和平板上使用',
+  // 이용권(11-23)
+  '토크버스 커리큘럼 2단계 이상': 'Talkverse 课程第2阶段及以上',
+  '회화 2단계 이상 편(중급·고급)': '第2阶段及以上会话（中级·高级）',
+  '문법 3스텝 이후': '语法第3步及以后',
+  '언어감각 익히기 2급 이상': '语感训练 2级及以上',
+  '커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 1급은 무료': '免费：课程·会话第1阶段、字母·发音·单词、语法第1~2步、语感1级',
+  '스토어에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.': '无法连接商店，请稍后再试。',
+  '다시 시도': '重试',
+  '잠시 뒤 다시 시도해 주세요': '请稍后再试',
 };

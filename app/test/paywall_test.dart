@@ -60,11 +60,11 @@ void main() {
       final buy = find.ancestor(of: find.text('이용권을 골라 주세요'), matching: find.byType(FilledButton));
       expect(t.widget<FilledButton>(buy).onPressed, isNull);
 
-      // 가격(할인가·정가), 종합 평생은 가격 하나
-      expect(find.text('₩3,900'), findsOneWidget);
-      expect(find.text('₩5,500'), findsOneWidget);
-      expect(find.text('₩329,000'), findsOneWidget);
-      expect(find.text('₩469,000'), findsNothing);
+      // 가격은 스토어 값만(PAYWALL_SPEC §3) — 테스트엔 스토어가 없어 「—」, 코드의 원화·할인 표시 없음
+      expect(find.textContaining('₩'), findsNothing);
+      expect(find.text('—'), findsNWidgets(6));
+      // 혜택 = 유료 목록
+      expect(find.text('토크버스 커리큘럼 2단계 이상'), findsOneWidget);
       // 갱신·해지 안내
       expect(find.text('1개월마다 자동 갱신 · 언제든 해지'), findsOneWidget);
       expect(find.text('한 번 결제 · 자동 갱신 없음'), findsNWidgets(2));
@@ -87,7 +87,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('plan_lang_my_3m')));
       await t.pump();
       expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
-      expect(find.textContaining('3개월 · ₩9,000 · 기간이 끝나면 같은 가격으로 자동 갱신됩니다'), findsOneWidget);
+      expect(find.textContaining('3개월 · — · 기간이 끝나면 같은 가격으로 자동 갱신됩니다'), findsOneWidget);
       expect(find.text('스토어에 연결하는 중…'), findsOneWidget); // 테스트엔 스토어 없음 → 구매 버튼 꺼짐
       expect(t.takeException(), isNull);
     });

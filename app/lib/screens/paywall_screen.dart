@@ -1,3 +1,4 @@
+import 'custom_script_screen.dart' show kCustomScriptLive;
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -34,8 +35,6 @@ class PaywallScreen extends StatefulWidget {
 class _PaywallScreenState extends State<PaywallScreen> {
   String? _sel; // 미리 고르지 않는다
 
-  static String won(int v) => '₩${v.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},')}';
-
   String _title(Plan p) => switch ((p.bundle, p.months)) {
         (false, 1) => tr('1개월'),
         (false, 3) => tr('3개월'),
@@ -71,9 +70,31 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   Text(t2('미얀마어유니버스', 'Burmese Universe'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.rojo)),
                   Text(tr('이용권 선택'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.tinta)),
                   const SizedBox(height: 10),
-                  _row(Icons.check_circle, tr('앞으로 추가되는 회화·단어·표현도 추가 결제 없이')),
+                  // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
+                  _row(Icons.check_circle, tr('토크버스 커리큘럼 2단계 이상')),
+                  _row(Icons.check_circle, tr('회화 2단계 이상 편(중급·고급)')),
+                  _row(Icons.check_circle, tr('문법 3스텝 이후')),
+                  _row(Icons.check_circle, tr('언어감각 익히기 2급 이상')),
+                  if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 휴대폰·태블릿 어디서나')),
-                  _row(Icons.check_circle_outline, tr('지금 있는 회화·단어·글자와 발음은 모두 무료'), muted: true),
+                  _row(Icons.check_circle_outline, tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 1급은 무료'), muted: true),
+                  ValueListenableBuilder<String>(
+                    valueListenable: Purchase.productsState,
+                    builder: (c, ps, _) => ps != 'fail'
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              Text(tr('스토어에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 6),
+                              Row(children: [
+                                Expanded(child: OutlinedButton(onPressed: () => Purchase.loadProducts(), child: Text(tr('다시 시도')))),
+                                const SizedBox(width: 8),
+                                Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('닫기')))),
+                              ]),
+                            ]),
+                          ),
+                  ),
                   const SizedBox(height: 10),
                   Text(tr('미얀마어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.tintaLight)),
                   const SizedBox(height: 6),
@@ -92,8 +113,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       sel == null
                           ? tr('구독(1개월·3개월·1년)은 기간이 끝나면 같은 가격으로 자동 갱신되며 언제든 해지할 수 있습니다. 평생 이용권은 한 번 결제이며 자동 갱신되지 않습니다.')
                           : sel.lifetime
-                              ? trf('{0} · {1} · 한 번 결제, 자동 갱신 없음', [_title(sel), selPrice ?? won(sel.krw)])
-                              : trf('{0} · {1} · 기간이 끝나면 같은 가격으로 자동 갱신됩니다. 갱신 24시간 전까지 해지하면 다음 결제가 되지 않습니다.', [_title(sel), selPrice ?? won(sel.krw)]),
+                              ? trf('{0} · {1} · 한 번 결제, 자동 갱신 없음', [_title(sel), selPrice ?? '—'])
+                              : trf('{0} · {1} · 기간이 끝나면 같은 가격으로 자동 갱신됩니다. 갱신 24시간 전까지 해지하면 다음 결제가 되지 않습니다.', [_title(sel), selPrice ?? '—']),
                       style: const TextStyle(fontSize: 12, color: AppColors.tinta, height: 1.45, fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -105,7 +126,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         : Text(sel == null
                             ? tr('이용권을 골라 주세요')
                             : selPrice == null
-                                ? tr('스토어에 연결하는 중…')
+                                ? (Purchase.productsState.value == 'fail' ? tr('잠시 뒤 다시 시도해 주세요') : tr('스토어에 연결하는 중…'))
                                 : '${tr('구매')} · $selPrice'),
                   ),
                   const SizedBox(height: 8),
@@ -145,9 +166,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   Widget _planTile(Plan p, bool busy) {
     final on = _sel == p.id;
-    final price = Purchase.price(p.id) ?? won(p.krw);
-    // 정가(할인 전) 줄: 할인이 있고, 스토어 가격이 정가와 같지 않을 때만(정가 기간에는 가격 하나)
-    final regular = p.regular == null || price.replaceAll(RegExp(r'\D'), '') == '${p.regular}' ? null : won(p.regular!);
+    final price = Purchase.price(p.id) ?? '—'; // 가격은 스토어 값만(코드에 원화·할인 표시 없음, PAYWALL_SPEC §3)
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Semantics(
@@ -177,8 +196,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
               ),
               const SizedBox(width: 8),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (regular != null)
-                  Text(regular, style: const TextStyle(fontSize: 11.5, color: AppColors.gualdaDeep, decoration: TextDecoration.lineThrough)),
                 Text(price, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.tinta)),
               ]),
             ]),

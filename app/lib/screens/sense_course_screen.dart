@@ -1,3 +1,4 @@
+import '../data/entitlement.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -37,6 +38,19 @@ class SenseCourse {
         for (final lv in (d['levels'] as List).cast<Map<String, dynamic>>())
           for (final ls in ((lv['lessons'] as List?) ?? const []).cast<Map<String, dynamic>>()) (lv, ls),
       ];
+
+  /// 급 순서(1부터, 내용 있는 급만 셈) — 이용권 잠금(언어감각 2급~, PAYWALL_SPEC §2).
+  static int levelNo(Map<String, dynamic> d, Map<String, dynamic> lv) {
+    var n = 0;
+    for (final x in (d['levels'] as List).cast<Map<String, dynamic>>()) {
+      if (((x['lessons'] as List?) ?? const []).isEmpty) continue;
+      n++;
+      if (identical(x, lv) || x['id'] == lv['id']) return n;
+    }
+    return n;
+  }
+
+  static bool open(Map<String, dynamic> d, int index) => Entitlement.senseLevelOpen(levelNo(d, flat(d)[index].$1));
 }
 
 class SenseCourseScreen extends StatefulWidget {
@@ -67,6 +81,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
   }
 
   Future<void> _open(int index) async {
+    if (!await Entitlement.gate(context, SenseCourse.open(_data!, index)) || !mounted) return;
     final ls = SenseCourse.flat(_data!)[index].$2;
     if (ls['open'] == 'gairaigo') {
       await openPane(context, (_) => const GairaigoScreen(rulesFirst: true));
@@ -102,7 +117,10 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       if (((lv['lessons'] as List?) ?? const []).isEmpty) continue; // 내용 없는 급은 숨김 — 서버 원고에 채워지면 보인다(2026-11-23)
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${lv['id']}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+        child: Row(children: [
+          Expanded(child: Text('${lv['id']}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
+          if (!Entitlement.senseLevelOpen(SenseCourse.levelNo(d, lv))) const Icon(Icons.lock_outline, size: 18, color: AppColors.muted),
+        ]),
       ));
       var n = 1;
       for (final ls in (lv['lessons'] as List).cast<Map<String, dynamic>>()) {
@@ -178,12 +196,18 @@ class SenseLessonScreen extends StatefulWidget {
 
 class _SenseLessonScreenState extends State<SenseLessonScreen> {
   List<(Map<String, dynamic>, Map<String, dynamic>)>? _all;
+  Map<String, dynamic>? _d;
 
   @override
   void initState() {
     super.initState();
     SenseCourse.load().then((d) {
-      if (mounted) setState(() => _all = SenseCourse.flat(d));
+      if (mounted) {
+        setState(() {
+          _d = d;
+          _all = SenseCourse.flat(d);
+        });
+      }
     });
   }
 
@@ -201,7 +225,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     while (nextIdx < all.length && _skip(all[nextIdx].$2)) {
       nextIdx++;
     }
-    if (nextIdx < all.length) {
+    if (nextIdx < all.length && SenseCourse.open(_d!, nextIdx)) {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => SenseLessonScreen(index: nextIdx)));
     } else {
       Navigator.of(context).pop();

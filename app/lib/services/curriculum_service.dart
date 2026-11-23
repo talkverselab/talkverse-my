@@ -358,6 +358,17 @@ class CurriculumService {
   /// 단계 설명(서버 desc, 없으면 빈 글).
   String levelDesc(String lv) => '${_stageMap(lv)?['desc'] ?? ''}';
 
+  /// 이용권 없이 열리는 단계인가(PAYWALL_SPEC §2 — 서버 free, 없으면 1단계만). 옛 회화 레벨 동작이면 R0·R1.
+  bool stageFree(String lv) {
+    final st = _stageMap(lv);
+    if (st != null && st['free'] is bool) return st['free'] as bool;
+    return usesStages ? lv == '1' : (lv == 'R0' || lv == 'R1');
+  }
+
+  /// 문법 스텝·언어감각 급의 무료 한도(커리큘럼 JSON 최상위 freeSteps·freeSenseLevels, 없으면 2·1).
+  int get freeSteps => (_content?['freeSteps'] as num?)?.toInt() ?? 2;
+  int get freeSenseLevels => (_content?['freeSenseLevels'] as num?)?.toInt() ?? 1;
+
   /// 고를 개수(서버 pick, 없으면 3·5·10).
   List<int> pickSizes([String? lv]) {
     final l = [for (final x in (_stageMap(lv ?? state.level)?['pick'] as List? ?? const [])) if (x is num && x > 0) x.toInt()];

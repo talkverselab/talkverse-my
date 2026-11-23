@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+
+import '../services/curriculum_service.dart';
+import '../services/dialogue_service.dart';
 import 'account.dart';
 import 'purchase.dart';
 import '../screens/paywall_screen.dart';
@@ -7,7 +10,8 @@ import '../screens/paywall_screen.dart';
 /// 무료/유료 구분 — 한자 앱(hanja-app lib/data/entitlement.dart) 방식, 2026-11-02 · 새 가격표 2026-11-09(`talkverse/PRICING.md`).
 /// `premium` = Talkverse 계정 이용권(lang 'my' 또는 종합 'all', auth.talkverse.uk)
 ///   OR 이 기기에서 산·복원한 이용권(lang_my_1m·_3m·_1y·_life, all_1y·all_life — 구독은 기한 안).
-/// **출시 때는 잠금 없이 전부 무료**(사용자 2026-11-09) — 지금 잠근 콘텐츠가 없다. 무엇을 잠글지는 사용자 결정.
+/// 잠금(사용자 11-23 「1 2 모두 진행」, 범위 = `~/talkverse/PAYWALL_SPEC.md` §2 uk 정함): 무료 = 커리큘럼 1단계·회화 R0·R1·문법 1~2스텝·언어감각 1급·글자·단어,
+/// 유료 = 그 밖. 단계·한도 값은 커리큘럼 JSON(서버) 이 준다. 잠긴 곳은 숨기지 않고 자물쇠 → [showPaywall].
 class Entitlement {
   Entitlement._();
   static const lang = 'my';
@@ -24,6 +28,27 @@ class Entitlement {
   ];
 
   static bool get premium => Account.has(lang) || Account.has('all') || Purchase.owns(lang);
+
+  /// 시험용 — 이용권 있음으로 친다.
+  @visibleForTesting
+  static bool? testPremium;
+  static bool get _paid => testPremium ?? premium;
+
+  /// 회화 편(구간 R0·R1 무료).
+  static bool dialogueOpen(Dialogue d) => _paid || d.region == 'R0' || d.region == 'R1';
+  /// 커리큘럼 단계(서버 free, 없으면 1단계만).
+  static bool stageOpen(String lv) => _paid || CurriculumService.instance.stageFree(lv);
+  /// 문법 스텝 n(1부터) — freeSteps 까지 무료.
+  static bool grammarStepOpen(int n) => _paid || n <= CurriculumService.instance.freeSteps;
+  /// 언어감각 급 순서 i(1부터) — freeSenseLevels 까지 무료.
+  static bool senseLevelOpen(int i) => _paid || i <= CurriculumService.instance.freeSenseLevels;
+
+  /// 잠긴 곳을 눌렀을 때: 열려 있으면 true, 아니면 결제 화면을 띄우고 false.
+  static Future<bool> gate(BuildContext context, bool open) async {
+    if (open) return true;
+    await showPaywall(context);
+    return false;
+  }
 
   /// 이용권 고르기 + 구매·복원 시트.
   static Future<void> showPaywall(BuildContext context) => PaywallScreen.show(context);

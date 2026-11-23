@@ -1,3 +1,4 @@
+import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
 
 import '../core/pane.dart';
@@ -395,6 +396,9 @@ class _TodayMissionState extends State<_TodayMission> {
     final ratio = _total == 0 ? 0.0 : _learned / _total;
     return InkWell(
       onTap: () async {
+        final d = DialogueService.instance.byId(meta.id);
+        if (d != null && !await Entitlement.gate(context, Entitlement.dialogueOpen(d))) return;
+        if (!context.mounted) return;
         await openPane(context, (_) => EpisodeScreen(meta: meta));
         _load();
       },
