@@ -671,9 +671,5 @@
     ]
    ]
   }
- ],
- "review": {
-  "grok_rewrite": "data/review/rewrite/r2_love_b8_grok.md",
-  "final": "2026-11-09 Grok 재작성 반영 + Claude 검토"
- }
+ ]
 }

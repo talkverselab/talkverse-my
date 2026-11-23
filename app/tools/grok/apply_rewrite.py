@@ -7,6 +7,7 @@
 - 턴 수·화자 순서가 초안과 다르면 경고만 출력."""
 import glob, json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import worklog as WL  # noqa: E402 — 작업 기록은 로컬에만
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]; GIT = APP.parent
@@ -49,9 +50,10 @@ def main():
         src = GIT / f'data/review/rewrite/{eid}_grok.md'
         e = json.load(open(p, encoding='utf-8'))
         turns, expr = parse(src.read_text(encoding='utf-8'))
-        rv = e.get('review') or {}
+        rv = {}
         rv.update({'grok_rewrite': str(src.relative_to(GIT)), 'grok_rewrite_turns': turns, 'grok_expressions': expr})
-        e['review'] = rv
+        WL.update(e['id'], rv)  # 작업 기록은 로컬 worklog 에만(앱·서버 원고에 AI 이름 금지, 11-23)
+        e.pop('review', None)
         json.dump(e, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         warn = []
         if len(turns) != len(e['turns']): warn.append(f'턴 수 {len(turns)} ≠ 초안 {len(e["turns"])}')

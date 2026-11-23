@@ -72,7 +72,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   Text(tr('이용권 선택'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.tinta)),
                   const SizedBox(height: 10),
                   _row(Icons.check_circle, tr('앞으로 추가되는 회화·단어·표현도 추가 결제 없이')),
-                  _row(Icons.check_circle, tr('로그인하면 아이폰·아이패드·안드로이드 어디서나')),
+                  _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 휴대폰·태블릿 어디서나')),
                   _row(Icons.check_circle_outline, tr('지금 있는 회화·단어·글자와 발음은 모두 무료'), muted: true),
                   const SizedBox(height: 10),
                   Text(tr('미얀마어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.tintaLight)),
@@ -111,8 +111,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 8),
                   Text(
                     isIOS
-                        ? tr('구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → 미얀마어유니버스 → 구독 취소')
-                        : tr('구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → 미얀마어유니버스 → 해지'),
+                        ? tr('구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소')
+                        : tr('구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → Talkverse → 해지'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11.5, color: AppColors.tintaLight, height: 1.4),
                   ),
@@ -129,7 +129,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         : Text(t2('로그인됨 — 구매는 Talkverse 계정에 기록되어 다른 기기에서도 열립니다.', 'Signed in — the purchase is saved to your Talkverse account and opens on other devices.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.gualdaDeep)),
                   ),
                   Text(
-                    tr('결제는 App Store / Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.'),
+                    isIOS ? tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.') : tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11, color: AppColors.gualdaDeep, height: 1.4),
                   ),

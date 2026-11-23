@@ -420,9 +420,5 @@
     ]
    ]
   }
- ],
- "review": {
-  "grok_rewrite": "data/review/rewrite/r1_travel_b4_grok.md",
-  "final": "2026-11-09 Grok 재작성 반영 + Claude 검토"
- }
+ ]
 }

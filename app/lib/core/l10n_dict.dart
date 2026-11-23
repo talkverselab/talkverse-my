@@ -319,6 +319,13 @@ const Map<String, String> kDictEn = {
   '코스 시험 보기 ({0}% 이상 통과)': 'Take the course test (pass at {0}%)',
   '이 편들로 연습하고, 코스 시험에서 {0}% 이상이면 다음 코스로 넘어가요.': 'Practise these dialogues; score {0}% or more on the course test to move on.',
   '레벨에서 다이얼로그를 골라 연습 · {0}% 넘으면 다음 코스': 'Pick dialogues at your level · {0}% moves you on',
+  // 심사 점검(11-23)
+  '구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소': 'To cancel: iPhone Settings → your name (Apple ID) → Subscriptions → Talkverse → Cancel Subscription',
+  '구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → Talkverse → 해지': 'To cancel: Google Play → Profile → Payments & subscriptions → Subscriptions → Talkverse → Cancel',
+  '결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': 'Payments are processed by the App Store. Prices follow the store and may include tax. No hidden fees.',
+  '결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': 'Payments are processed by Google Play. Prices follow the store and may include tax. No hidden fees.',
+  '로그인하면 아이폰·아이패드 어디서나': 'Sign in to use it on iPhone and iPad',
+  '로그인하면 휴대폰·태블릿 어디서나': 'Sign in to use it on any phone or tablet',
 };
 
 const Map<String, String> kDictJa = {
@@ -626,6 +633,13 @@ const Map<String, String> kDictJa = {
   '코스 시험 보기 ({0}% 이상 통과)': 'コーステスト（{0}%以上で合格）',
   '이 편들로 연습하고, 코스 시험에서 {0}% 이상이면 다음 코스로 넘어가요.': 'この会話で練習し、コーステスト{0}%以上で次のコースへ。',
   '레벨에서 다이얼로그를 골라 연습 · {0}% 넘으면 다음 코스': 'レベルの会話を選んで練習 · {0}%で次のコースへ',
+  // 심사 점검(11-23)
+  '구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소': '解約: iPhone の設定 → ユーザ名（Apple ID）→ サブスクリプション → Talkverse → キャンセル',
+  '구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → Talkverse → 해지': '解約: Google Play → プロフィール → お支払いと定期購入 → 定期購入 → Talkverse → 解約',
+  '결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': '決済は App Store で行われます。表示価格はストア価格に従い、税込の場合があります。隠れた料金はありません。',
+  '결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': '決済は Google Play で行われます。表示価格はストア価格に従い、税込の場合があります。隠れた料金はありません。',
+  '로그인하면 아이폰·아이패드 어디서나': 'ログインすれば iPhone・iPad どこでも',
+  '로그인하면 휴대폰·태블릿 어디서나': 'ログインすればスマホ・タブレットのどこでも',
 };
 
 const Map<String, String> kDictZh = {
@@ -933,4 +947,11 @@ const Map<String, String> kDictZh = {
   '코스 시험 보기 ({0}% 이상 통과)': '参加课程考试（{0}%以上通过）',
   '이 편들로 연습하고, 코스 시험에서 {0}% 이상이면 다음 코스로 넘어가요.': '用这些对话练习，课程考试{0}%以上即进入下一课程。',
   '레벨에서 다이얼로그를 골라 연습 · {0}% 넘으면 다음 코스': '在级别中选对话练习 · {0}%进入下一课程',
+  // 심사 점검(11-23)
+  '구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소': '取消订阅：iPhone 设置 → 你的名字（Apple ID）→ 订阅 → Talkverse → 取消订阅',
+  '구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → Talkverse → 해지': '取消订阅：Google Play → 个人资料 → 付款和订阅 → 订阅 → Talkverse → 取消',
+  '결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': '付款由 App Store 处理。显示价格以商店为准，可能含税。无隐藏费用。',
+  '결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.': '付款由 Google Play 处理。显示价格以商店为准，可能含税。无隐藏费用。',
+  '로그인하면 아이폰·아이패드 어디서나': '登录后可在 iPhone・iPad 上使用',
+  '로그인하면 휴대폰·태블릿 어디서나': '登录后可在任何手机和平板上使用',
 };

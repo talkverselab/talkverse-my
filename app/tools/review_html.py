@@ -6,6 +6,7 @@
 만든 뒤 uk 세션에 「REVIEW_my 갱신」 한 줄 → https://talkverse.uk/talkverse/review/my/ 에 재배포."""
 import json, sys, html, datetime, glob, urllib.request
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import worklog as WL  # noqa: E402
 APP = Path(__file__).resolve().parent.parent
 args = sys.argv[1:]
 out = Path(args[0]) if args else APP.parent / 'data/review/REVIEW_my.html'
@@ -102,7 +103,7 @@ for e in eps:
                      f"{('<div class=nt>' + html.escape(t['note']) + '</div>') if t.get('note') else ''}{play(e['id'], t['num'])}"
                      f"<div class=rv><textarea data-k='{key}' placeholder='이 턴 리뷰…'></textarea><button onclick=\"sv(this)\">저장</button></div><div class=rs data-s='{key}'></div></div>")
     if e.get('review', {}).get('final'):
-        parts.append(f"<div class=meta>최종: {html.escape(e['review']['final'])}</div>")
+        parts.append(f"<div class=meta>최종: {html.escape(WL.get(e['id']).get('final', ''))}</div>")
 parts.append("""<script>
 const API='https://talkverse.uk/api/review/my';  // uk 세션이 여는 저장 API(POST {key,text,at} / GET → {key:{text,at}})
 const LS='review_my_v1';

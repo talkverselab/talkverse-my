@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'custom_script_screen.dart' show kCustomScriptLive;
 import '../core/prefs.dart';
 
 import 'about_screen.dart';
@@ -272,6 +273,8 @@ class _AccountSection extends StatelessWidget {
                   subtitle: t2('모든 기기에서 계정과 로그인 정보를 지웁니다', 'Erase your account and sign-in on every device'),
                   onTap: () => _confirmDelete(context)),
             ],
+            // 심사(uk 점검 11-23): 이용권이 여는 것은 맞춤 회화(숨김) 하나뿐 — 꺼져 있으면 이용권·구매 복원 입구도 숨김(코드는 남김, 애플 2.1).
+            if (kCustomScriptLive) ...[
             _SettingItem(
                 icon: Icons.workspace_premium_outlined,
                 title: tr('이용권'),
@@ -282,6 +285,7 @@ class _AccountSection extends StatelessWidget {
                 title: t2('구매 복원', 'Restore purchases'),
                 subtitle: t2('이전에 산 이용권을 이 기기에서 다시 엽니다', 'Unlock a pass you bought before'),
                 onTap: () => Purchase.restore()),
+            ],
           ]),
         ),
       );

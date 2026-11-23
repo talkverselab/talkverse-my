@@ -15,6 +15,7 @@
 import glob
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,9 @@ def write_base(rev, files):
     BASE.write_text(json.dumps({'rev': rev, 'files': files}, ensure_ascii=False, indent=0, sort_keys=True) + '\n', encoding='utf-8')
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+
 def main():
     now = current()
     if '--init' in sys.argv:
@@ -73,6 +77,10 @@ def main():
         for p in ps:
             print(f'  {tag} {p}')
     print(f'기준 rev {base["rev"]} — 바뀜 {len(chg)} 새로 {len(add)} 빠짐 {len(rem)}')
+    if '--publish' in sys.argv:
+        import worklog  # 공개 원고에 AI 이름(작업 기록) 금지 — 심사 점검 uk 11-23
+        if not worklog.check():
+            sys.exit('올리지 않음 — 앱 원고에 AI 이름이 있음(python3 tools/worklog.py --strip 뒤 다시)')
     if '--publish' not in sys.argv or not (chg or add or rem):
         return
     if subprocess.run([sys.executable, str(ROOT / 'tools/turn_lock.py')], cwd=ROOT).returncode != 0:

@@ -12,7 +12,8 @@ HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]; GIT = APP.parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(APP / 'tools'))
 from apply_rewrite import parse  # noqa: E402
-import rewrite_request as RQ  # noqa: E402  GROK_ROUND=2 → <편id>_grok2.md
+import rewrite_request as RQ
+import worklog as WL  # noqa: E402 — 작업 기록은 로컬에만  # noqa: E402  GROK_ROUND=2 → <편id>_grok2.md
 from rd_my import read  # noqa: E402
 
 
@@ -34,9 +35,10 @@ def main():
         ex = [x.split(' / ')[0].strip() for x in ';'.join(expr).split(';') if x.strip()]
         if ex:
             e['expressions'] = ex
-        rv = e.get('review') or {}
+        rv = {}
         rv.update({'grok_rewrite': str(src.relative_to(GIT)), 'final': '2026-11-18 Grok 「빠른」 대사 그대로(뼈대 첨부, Claude 문장 없음)' if 'grok.md' in src.name else ('2026-11-19 Grok 「빠른」 2차(Gemini 3.1 Pro 검수 반영) 대사 그대로' if 'grok2.md' in src.name else f'2026-11-23 Grok 「빠른」 {RQ.ROUND}차(Gemini 심층 분석 검수 반영) 대사 그대로')})
-        e['review'] = rv
+        WL.update(e['id'], rv)  # 작업 기록은 로컬 worklog 에만(앱·서버 원고에 AI 이름 금지, 11-23)
+        e.pop('review', None)
         json.dump(e, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('OK', eid, len(turns), '턴')
     sys.exit(1 if bad else 0)
