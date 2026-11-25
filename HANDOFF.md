@@ -7,7 +7,7 @@
 | 항목 | 상태 |
 |---|---|
 | 앱 | `~/talkverse/my`(git 루트, GitHub `talkverselab/talkverse-my` **비공개**·Actions 꺼 둠) / Flutter `app/`, 패키지 `burmese_universe` 「미얀마어유니버스」, ID `com.talkverse.my`, 팀 QP8QRMA9CC |
-| Android | **빌드 10** https://apps.talkverse.uk/JoLGd/517 (11-19: 서버 원고 받기·언어감각 L1~L10·외국어 단어·R3 14편 Grok·메모 정리) · 빌드 9 /412 · PC `D:\OneDrive\app project\burmese_universe\` |
+| Android | **빌드 13** https://apps.talkverse.uk/JoLGd/695 (11-25: 성조연습) · **빌드 10** https://apps.talkverse.uk/JoLGd/517 (11-19: 서버 원고 받기·언어감각 L1~L10·외국어 단어·R3 14편 Grok·메모 정리) · 빌드 9 /412 · PC `D:\OneDrive\app project\burmese_universe\` |
 | iOS | **TestFlight 2611192019**(빌드 10 과 같은 내용) · 이전 2611091158. Sign in with Apple 권한 들어감(2611082022 부터 — 포털 켬 + `ios_release.sh` 에 entitlements ad-hoc 서명 단계 추가) |
 | 서명 키 | alias `burmese`, SHA-1 `8b13253e…34a6`(PKCS12, 키 비번 = 스토어 비번) · Doppler `keys/prd` `SIGNKEY_TALKVERSE_MY_*` + `SIGNKEY_INDEX` · PC `D:\keys\talkverse-my\` · 커밋 금지 |
 | 학습자 | **알렉스 `အဲလက်စ်` 고정**(사용자 결정 11-07, {name} 자리표 없음, 1인칭·성별 끝말 안 씀 → 남녀 공용) |
@@ -71,3 +71,15 @@
 - **11-23 커리큘럼 §12(사용자 「커리큘럼 내용도 모두 DB 에서 · 5단계까지」, uk 경유)**: `assets/curriculum_my.json`(uk 기본값 ~/talkverse/curriculum/my.json — 1~3단계 70·50·30편, 150편 id 모두 앱과 일치) → 기기에 받아 둔 판 → 시작 때 `GET talkverse.uk/api/curriculum/my` rev 가 더 높으면 받음(Worker 배포 전엔 404 → 묶음). `CurriculumService.levels`=단계 '1'~'5'(편 0개 숨김, 앱에 없는 id 건너뜀), 옛 R 레벨은 R0·R1→1, R2→2… 로 옮김, JSON 못 쓰면 옛 회화 레벨. 덧붙임: 단계의 title·desc·pick·pass(시험 판정·문구)·daily(가볍게·보통·집중 새 편 수)도 JSON(없으면 기본). prep 은 my 에 없음. 테스트 +6(108 통과).
 - **11-23 문법 스텝 틀(사용자 「스텝 10까지 미리 만들고 DB 업데이트로」→「15까지」→「빌드 없이 늘거나 줄게」, uk 경유)**: `assets/data/grammar/steps.json`(스텝 번호·제목·순서·내용 파일, 지금 1~15) → `GrammarLesson.loadAll` 이 서버 원고 판(없으면 묶음)의 목록 그대로 그림, 내용 파일이 없거나 패턴이 비면 숨김(「준비 중」 없음). 언어감각도 빈 급 숨김. 내용 있는 스텝 1/15(lesson1). 새 스텝 = `lessonN.json` 쓰고 steps.json 에 줄 → `script_publish.py --publish`. 서버 rev 4(`4be8687`).
 - **11-22 23시대 Gemini 계속(사용자 「완료되더라도 제미나이 검수는 풀리면 계속」, uk 경유)**: 남은 검수 = R3 14편(11-18 Grok 이 새로 쓰고 11-19 2차까지 — 지금 대사는 Gemini 를 한 번도 안 거침, 옛 초안 검수 답은 `<편>_gemini_v1.md` 로 보관). 목록 `data/review/gemini_list_r3b.tsv`(14줄) → `GEMINI_CDP_PORT=<포트> /usr/bin/python3 app/tools/grok/gemini_batch.py data/review/gemini_list_r3b.tsv -j 1 --gap 60`. 이 세션 크롬(M4 9245 `~/chrome-grok-my`)엔 구글 로그인이 없고 쿠키 복사 금지 → uk 순서표(11-22): M4 9226(`~/chrome-grok-vi`) 공용, kk → hi → fa → **my(4번째)** → pl → hu, uk 가 차례를 알려 주면 `bash app/tools/grok/gemini_run_9226.sh`(다른 세션 탭 있으면 건너뜀, 내가 켠 크롬만 끔) → uk 에 「Gemini 끝 — 편 수·지적 수」. **11-23: 9226 로그아웃(쿠키 복사로는 안 됨) — uk 「9226 로그인 확인」 뒤에만**, 스크립트가 `gemini_login.py` 로 판정해 로그아웃이면 물러남(종료 6). 새 순서: kk → hi → fa → **my** → mn → vi → pl → hu. **11-23 04:11~04:30 완료: 14편 모두 첫 시도 OK(「심층 분석 4 Neon」), 줄 단위 지적 약 97개(편당 0~16) — 반영은 「재개」 뒤 Grok.** **11-23 09시대 「재개」(uk 1차): Grok 3차 14편 반영 완료** — `GROK_ROUND=3 bash app/tools/grok/rewrite_run.sh <편…>`(크롬 9245 켜고 끔, 한도면 멈춤 `GROK_STOP_ON_LIMIT`), 지적은 괄호 속 미얀마어 고칠 말까지 전달, `apply_paste.py`(감정 형식 2곳만 손봄: 「/ 반전」 꼬리·urgent→worried) → `space_my` → `add_lemmas`. r3_work_b5 는 미얀마어 줄에 한국어(그렇다·얼마나)·단어장 밖 낱말이 섞여 4·5차로 다시(GROK_EXTRA). 검사 오류 0, 언어감각 1문장 다시 뽑음, 감정 계획 다시. 바뀐 턴은 녹음 대사와 달라 앱이 기기 TTS — 다음 새벽 Azure 14편 다시 생성. 지적 반영은 「재개」 뒤(Grok).
+
+## 성조연습 (2026-11-25, 사용자 지시 — 중국어앱 것을 미얀마어에 맞게, 기준 문서 `~/talkverse/TONE_DRILL_PORT.md`)
+- 커밋 `9028d68` · Android **빌드 13**(Zealot /695, PC 백업 b13). iOS 단독 빌드는 멈춤 상태라 안 올림(통합 앱은 uk 몫 — 새 의존성 알림 보냄).
+- 메뉴: 학습 탭 「기초」 → 「성조연습」(`lib/screens/tone_drill_screen.dart`). 무료(자물쇠 없음).
+- 성조 4(낮은 l · 높은 h · 삐걱 c · 막힌 s) × 4 = **조합 16칸**, 2음절 낱말 160개(칸마다 4~12개 = 묶음 1~3개, 묶음 = 낱말 4 + 문장 1). 낱말 2 → 3 → 4개 → 문장.
+- 낱말 판정 = 포팅 문서 3절의 1번 길을 고쳐 씀: 본보기 음성 대신 **성조별 대표 모양**(`idealTone`)과 음절별로 모양 비교(`compareContours`) → 「참고 점수」. 음절 나누기는 모듈의 `splitSyllables`. 길이도 재서 삐걱·막힌을 길게 끌면 「더 짧게」, 낮은·높은을 너무 짧게 끊으면 「더 길게」. **목소리 질(조임·끊김)은 못 잰다 — 화면에 그렇게 적음.** 문장은 회화 녹음 곡선과 겹쳐 보기(`compareContoursWarped`).
+- 변조 안내는 뺌(미얀마어는 이어 말할 때 성조가 바뀌지 않음). 대신 첫 음절을 약하게 줄여 읽는 낱말(ဘုရား·ဖိနပ် …)·맨 자음 음절 낱말·말끝 조각은 자료에서 뺌(`tools/build_tone_drill.py` SKIP·DROP, 성조 규칙 `tools/my_tone.py`).
+- 저장: `Prefs`(my_ 접두) `pitch_coach_days_v1`·`pitch_coach_hz_v1`. 자료 `assets/data/tone_drill.json`(assetPath). 녹음 `record`(16kHz PCM, 기기 안에서만) + Android `RECORD_AUDIO` 추가.
+- 모듈 `app/packages/talkverse_pitch` = uk 원본 1ba2b2c 복사(고치지 말 것). 중국어 전용 채점(mandarin·word_match)은 안 씀.
+- 낱말 「듣기」: 서버 녹음 편 `tone_drill`(턴 = 낱말 번호 n) → 없으면 기기 TTS → 그것도 없으면 화면 안내. **낱말 녹음은 아직 없음 — 11-26 01:09 예약(세션 안 크론)으로 Azure 생성·올림.** 회화 대사를 다시 쓰면 `python3 tools/build_tone_drill.py` 를 다시 돌릴 것(테스트가 문장 = 지금 대사인지 묶어 둠).
+- **기기에서 확인 못 한 것**: 실제 목소리 녹음·채점·그래프(테스트는 합성 음높이로만). 마이크 권한 창, 아이폰 동작.
+
