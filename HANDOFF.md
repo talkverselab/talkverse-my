@@ -80,6 +80,6 @@
 - 변조 안내는 뺌(미얀마어는 이어 말할 때 성조가 바뀌지 않음). 대신 첫 음절을 약하게 줄여 읽는 낱말(ဘုရား·ဖိနပ် …)·맨 자음 음절 낱말·말끝 조각은 자료에서 뺌(`tools/build_tone_drill.py` SKIP·DROP, 성조 규칙 `tools/my_tone.py`).
 - 저장: `Prefs`(my_ 접두) `pitch_coach_days_v1`·`pitch_coach_hz_v1`. 자료 `assets/data/tone_drill.json`(assetPath). 녹음 `record`(16kHz PCM, 기기 안에서만) + Android `RECORD_AUDIO` 추가.
 - 모듈 `app/packages/talkverse_pitch` = uk 원본 1ba2b2c 복사(고치지 말 것). 중국어 전용 채점(mandarin·word_match)은 안 씀.
-- 낱말 「듣기」: 서버 녹음 편 `tone_drill`(턴 = 낱말 번호 n) → 없으면 기기 TTS → 그것도 없으면 화면 안내. **낱말 녹음은 아직 없음 — 11-26 01:09 예약(세션 안 크론)으로 Azure 생성·올림.** 회화 대사를 다시 쓰면 `python3 tools/build_tone_drill.py` 를 다시 돌릴 것(테스트가 문장 = 지금 대사인지 묶어 둠).
+- 낱말 「듣기」: 서버 녹음 편 `tone_drill`(턴 = 낱말 번호 n) → 없으면 기기 TTS → 그것도 없으면 화면 안내. **낱말 녹음은 아직 없음 — 11-26 01:09 예약은 취소함(11-24 밤 사용자 「음성작업 멈춰줘」가 걸려 있어, uk 알림). 사용자가 「성조연습 본보기 160개 Azure 로 만들어도 된다」고 하면 그때: 낱말마다 wav → 편 `tone_drill`·턴 n·m/f 두 줄로 R2·D1 올림(pack.py 방식), 새벽 01~07.** 회화 대사를 다시 쓰면 `python3 tools/build_tone_drill.py` 를 다시 돌릴 것(테스트가 문장 = 지금 대사인지 묶어 둠).
 - **기기에서 확인 못 한 것**: 실제 목소리 녹음·채점·그래프(테스트는 합성 음높이로만). 마이크 권한 창, 아이폰 동작.
 
