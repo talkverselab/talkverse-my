@@ -16,6 +16,7 @@ import 'episode_screen.dart';
 import 'gairaigo_screen.dart';
 import 'grammar_lesson_screen.dart';
 import 'letter_chart_screen.dart';
+import 'tone_drill_screen.dart';
 import 'profile_screen.dart';
 import 'sense_course_screen.dart';
 import 'sentence_flashcard_screen.dart';
@@ -175,6 +176,7 @@ class LearnScreen extends StatelessWidget {
     final sections = <(String, List<(String, String, IconData, Color, WidgetBuilder)>)>[
       (tr('기초'), [
         (tr('글자와 발음'), tr('자음 33 · 모음 부호 · 받침 · 성조 · 반모음'), Icons.record_voice_over_outlined, AppColors.er, (_) => const LetterChartScreen()),
+        (tr('성조연습'), tr('성조 조합 16 · 낱말 2 → 3 → 4개 → 문장 · 따라 말하기'), Icons.graphic_eq, AppColors.mar, (_) => const ToneDrillHubScreen()),
       ]),
       (tr('문법'), [
         (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),

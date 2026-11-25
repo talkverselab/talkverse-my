@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 네트워크(로그인·그림 내려받기). 앱 안 APK 업데이트는 2026-11-07 폐지 → 설치 패키지 권한 제거(2026-11-09) -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 성조연습·문장 말하기: 마이크(녹음은 기기 안에서만 분석) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="미얀마어유니버스"
         android:name="${applicationName}"

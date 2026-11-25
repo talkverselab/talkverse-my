@@ -35,6 +35,9 @@ dependencies:
   flutter_svg: ^2.0.10+1
   speech_to_text: ^7.4.0
   flutter_tts: ^4.2.0
+  record: ^6.2.1  # 성조연습 녹음(16kHz PCM, 기기 안에서만 분석) — 중국어앱과 같은 판
+  talkverse_pitch:   # 음높이 추적·곡선 비교 모듈(uk 담당 원본 ~/talkverse/talkverse-pitch 복사 — 여기서 고치지 말 것)
+    path: packages/talkverse_pitch
 
   # Drift (SQLite ORM)
   # 통합 앱(Talkverse)과 맞춤 — EMBED_GUIDE 7(2026-11-09). sqlite3_flutter_libs 는 drift_flutter 0.3 이 sqlite3 를 직접 묶어 뺐다(한국어앱과 같음).
@@ -61,6 +64,7 @@ flutter:
     - assets/data/version.json
     - assets/data/script_rev.json
     - assets/curriculum_my.json
+    - assets/data/tone_drill.json
     # 회화 편 파일 — 주제 폴더마다 적어야 번들에 들어간다(Flutter 는 하위 폴더를 재귀로 넣지 않음). 옛 dialogues/L1.json 은 폐기(2026-11-07).
     - assets/data/dialogues/R1/survival/
     - assets/data/dialogues/R1/friends/

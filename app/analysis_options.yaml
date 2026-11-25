@@ -10,6 +10,7 @@
 analyzer:
   exclude:
     - build/**
+    - packages/**  # 복사해 온 모듈(talkverse_pitch) — 원본은 uk 담당
     - android/**
     - ios/**
     - web/**

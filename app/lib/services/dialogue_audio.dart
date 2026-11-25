@@ -52,19 +52,24 @@ class DialogueAudio {
       }();
 
   /// 이 턴에 쓸 녹음(없거나 대사가 바뀌었으면 null).
-  Future<({String key, int ms, String text})?> line(String episodeId, DialogueTurn t) async {
+  Future<({String key, int ms, String text})?> line(String episodeId, DialogueTurn t) => lineOf(episodeId, t.num, t.tl);
+
+  /// 편·턴 번호·대사로 찾기 — 회화 턴이 아닌 녹음(성조연습 낱말 = 편 `tone_drill`)도 같은 목록에서 찾는다.
+  Future<({String key, int ms, String text})?> lineOf(String episodeId, int num, String tl) async {
     await _load();
-    final v = _index[episodeId]?[t.num];
+    final v = _index[episodeId]?[num];
     final l = v?[LearnerPrefs.gender.value == 'female' ? 'f' : 'm'] ?? v?['m'] ?? v?['f'];
     if (l == null) return null;
-    if (l.text.isNotEmpty && _norm(l.text) != _norm(t.tl)) return null;
+    if (l.text.isNotEmpty && _norm(l.text) != _norm(tl)) return null;
     return l;
   }
 
   /// 녹음을 끝까지 재생. 녹음이 없거나 실패하면 false(부르는 쪽이 TTS 로).
-  Future<bool> play(String episodeId, DialogueTurn t, {double rate = 1.0}) async {
+  Future<bool> play(String episodeId, DialogueTurn t, {double rate = 1.0}) => playOf(episodeId, t.num, t.tl, rate: rate);
+
+  Future<bool> playOf(String episodeId, int num, String tl, {double rate = 1.0}) async {
     final my = ++_gen;
-    final l = await line(episodeId, t);
+    final l = await lineOf(episodeId, num, tl);
     if (l == null || my != _gen) return false;
     try {
       await TtsService.instance.stop();
@@ -86,7 +91,7 @@ class DialogueAudio {
       }
       return true;
     } catch (e) {
-      debugPrint('DialogueAudio: 재생 실패 $episodeId/${t.num} $e');
+      debugPrint('DialogueAudio: 재생 실패 $episodeId/$num $e');
       return false;
     }
   }
