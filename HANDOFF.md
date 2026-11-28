@@ -2,6 +2,15 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## 2026-11-28 세션 닫음 (uk 전달 사용자 지시: 베트남어·일본어만 남기고 언어 세션 닫기)
+- **다시 열면 `~/talkverse/CHANGES.md` 를 가장 먼저 읽는다**(그 뒤 uk 공지는 거기에 있음) → 이 파일.
+- 하던 일: 없음. 마지막 작업 = 성조연습(빌드 13), 서버 원고 빠진 파일 1개 올림(153개 sha 일치).
+- 돌고 있는 작업: 없음(음성·그림·빌드·Grok·Gemini·예약 모두 0, 크롬 꺼짐).
+- 커밋 안 한 변경: `app/data/tts/audio_my.json`(커밋 금지 파일)·`app/.wrangler/`(wrangler 캐시)뿐. Package.resolved 잡음은 되돌림.
+- 멈춤 지시(풀리면 uk/사용자가 알림): Grok 전부 중지(11-26) · Gemini 베트남어만 · 단어 작업 베트남어만 · 대화 그림은 공개 65편만 · 음성 작업 멈춤(11-24).
+- 사용자에게 물을 것: ① 성조연습 낱말 160개 본보기 음성을 Azure 로 만들지(만들면 01~07시, 에피소드 `tone_drill`, 앱 다시 빌드 불필요) ② 성조연습 실기기 확인(녹음·채점·그래프·마이크 권한) ③ 원어민 표본 확인(성조연습 손으로 넣은 낱말 2개 လှည့်ကြည့်·ခွင့်ပြု 포함) ④ 회화 리뷰 `approved` ⑤ AI 회화 작성 메뉴 공개 여부.
+- 지울 후보: `~/tts_work/my_az/old_1123/`(11-24 이전 R3 14편 옛 wav).
+
 ## 상태 한눈에
 
 | 항목 | 상태 |
