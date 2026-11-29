@@ -2,14 +2,15 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
-## 2026-11-28 세션 닫음 (uk 전달 사용자 지시: 베트남어·일본어만 남기고 언어 세션 닫기)
-- **다시 열면 `~/talkverse/CHANGES.md` 를 가장 먼저 읽는다**(그 뒤 uk 공지는 거기에 있음) → 이 파일.
-- 하던 일: 없음. 마지막 작업 = 성조연습(빌드 13), 서버 원고 빠진 파일 1개 올림(153개 sha 일치).
-- 돌고 있는 작업: 없음(음성·그림·빌드·Grok·Gemini·예약 모두 0, 크롬 꺼짐).
-- 커밋 안 한 변경: `app/data/tts/audio_my.json`(커밋 금지 파일)·`app/.wrangler/`(wrangler 캐시)뿐. Package.resolved 잡음은 되돌림.
-- 멈춤 지시(풀리면 uk/사용자가 알림): Grok 전부 중지(11-26) · Gemini 베트남어만 · 단어 작업 베트남어만 · 대화 그림은 공개 65편만 · 음성 작업 멈춤(11-24).
-- 사용자에게 물을 것: ① 성조연습 낱말 160개 본보기 음성을 Azure 로 만들지(만들면 01~07시, 에피소드 `tone_drill`, 앱 다시 빌드 불필요) ② 성조연습 실기기 확인(녹음·채점·그래프·마이크 권한) ③ 원어민 표본 확인(성조연습 손으로 넣은 낱말 2개 လှည့်ကြည့်·ခွင့်ပြု 포함) ④ 회화 리뷰 `approved` ⑤ AI 회화 작성 메뉴 공개 여부.
-- 지울 후보: `~/tts_work/my_az/old_1123/`(11-24 이전 R3 14편 옛 wav).
+## 2026-11-29 다시 열림 — 사용자 답(1 응 · 2 ok · 3 응 · 4 나중에 · 5 응) + 베트남어 기준(VI_STANDARD) 맞춤
+- 다시 열면 `~/talkverse/CHANGES.md` → `~/talkverse/VI_STANDARD.md` → 이 파일.
+- **VI_STANDARD 끝**(`05f5841`): §1 화면 R→L(절벽 R1~R3 → L0~L2, 회화 단계 R1~R3 → L1~L3, 단어창 구간 칩·단원 머리줄·소개 표 포함, 내부 키 그대로 — `DialogueService.stageLabel`·`cliffLabel`) · §2 언어감각 S1~S10(`senseLabel`, 순서·내용은 미얀마어 그대로라 영상 번호 변화 없음) · §3 무료 S5 까지(앱 묶음 `curriculum_my.json` freeSenseLevels 5·rev 4 > 서버 rev 3) · §4 열람 기록 v2(`lib/usage_log.dart` 복사, `lib/services/usage.dart`, 화면 ID `conv/<편>`·`sense/<회>`·`grammar/<스텝>`, 「내 정보」 열람률 칸, 결제 화면 「환불 심사 때 이용 기록이 스토어에 제공될 수 있습니다.」) · 화면 목록 `app/tool/usage_catalog.json` 171개(무료 81·유료 90, `tools/usage_catalog_my.py 14`) → uk 에 올려 달라고 알림 · §5 음성 해당 없음(미달 재생성 목록 없음).
+- **⑤ AI 회화 작성 메뉴 보임**(`kCustomScriptLive = true`). 레벨 R0 이름이 없어 화면이 멈추던 것 고침. ⚠ 미얀마어 작성기는 없음(uk 공용 작성기 예정, de 작성기만 있고 꺼짐) → 그전까지 요청은 「대기」로 남음. uk 에 작성기 요청함.
+- **① 성조연습 낱말 본보기 음성**: 도구 `app/tools/tts/tone_words.py`(`c465fa7`) — 11-30 01:07 이 세션 예약(CronCreate 36ad5c63, 세션이 닫히면 사라짐 → 다음 세션은 01~07시에 `doppler run -p keys -c prd -- python3 tools/tts/tone_words.py ~/tts_work/my_az --upload` 한 번). 앱 빌드 필요 없음.
+- **② 성조연습 실기기 확인** = 사용자 ok — 빌드 14 로 확인. **③ 원어민 표본** = `data/review/native_sample_my.csv`(회화 4편 43줄 + 성조연습 손으로 넣은 낱말 2개, O/X·고칠 말 칸) 사용자에게 보냄. 답이 오면 반영은 Grok 이 정지라 사용자에게 방법을 물을 것. **④ 회화 리뷰 승인** = 나중에.
+- **빌드 14**(Android) https://apps.talkverse.uk/JoLGd/785 · PC `burmese_universe-latest.apk`·`-b14.apk`(sha1 2bc68e8f…) · `app/build` 지움. 단독 iOS 는 멈춤이라 안 만듦.
+- 멈춤 지시 그대로: Grok 전부 중지 · Gemini 베트남어만 · 단어 작업 베트남어만 · 대화 그림 공개 65편만. 음성은 ① 만 사용자 허락.
+- 커밋 안 한 것: `app/data/tts/audio_my.json`(커밋 금지)·`app/.wrangler/`(캐시). 지울 후보: `~/tts_work/my_az/old_1123/`.
 
 ## 상태 한눈에
 
