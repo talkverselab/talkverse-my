@@ -184,14 +184,14 @@ class LearnScreen extends StatelessWidget {
       (tr('회화'), [
         (tr('토크버스 커리큘럼'), tr('레벨에서 회화를 골라 연습 · 복습 · 코스 시험'), Icons.school_outlined, AppColors.beni, (_) => const CurriculumScreen()),
         (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
-        // AI 회화 작성(일본어앱 맞춤 회화와 같은 화면, CURRICULUM_SPEC §11) — 작성기가 켜지고 사용자가 정할 때까지 숨김(kCustomScriptLive=false).
+        // AI 회화 작성(일본어앱 맞춤 회화와 같은 화면, CURRICULUM_SPEC §11) — 사용자 결정 11-29 로 보임(kCustomScriptLive=true).
         if (kCustomScriptLive)
           (tr('맞춤 회화 만들기'), tr('주제·상황·레벨 → 나만의 1편 · 첫 편 무료'), Icons.auto_awesome, AppColors.kinDeep, (_) => const CustomScriptScreen()),
         (tr('문장 말하기'), tr('한글 보고 미얀마어로'), Icons.mic_none, AppColors.rojo, (_) => const SpeakingPracticeScreen()),
         (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
       ]),
       (tr('단어'), [
-        (tr('절벽 단어'), 'R1~R3', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
+        (tr('절벽 단어'), 'L0~L2', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
         (tr('주제별 단어'), 'ဝေါဟာရ', Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
         (tr('단어 카드'), 'ကတ်', Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
       ]),
@@ -487,7 +487,7 @@ class _MenuGrid extends StatelessWidget {
         builder: (_) => TopicVocabScreen(
             title: tr('주제별 표현'),
             asset: 'assets/data/vocab/travel_expressions.json')),
-      _MenuItem(label: tr('절벽 단어'), sub: 'R1~R3', badge: 'F', color: AppColors.lusa,
+      _MenuItem(label: tr('절벽 단어'), sub: 'L0~L2', badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
       _MenuItem(label: tr('외국어 단어'), sub: tr('영어에서 온 말 · 퀴즈'), badge: 'En', color: AppColors.mar,
         builder: (_) => const GairaigoScreen()),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'services/usage.dart';
 import 'core/embed_env.dart';
 import 'core/l10n.dart';
 import 'core/theme.dart';
@@ -38,6 +39,7 @@ Future<void> embedInit({bool embedded = false}) async {
   await migrateLegacyFiles(); // 단독 앱만: 옛 DB 파일·그림 폴더 → my_ 접두 위치(한 번)
   appDb = AppDatabase();
   await SeedLoader(appDb).seedIfNeeded();
+  Usage.init().ignore(); // 화면 열람 기록(환불 규정의 열람률) — 실패해도 앱에는 영향 없음
   await KoReadingPrefs.load();
   await AppLangPrefs.load();
   await LearnerPrefs.load();

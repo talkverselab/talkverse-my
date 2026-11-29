@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../services/usage.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 
@@ -39,7 +40,7 @@ class EpisodeCatalog {
 
   static List<String> get levels => DialogueService.instance.regions;
 
-  static Map<String, String> get levelLabels => {for (final r in levels) r: '$r ${tr(DialogueService.levelKo[r] ?? r)}'};
+  static Map<String, String> get levelLabels => {for (final r in levels) r: '${DialogueService.stageLabel(r)} ${tr(DialogueService.levelKo[r] ?? r)}'};
 
   static EpisodeMeta _meta(Dialogue d) => EpisodeMeta(d.region, d.id, d.title, d.emoji, island: d.island);
 
@@ -76,6 +77,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
   @override
   void initState() {
     super.initState();
+    Usage.dialogue(widget.meta.id);
     _load();
   }
 
@@ -133,7 +135,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
-        title: Text('${widget.meta.level} · ${widget.meta.title}'),
+        title: Text('${DialogueService.stageLabel(widget.meta.level)} · ${widget.meta.title}'),
         actions: [
           IconButton(
             tooltip: tr('문장 카드로 연습'),

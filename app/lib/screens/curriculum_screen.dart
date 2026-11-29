@@ -1,4 +1,5 @@
 import '../data/entitlement.dart';
+import '../services/usage.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -129,7 +130,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
           if (!_loading && _st.level != null && !_levelPick)
             TextButton(
               onPressed: () => setState(() => _levelPick = true),
-              child: Text(_svc.usesStages ? tr(_svc.levelTitle(_st.level!)) : '${_st.level} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
+              child: Text(_svc.usesStages ? tr(_svc.levelTitle(_st.level!)) : '${DialogueService.stageLabel(_st.level!)} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
             ),
         ],
       ),
@@ -441,6 +442,12 @@ class _CurriculumPracticeScreenState extends State<CurriculumPracticeScreen> {
   bool _stop = false;
 
   Dialogue get d => widget.dialogue;
+
+  @override
+  void initState() {
+    super.initState();
+    Usage.dialogue(d.id);
+  }
 
   @override
   void dispose() {

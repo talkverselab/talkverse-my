@@ -1,4 +1,5 @@
 import '../data/entitlement.dart';
+import '../services/usage.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -19,6 +20,10 @@ import 'gairaigo_screen.dart';
 /// 영상은 아직 없다(일본어앱의 영상 칸은 넣지 않음).
 const _kDoneKey = 'sense_course_done';
 const _kRel = 'grammar/sense_course.json';
+
+
+/// 화면 이름: 언어감각 급은 S1~S10(S = 세션) — 커리큘럼 L 단계와 헷갈리지 않게(사용자 11-29, ~/talkverse/VI_STANDARD.md §2). 내부 id·영상 주소는 `L<n>` 그대로.
+String senseLabel(String id) => id.replaceFirst(RegExp(r'^L'), 'S');
 
 class SenseCourse {
   static Map<String, dynamic>? _cache;
@@ -118,7 +123,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
         child: Row(children: [
-          Expanded(child: Text('${lv['id']}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
+          Expanded(child: Text('${senseLabel(lv['id'] as String)}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
           if (!Entitlement.senseLevelOpen(SenseCourse.levelNo(d, lv))) const Icon(Icons.lock_outline, size: 18, color: AppColors.muted),
         ]),
       ));
@@ -207,6 +212,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
           _d = d;
           _all = SenseCourse.flat(d);
         });
+        if (widget.index < _all!.length) Usage.sense('${_all![widget.index].$2['id']}');
       }
     });
   }
@@ -247,7 +253,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${lv['id']} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('${senseLabel(lv['id'] as String)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
         actions: const [ReadingToggleAction()],
       ),
       body: ListView(

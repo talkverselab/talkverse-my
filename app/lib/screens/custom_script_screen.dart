@@ -225,7 +225,7 @@ class _Form extends StatelessWidget {
       SegmentedButton<String>(
         showSelectedIcon: false,
         style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact, textStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
-        segments: [for (final lv in CustomScriptService.levels) ButtonSegment(value: lv, label: Text(tr(DialogueService.levelKo[lv]!)))],
+        segments: [for (final lv in CustomScriptService.levels) ButtonSegment(value: lv, label: Text(tr(DialogueService.levelKo[lv] ?? DialogueService.stageLabel(lv))))],
         selected: {level},
         onSelectionChanged: (s) => onLevel(s.first),
       ),
@@ -367,8 +367,8 @@ class _Row extends StatelessWidget {
       );
 }
 
-/// 맞춤 회화 메뉴를 보일지 — 워커(launchd)를 켜는 것은 사용자 결정 대기(HANDOFF). 켜면 true 로.
-const bool kCustomScriptLive = false;
+/// 맞춤 회화 메뉴를 보일지 — 사용자 결정 2026-11-29 「응」으로 켬. 미얀마어 작성기는 uk 공용 작성기 몫(없으면 요청이 대기 상태로 남음).
+const bool kCustomScriptLive = true;
 
 /// 주제별 회화 홈 상단 진입 카드.
 class CustomScriptEntryCard extends StatelessWidget {

@@ -216,7 +216,13 @@ class DialogueService {
     'culture': '🎬',
     'work': '💼',
   };
-  static const levelKo = {'R1': '초급', 'R2': '중급', 'R3': '고급'};
+  static const levelKo = {'R0': '왕초보', 'R1': '초급', 'R2': '중급', 'R3': '고급'};
+
+  /// 화면 이름(사용자 11-29 「Level 약자로 통일」, ~/talkverse/VI_STANDARD.md §1): 회화 단계는 번호 그대로 R1→L1. 내부 키 R1·r1_·R1/ 는 그대로.
+  static String stageLabel(String r) => RegExp(r'^R\d+$').hasMatch(r) ? 'L${r.substring(1)}' : r;
+
+  /// 절벽 구간은 한 칸 내림 R1→L0 · R2→L1 · R3→L2(「R1은 R0로 R2는 R1으로」).
+  static String cliffLabel(String r) => RegExp(r'^R\d+$').hasMatch(r) ? 'L${int.parse(r.substring(1)) - 1}' : r;
 
   /// 화자 이름 → 목소리 성별. 고정 인물(`docs/CHARACTERS.md`) + 역할명(직원·기사·상인·스님 … 은 남자, 여성 낱말이 들어가면 여자).
   static const _nameGender = {'စုစု': 'female', 'မေ': 'female', 'ကိုကို': 'male', 'ဇော်': 'male'};

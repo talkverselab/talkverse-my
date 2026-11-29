@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/dialogue_service.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../core/theme.dart';
@@ -50,7 +51,7 @@ class WordSheet extends StatelessWidget {
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 _chip('#${w.rank}', AppColors.beni),
-                if ((w.region ?? '').isNotEmpty) _chip(w.region!, AppColors.ai),
+                if ((w.region ?? '').isNotEmpty) _chip(DialogueService.cliffLabel(w.region!), AppColors.ai),
                 if ((w.pos ?? '').isNotEmpty) _chip(w.pos!, AppColors.muted),
               ]),
               const SizedBox(height: 12),

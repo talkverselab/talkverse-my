@@ -1,4 +1,5 @@
 import '../data/entitlement.dart';
+import '../services/usage.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -125,6 +126,7 @@ class _GrammarHubScreenState extends State<GrammarHubScreen> {
                           ),
                           onTap: () async {
                             if (!await Entitlement.gate(context, Entitlement.grammarStepOpen(l.number)) || !context.mounted) return;
+                            Usage.grammar(l.number);
                             Navigator.push(context, MaterialPageRoute(builder: (_) => GrammarLessonScreen(lesson: l)));
                           },
                         ),

@@ -344,7 +344,7 @@ class CurriculumService {
       }
       return '$lv단계';
     }
-    return '$lv ${DialogueService.levelKo[lv] ?? ''}'.trim();
+    return '${DialogueService.stageLabel(lv)} ${DialogueService.levelKo[lv] ?? ''}'.trim();
   }
 
   Map? _stageMap(String? lv) {

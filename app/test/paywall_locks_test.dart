@@ -27,8 +27,8 @@ void main() {
     expect(Entitlement.stageOpen('3'), isFalse);
     expect(Entitlement.grammarStepOpen(2), isTrue);
     expect(Entitlement.grammarStepOpen(3), isFalse);
-    expect(Entitlement.senseLevelOpen(1), isTrue);
-    expect(Entitlement.senseLevelOpen(2), isFalse);
+    expect(Entitlement.senseLevelOpen(5), isTrue); // 무료 S1~S5(사용자 11-29)
+    expect(Entitlement.senseLevelOpen(6), isFalse);
     final r1 = DialogueService.instance.list(region: 'R1').first, r2 = DialogueService.instance.list(region: 'R2').first;
     expect(Entitlement.dialogueOpen(r1), isTrue);
     expect(Entitlement.dialogueOpen(r2), isFalse);

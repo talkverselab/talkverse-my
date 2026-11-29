@@ -1,4 +1,5 @@
 import '../data/entitlement.dart';
+import '../services/usage.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -213,6 +214,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
   void initState() {
     super.initState();
     DialogueService.instance.setLastOpened(d.id);
+    Usage.dialogue(d.id); // 잠긴 편은 gate 가 막아 여기까지 오지 않는다
   }
 
   @override

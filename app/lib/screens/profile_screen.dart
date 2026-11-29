@@ -11,6 +11,7 @@ import '../widgets/achievement_desk.dart';
 import '../widgets/reading_toggle.dart';
 import '../widgets/spanish_decor.dart';
 import '../widgets/legal_links.dart';
+import '../widgets/usage_rate_tile.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../data/account.dart';
@@ -84,7 +85,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        tr('초급 · R1'),
+                        tr('초급 · L1'),
                         style: TextStyle(
                           color: AppColors.gualdaBright,
                           fontSize: 13,
@@ -253,7 +254,8 @@ class _AccountSection extends StatelessWidget {
         valueListenable: Account.user,
         builder: (context, u, _) => ValueListenableBuilder<Map<String, int>>(
           valueListenable: Purchase.owned,
-          builder: (context, _, _) => _SettingsGroup(items: [
+          builder: (context, _, _) => Column(children: [
+          _SettingsGroup(items: [
             if (u == null)
               _SettingItem(
                   icon: Icons.account_circle_outlined,
@@ -282,6 +284,8 @@ class _AccountSection extends StatelessWidget {
                 title: t2('구매 복원', 'Restore purchases'),
                 subtitle: t2('이전에 산 이용권을 이 기기에서 다시 엽니다', 'Unlock a pass you bought before'),
                 onTap: () => Purchase.restore()),
+          ]),
+          if (u != null) const UsageRateTile(), // 유료 화면 열람률(환불 기준, 베트남어 기준 b333a09)
           ]),
         ),
       );

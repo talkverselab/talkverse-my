@@ -10,7 +10,7 @@ import '../screens/paywall_screen.dart';
 /// 무료/유료 구분 — 한자 앱(hanja-app lib/data/entitlement.dart) 방식, 2026-11-02 · 새 가격표 2026-11-09(`talkverse/PRICING.md`).
 /// `premium` = Talkverse 계정 이용권(lang 'my' 또는 종합 'all', auth.talkverse.uk)
 ///   OR 이 기기에서 산·복원한 이용권(lang_my_1m·_3m·_1y·_life, all_1y·all_life — 구독은 기한 안).
-/// 잠금(사용자 11-23 「1 2 모두 진행」, 범위 = `~/talkverse/PAYWALL_SPEC.md` §2 uk 정함): 무료 = 커리큘럼 1단계·회화 R0·R1·문법 1~2스텝·언어감각 1급·글자·단어,
+/// 잠금(사용자 11-23 「1 2 모두 진행」, 범위 = `~/talkverse/PAYWALL_SPEC.md` §2 uk 정함): 무료 = 커리큘럼 1단계·회화 R0·R1·문법 1~2스텝·언어감각 S1~S5(서버 freeSenseLevels = 5, 사용자 11-29 「무료는 s5까지 일단 통일」)·글자·단어,
 /// 유료 = 그 밖. 단계·한도 값은 커리큘럼 JSON(서버) 이 준다. 잠긴 곳은 숨기지 않고 자물쇠 → [showPaywall].
 class Entitlement {
   Entitlement._();

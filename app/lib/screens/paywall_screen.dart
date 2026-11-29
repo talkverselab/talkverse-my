@@ -1,4 +1,5 @@
 import 'custom_script_screen.dart' show kCustomScriptLive;
+import '../services/usage.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -74,10 +75,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   _row(Icons.check_circle, tr('토크버스 커리큘럼 2단계 이상')),
                   _row(Icons.check_circle, tr('회화 2단계 이상 편(중급·고급)')),
                   _row(Icons.check_circle, tr('문법 3스텝 이후')),
-                  _row(Icons.check_circle, tr('언어감각 익히기 2급 이상')),
+                  _row(Icons.check_circle, tr('언어감각 익히기 S6 이상')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 휴대폰·태블릿 어디서나')),
-                  _row(Icons.check_circle_outline, tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 1급은 무료'), muted: true),
+                  _row(Icons.check_circle_outline, tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 S1~S5는 무료'), muted: true),
                   ValueListenableBuilder<String>(
                     valueListenable: Purchase.productsState,
                     builder: (c, ps, _) => ps != 'fail'
@@ -150,7 +151,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         : Text(t2('로그인됨 — 구매는 Talkverse 계정에 기록되어 다른 기기에서도 열립니다.', 'Signed in — the purchase is saved to your Talkverse account and opens on other devices.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.gualdaDeep)),
                   ),
                   Text(
-                    isIOS ? tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.') : tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.'),
+                    isIOS ? '${tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.')} ${tr(Usage.storeRefundLine)}' : '${tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.')} ${tr(Usage.storeRefundLine)}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11, color: AppColors.gualdaDeep, height: 1.4),
                   ),

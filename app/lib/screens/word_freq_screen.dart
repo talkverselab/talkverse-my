@@ -9,6 +9,7 @@ import '../core/platform.dart';
 import '../core/theme.dart';
 import '../services/art_service.dart';
 import '../services/content_sync.dart';
+import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import '../services/word_service.dart';
@@ -38,9 +39,9 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
 
   static Map<String, _Region> get _regions => {
         'ALL': _Region(tr('전체'), AppColors.sumi),
-        'R1': const _Region('R1 · 1-47', AppColors.beni),
-        'R2': const _Region('R2 · 48-60', AppColors.kinDeep),
-        'R3': const _Region('R3 · 61-122', AppColors.matcha),
+        'R1': const _Region('L0 · 1-47', AppColors.beni),
+        'R2': const _Region('L1 · 48-60', AppColors.kinDeep),
+        'R3': const _Region('L2 · 61-122', AppColors.matcha),
         'EXT': _Region(tr('보충'), AppColors.muted),
         'C': _Region(tr('회화'), AppColors.ai),
       };
@@ -48,7 +49,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
   static String _regionName(String key) => switch (key) {
         'EXT' => tr('보충'),
         'C' => tr('회화'),
-        _ => key,
+        _ => DialogueService.cliffLabel(key), // 화면 이름 R1→L0(내부 키 그대로)
       };
 
   @override
@@ -226,7 +227,7 @@ class _SegmentChip extends StatelessWidget {
       );
 }
 
-/// 한 단원 = 20어. 머리줄 「1단원 · #1-20 · R1」 + 네모 타일 격자.
+/// 한 단원 = 20어. 머리줄 「1단원 · #1-20 · L0」 + 네모 타일 격자.
 class _UnitBlock extends StatelessWidget {
   final int index;
   final List<WordEntry> words;
