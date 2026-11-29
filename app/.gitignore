@@ -6,3 +6,4 @@ android/app/signing-key.jks
 # Kotlin 컴파일러 세션 파일
 .kotlin/
 android/.kotlin/
+data/custom_scripts/

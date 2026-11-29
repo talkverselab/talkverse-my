@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 미얀마어 맞춤 회화 작성기(5분마다 1편) — ru·de 와 같은 꼴. 설치: cp 이 파일 ~/Library/LaunchAgents/com.talkverse.my.custom-script.plist && launchctl bootstrap gui/501 ~/Library/LaunchAgents/com.talkverse.my.custom-script.plist -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.talkverse.my.custom-script</string>
+<key>ProgramArguments</key><array>
+<string>/opt/homebrew/bin/doppler</string><string>run</string><string>-p</string><string>keys</string><string>-c</string><string>prd</string><string>--no-check-version</string><string>--</string>
+<string>/usr/bin/python3</string><string>/Users/talkverse/talkverse/my/app/tools/custom_script_worker.py</string></array>
+<key>WorkingDirectory</key><string>/Users/talkverse/talkverse/my/app</string>
+<key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/Users/talkverse/.local/bin:/Users/talkverse/bin</string><key>HOME</key><string>/Users/talkverse</string></dict>
+<key>StartInterval</key><integer>300</integer>
+<key>StandardOutPath</key><string>/Users/talkverse/logs/custom_script/my_worker.log</string>
+<key>StandardErrorPath</key><string>/Users/talkverse/logs/custom_script/my_worker.log</string>
+</dict></plist>
