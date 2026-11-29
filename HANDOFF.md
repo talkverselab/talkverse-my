@@ -10,7 +10,7 @@
 - **② 성조연습 실기기 확인** = 사용자 ok — 빌드 14 로 확인. **③ 원어민 표본** = `data/review/native_sample_my.csv`(회화 4편 43줄 + 성조연습 손으로 넣은 낱말 2개, O/X·고칠 말 칸) 사용자에게 보냄. 답이 오면 반영은 Grok 이 정지라 사용자에게 방법을 물을 것. **④ 회화 리뷰 승인** = 나중에.
 - **빌드 14**(Android) https://apps.talkverse.uk/JoLGd/785 · PC `burmese_universe-latest.apk`·`-b14.apk`(sha1 2bc68e8f…) · `app/build` 지움. 단독 iOS 는 멈춤이라 안 만듦.
 - 멈춤 지시 그대로: Grok 전부 중지 · Gemini 베트남어만 · 단어 작업 베트남어만 · 대화 그림 공개 65편만. 음성은 ① 만 사용자 허락.
-- 커밋 안 한 것: `app/data/tts/audio_my.json`(커밋 금지)·`app/.wrangler/`(캐시). 지울 후보: `~/tts_work/my_az/old_1123/`.
+- 커밋 안 한 것: `app/data/tts/audio_my.json`(커밋 금지). **11-29 임시 파일 정리(uk 전달 사용자 지시)**: `app/.dart_tool`·`android/.gradle`·`ios/Pods`·`.wrangler`·`__pycache__`·세션 scratchpad 지움 → 약 0.2GB(빌드 전 `flutter pub get`·iOS 는 `pod install` 다시). 남김: `~/tts_work/my_az/wav`(음성 조각 원본), `old_1123/`(옛 R3 조각 43MB — 지울 후보), `app/data/custom_scripts/`(작성기 작업물).
 
 ## 상태 한눈에
 
