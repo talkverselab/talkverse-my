@@ -2,6 +2,14 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## 2026-12-01 절벽구간 이름 다시 바꿈(uk 전달 사용자 지시) — `a311cff`
+- 절벽 R1·R2·R3 → 화면 **L0A·L0B·L1**(`DialogueService.kCliffNames`·`cliffLabel`, 소개·단어표·단어창·홈 메뉴·번역 4개 언어), 내부 키 그대로. 회화는 L1~L3(네 단계 안, 그대로). 화면 목록 변화 없음(171). 11-29 에 빠뜨린 홈 메뉴 「L1~L10 · 대화 외우기」 → S1~S10. analyze 0·테스트 117.
+- **회화 낱말 ↔ 구간 어긋남(레마 기준, 인물 이름 뺌, 구간 누적 낱말로 읽히는 비율)**: L1 회화 = L0A 44 · L0A+L0B 47 · L1까지 55 · 단어장 1,500 90% / L2 회화 44·48·57·92 / L3 회화 47·51·61·96. 회화를 옮기는 것은 사용자 확정 뒤.
+- 맞춤 회화 레벨 「왕초보」(R0)는 그대로 있음 — 「L0A·L0B 에는 회화 없음」과 맞출지 uk 에 물음.
+- 빌드 15(Android) https://apps.talkverse.uk/JoLGd/802 · PC `-latest`·`-b15`(sha1 cd3815ca… 대조 일치) · 빌드 산출물 지움(디스크 여유 20GB 대).
+- **성조연습 낱말 음성: 11-30 예약은 세션 재시작으로 사라져 안 만들어짐(서버 0줄) → 12-02 01:07 다시 예약(60237cad, 세션 닫히면 또 사라짐 — 아래 명령을 01~07시에).**
+- 맞춤 회화 작성기 launchd 는 계속 돎(「대기 없음」).
+
 ## 2026-11-29 다시 열림 — 사용자 답(1 응 · 2 ok · 3 응 · 4 나중에 · 5 응) + 베트남어 기준(VI_STANDARD) 맞춤
 - 다시 열면 `~/talkverse/CHANGES.md` → `~/talkverse/VI_STANDARD.md` → 이 파일.
 - **VI_STANDARD 끝**(`05f5841`): §1 화면 R→L(절벽 R1~R3 → L0~L2, 회화 단계 R1~R3 → L1~L3, 단어창 구간 칩·단원 머리줄·소개 표 포함, 내부 키 그대로 — `DialogueService.stageLabel`·`cliffLabel`) · §2 언어감각 S1~S10(`senseLabel`, 순서·내용은 미얀마어 그대로라 영상 번호 변화 없음) · §3 무료 S5 까지(앱 묶음 `curriculum_my.json` freeSenseLevels 5·rev 4 > 서버 rev 3) · §4 열람 기록 v2(`lib/usage_log.dart` 복사, `lib/services/usage.dart`, 화면 ID `conv/<편>`·`sense/<회>`·`grammar/<스텝>`, 「내 정보」 열람률 칸, 결제 화면 「환불 심사 때 이용 기록이 스토어에 제공될 수 있습니다.」) · 화면 목록 `app/tool/usage_catalog.json` 171개(무료 81·유료 90, `tools/usage_catalog_my.py 14`) → uk 에 올려 달라고 알림 · §5 음성 해당 없음(미달 재생성 목록 없음).
