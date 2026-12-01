@@ -56,7 +56,8 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.pumpWidget(const MaterialApp(home: SenseCourseScreen()));
-      await settle(t, find.text('L1  조사 익히기'));
+      await settle(t, find.text('S1  조사 익히기'));
+      expect(find.text('S1  조사 익히기'), findsOneWidget); // 화면 이름은 S, 내부 id 는 L
       expect(t.takeException(), isNull);
       expect(find.byKey(const ValueKey('sense-L1-talk')), findsOneWidget);
       expect(find.byKey(const ValueKey('sense-L1-ref')), findsOneWidget);
