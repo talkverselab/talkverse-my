@@ -15,6 +15,7 @@ import 'dialogue_screen.dart';
 import 'episode_screen.dart';
 import 'gairaigo_screen.dart';
 import 'grammar_lesson_screen.dart';
+import 'l0_course_screen.dart';
 import 'letter_chart_screen.dart';
 import 'tone_drill_screen.dart';
 import 'profile_screen.dart';
@@ -182,6 +183,7 @@ class LearnScreen extends StatelessWidget {
         (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
       ]),
       (tr('회화'), [
+        (tr('자주 쓰는 문장'), tr('L0 · 가장 많이 쓰는 문장 · 하루 20문장'), Icons.chat_bubble_outline, AppColors.lusa, (_) => const L0CourseScreen()),
         (tr('토크버스 커리큘럼'), tr('레벨에서 회화를 골라 연습 · 복습 · 코스 시험'), Icons.school_outlined, AppColors.beni, (_) => const CurriculumScreen()),
         (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
         // AI 회화 작성(일본어앱 맞춤 회화와 같은 화면, CURRICULUM_SPEC §11) — 사용자 결정 11-29 로 보임(kCustomScriptLive=true).
@@ -471,6 +473,8 @@ class _MenuGrid extends StatelessWidget {
     final items = <_MenuItem>[
       _MenuItem(label: tr('언어감각 익히기'), sub: tr('S1~S10 · 대화 외우기'), badge: '感', color: AppColors.ai,
         builder: (_) => const SenseCourseScreen()),
+      _MenuItem(label: tr('자주 쓰는 문장'), sub: tr('L0 · 하루 20문장'), badge: 'L0', color: AppColors.lusa,
+        builder: (_) => const L0CourseScreen()),
       _MenuItem(label: tr('회화'), sub: 'စကားပြော', badge: 'Ch', color: AppColors.beni,
         builder: (_) => const DialogueHomeScreen()),
       _MenuItem(label: tr('문장 말하기'), sub: tr('한글 보고 미얀마어로'), badge: '🎙', color: AppColors.rojo,

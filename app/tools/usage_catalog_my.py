@@ -4,6 +4,7 @@
 화면 ID·tier 는 앱과 같은 기준 — lib/services/usage.dart(ID) · lib/data/entitlement.dart(잠금).
   회화: conv/<편 id>. 무료 = 구간 R0·R1 또는 무료 커리큘럼 단계의 편(어디서 열든 화면 하나, 여는 가장 낮은 권한).
   언어감각: sense/<회 id>. 무료 = 내용 있는 급 순서로 freeSenseLevels(curriculum_my.json) 까지.
+  자주 쓰는 문장: l0/day<일차>(20문장씩). 무료.
   문법: grammar/<스텝 번호>(내용 파일이 있는 스텝만). 무료 = freeSteps 까지.
 회화·언어감각이 늘거나 잠금 범위가 바뀌면 다시 내보내고 uk 세션에 알린다(올리기는 uk)."""
 import glob, json, os, re, sys
@@ -25,6 +26,9 @@ for i, lv in enumerate(levels):
 for st in J('data/grammar/steps.json')['steps']:
     if os.path.exists(f"{A}/data/{st['file']}"):
         add(f"grammar/{st['step']}", 'free' if st['step'] <= cur.get('freeSteps', 2) else 'pro', st.get('title', ''))
+l0 = J('data/l0_sentences.json')
+for d in range(1, -(-len(l0['sentences']) // l0.get('perDay', 20)) + 1):
+    add(f'l0/day{d}', 'free', f'자주 쓰는 문장 {d}일차')
 ok = re.compile(r'^[\w./:#-]{1,120}$', re.A)
 bad = [p['page'] for p in pages if not ok.match(p['page'])]
 assert not bad, bad

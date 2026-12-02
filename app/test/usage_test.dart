@@ -19,6 +19,8 @@ void main() {
     expect(tier('sense/L5-talk'), 'free'); // 무료 S1~S5
     expect(tier('sense/L6-talk'), 'pro');
     expect(tier('grammar/1'), 'free');
+    expect(tier('l0/day1'), 'free'); // 자주 쓰는 문장은 무료
+    expect(tier('l0/day11'), 'free');
   });
 
   test('환불 문구·표기', () {

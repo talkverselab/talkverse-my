@@ -30,14 +30,24 @@ def words():
     return [out[k] for k in sorted(out)]
 
 
+def l0_sentences():
+    """L0 자주 쓰는 문장(assets/data/l0_sentences.json) — 편 `l0`, 턴 = 문장 번호 n. `--set l0` 로 고른다(사용자 12-02 「음성도 바로 반영」)."""
+    return json.load(open(ROOT / 'assets/data/l0_sentences.json', encoding='utf-8'))['sentences']
+
+
 def run(*a):
     subprocess.run(a, check=True, capture_output=True)
 
 
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
-    work = Path(a[0]).expanduser() / 'tone_drill'; work.mkdir(parents=True, exist_ok=True)
-    W = words(); print(len(W), '낱말', flush=True)
+    global EP
+    L0 = '--set' in sys.argv and sys.argv[sys.argv.index('--set') + 1] == 'l0'
+    a = [x for x in a if x != 'l0']
+    EP = 'l0' if L0 else 'tone_drill'
+    work = Path(a[0]).expanduser() / EP; work.mkdir(parents=True, exist_ok=True)
+    W = l0_sentences() if L0 else words(); print(len(W), '문장' if L0 else '낱말', flush=True)
+    RATE, LO, HI = ('-5%', 350, 9000) if L0 else ('-12%', 350, 3000)
     if '--dry' in sys.argv:
         for w in W[:5] + W[-2:]:
             print(w['n'], w['my'], w['rd'], w['ko'])
@@ -54,7 +64,7 @@ def main():
         w, g = job; spk, voice = VOICE[g]
         wav = work / f"{w['n']:03d}_{g}.wav"
         if not wav.exists() or wav.stat().st_size < 2000:
-            body = (f"<speak version='1.0' xml:lang='my-MM'><voice name='{voice}'><prosody rate='-12%'>"
+            body = (f"<speak version='1.0' xml:lang='my-MM'><voice name='{voice}'><prosody rate='{RATE}'>"
                     f"{escape(w['my'])}</prosody></voice></speak>")
             for k in range(6):          # 429(요청 잦음)면 쉬었다 다시 — 4개씩 한꺼번에 보내면 막힌다(12-02)
                 try:
@@ -78,7 +88,7 @@ def main():
     with ThreadPoolExecutor(1) as ex:
         rows = list(ex.map(one, jobs))
     # 길이 검사: 두 음절 낱말이 0.35초보다 짧거나 3초보다 길면 이상
-    bad = [f"{r['turn']}{r['voice']} {r['ms']}ms" for r in rows if not 350 <= r['ms'] <= 3000]
+    bad = [f"{r['turn']}{r['voice']} {r['ms']}ms" for r in rows if not LO <= r['ms'] <= HI]
     print(len(rows), '파일', '길이 이상', len(bad), bad[:10], flush=True)
     if bad:
         sys.exit('길이 이상 — 올리지 않음')
