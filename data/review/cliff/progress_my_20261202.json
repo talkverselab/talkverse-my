@@ -1,0 +1,1 @@
+{"counts": {"L3": 137, "L2": 13}, "plan": [{"level": "L0", "words": 45, "met": 45, "anywhere": 45, "l0only": 45}, {"level": "L1", "words": 142, "met": 54, "anywhere": 130, "l0only": 54}, {"level": "L2", "words": 479, "met": 97, "anywhere": 268, "l0only": 27}, {"level": "L3", "words": 243, "met": 88, "anywhere": 88, "l0only": 4}], "l0n": 211}
