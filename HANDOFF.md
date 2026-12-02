@@ -2,6 +2,11 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## 성조연습 낱말 본보기 음성 올림(12-03 01:40)
+- 낱말 160개 × 남·여 = 320줄, 편 `tone_drill`. 길이 이상 0, 합 250초. 서버 목록 3130 → 3450줄(다른 3130줄은 전과 같음 — 대조함). 파일 주소 `…/art/audio/my/tone_drill/<n 3자리>_<m|f>.mp4` 응답 200 확인.
+- 첫 실행은 R2 올리기에서 실패(wrangler 가 계정 셋 중 하나를 못 고름). **올릴 때 `CLOUDFLARE_ACCOUNT_ID` 를 talkverse-art 버킷이 있는 계정으로 줘야 한다**(`npx wrangler r2 bucket list` 로 확인). L0 문장 음성도 같은 방법.
+- 기기에서 성조연습 화면이 녹음으로 읽는지는 아직 확인하지 않음(빌드 17 그대로 — 앱은 목록을 받아 글자가 같으면 녹음을 씀).
+
 ## 음성학·조음 자료(문법 세션 알림 12-02) — 읽기만
 - 위치 `~/talkverse/grammar-anim/phon/`(안내 `data/README.md`). 미얀마어: `data/INVENTORY.md` 126행(음소 목록, 자동 추출·검수 전 — 쓰기 전에 직접 검수), `data/NOTES_언어별_조음_발성.md` 55행. 성조 자료(`TONE_성조와_후두.md`)에 미얀마어는 없음.
 - 입 단면 그림 `src/commons/sagittal_cc0/`(CC0, 앱에는 이 세트 우선). `articulation_named/` 는 출처 표시 필요. 쓸 때는 내 저장소로 복사. 아직 앱에 쓰지 않음.
