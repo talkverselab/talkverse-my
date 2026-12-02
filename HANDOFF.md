@@ -3,7 +3,7 @@
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
 ## 2026-12-02 성조연습 낱말 음성 — 아직 못 올림
-- 01:07 실행: Azure 가 429(요청 잦음)로 막아 wav 266/320 만 받고 멈춤(`~/tts_work/my_az/tone_drill/`, 서버에는 0줄 — 올리기 전에 멈춤). 도구를 한 번에 하나씩·429 재시도로 고침. 이어 돌리려던 때는 낮 12시라 도구가 거부(01~07시 원칙). **12-03 01:07 다시 예약(세션 닫히면 사라짐)** — 명령은 그대로 `doppler run … tone_words.py ~/tts_work/my_az --upload`(받은 wav 건너뜀).
+- 01:07 실행: Azure 가 429(요청 잦음)로 막아 wav 133/320 만 받고 멈춤(`~/tts_work/my_az/tone_drill/`, 서버에는 0줄 — 올리기 전에 멈춤). 도구를 한 번에 하나씩·429 재시도로 고침. 이어 돌리려던 때는 낮 12시라 도구가 거부(01~07시 원칙). **12-03 01:07 다시 예약(세션 닫히면 사라짐)** — 명령은 그대로 `doppler run … tone_words.py ~/tts_work/my_az --upload`(받은 wav 건너뜀).
 - 12-02 공지: 레벨의 뜻·회화 다시 쓰기는 소수언어(my 포함) 대기 — 사용자가 다시 정해 줄 때까지 회화 분류·새 회화·앱 변경 시작하지 않음. 절벽구간 값 L3 끝 909 는 그대로(uk 확인).
 
 ## 2026-12-01 사용자 결정(이 창): 「소수언어로 L3까지만 작성」
