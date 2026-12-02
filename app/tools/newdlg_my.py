@@ -128,5 +128,40 @@ def female(level):
     print(level, '여자판', sum(1 for e in PLAN[level] if os.path.exists(f'{ND}/{e["id"]}_f.json')))
 
 
+def fix(level, notes_file):
+    """Claude 검수 메모(<git>/data/review/newdlg/<notes_file> {id: 고칠 점})를 붙여 한 편씩 다시 쓰게 하는 요청문. 옛 답은 raw/<id>_v2.md 로."""
+    notes = json.load(open(f'{ND}/{notes_file}', encoding='utf-8')); refine(level, *notes.keys(), _notes=notes)
+
+
+def refine(level, *ids, _notes=None):
+    """낱말을 묶어 둔 옛 요청문으로 받은 편을 「자연스럽게 다듬어 달라」고 다시 보낼 요청문(한 편씩). 옛 답은 raw/<id>_v1.md 로 남긴다."""
+    lst = []
+    for e in PLAN[level]:
+        if ids and e['id'] not in ids: continue
+        d = load(e['id']); raw = f'{ND}/raw/{e["id"]}.md'
+        if not d: continue
+        bak = raw.replace('.md', '_v2.md' if _notes else '_v1.md')
+        if not os.path.exists(bak): os.rename(raw, bak)
+        n = TURNS[level]; draft = '\n'.join(f'{t["num"]} | {t["speaker"]} | {t["my"]} | {t["ko"]}' for t in d['turns'])
+        txt = f'''[my-{e["id"]}-다듬기] 한국인 학습자용 미얀마어 회화 한 편 다듬기 — 양곤 구어. 충분히 꼼꼼하게 봐 주세요.
+당신은 양곤 토박이 작가입니다. 아래 초안은 쉬운 낱말만 쓰도록 묶어 놓고 쓴 것이라 어색한 곳이 있습니다. **양곤 사람이 실제로 주고받을 법한 자연스러운 대화로 다시 써 주세요.** 낱말 제한은 이제 없습니다(어렵고 드문 낱말만 피하세요). 이미 자연스러운 줄은 그대로 두어도 됩니다.
+- 상황: {e["situation"]}
+- 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 **남자** 학습자), B = {e["who"]}. A 와 B 가 번갈아 정확히 {n}턴. {"짧은 채팅이라 한 턴은 1~2문장." if level == "L1" else "연애·썸 위주, 한 턴은 1~2문장, 설레는 한 줄이 한 번은 나오게(12세 이용가)."}
+- 남자 학습자판입니다: A 는 남자 화자의 말(정중할 때 ကျွန်တော်·ခင်ဗျာ, 친구 사이면 ငါ·မင်း). B 는 자기 성별에 맞게. **한 편 안에서 말투를 섞지 마세요** — 처음 만난 사이면 끝까지 정중하게, 친구면 끝까지 편하게. 낮춤말 နင် 은 아주 친한 사이에만.
+- 학습자의 출신 나라를 정하지 않습니다(「한국에서 왔어요」 같은 말 금지). 이름 자리표 금지 — 이름은 알렉스와 위에 적은 상대 이름.
+- 「랜덤 채팅방」·데이팅 앱 금지(모르는 사람과 만나는 곳은 언어교류 앱). 출처·작품·실존 상표 이름 금지.
+- 낱말 사이는 띄어 씁니다(조사·문말 표지도 띄움). 문장 끝은 ။ 교과서체·문어체·번역투 금지. 한국어 뜻은 미얀마어 말투와 같게(정중하면 존댓말, 친구면 반말).
+답은 아래 형식 **그대로**(설명·머리말 없이):
+제목 | (한국어 제목 14자 이내)
+1 | B | 미얀마어 | 한국어
+… {n}번까지
+
+{('검수에서 나온 고칠 점(꼭 반영): ' + _notes[e['id']] + chr(10) + chr(10)) if _notes else ''}초안:
+{draft}
+'''
+        open(f'{ND}/prompts/{e["id"]}_refine.txt', 'w', encoding='utf-8').write(txt); lst.append(f'../data/review/newdlg/prompts/{e["id"]}_refine.txt\t../data/review/newdlg/raw/{e["id"]}.md')
+    open(f'{ND}/list_refine_{level}.tsv', 'w').write('\n'.join(lst) + '\n'); print(level, '다듬기 보낼 편', len(lst))
+
+
 if __name__ == '__main__':
-    {'prompts': prompts, 'check': check, 'female': female}[sys.argv[1]](sys.argv[2])
+    {'prompts': prompts, 'check': check, 'female': female, 'refine': refine, 'fix': fix}[sys.argv[1]](*sys.argv[2:])
