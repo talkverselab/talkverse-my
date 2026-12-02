@@ -6,7 +6,7 @@ R2 `audio/my/tone_drill/<n 3자리>_<m|f>.mp4` + D1 `audio_lines`(편 tone_drill
   doppler run -p keys -c prd -- python3 tools/tts/tone_words.py <작업폴더> [--upload]   # 01~07시에만(음성 원칙)
   python3 tools/tts/tone_words.py <작업폴더> --dry                                   # 낱말 목록만
 낱말은 또렷하게 듣도록 조금 느리게(-12%) 읽는다. 키는 환경 변수로만 받는다."""
-import datetime, hashlib, json, os, subprocess, sys, tempfile
+import datetime, hashlib, json, os, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -56,7 +56,13 @@ def main():
         if not wav.exists() or wav.stat().st_size < 2000:
             body = (f"<speak version='1.0' xml:lang='my-MM'><voice name='{voice}'><prosody rate='-12%'>"
                     f"{escape(w['my'])}</prosody></voice></speak>")
-            wav.write_bytes(A.synth(body, key, region))
+            for k in range(6):          # 429(요청 잦음)면 쉬었다 다시 — 4개씩 한꺼번에 보내면 막힌다(12-02)
+                try:
+                    wav.write_bytes(A.synth(body, key, region)); break
+                except Exception:
+                    if k == 5: raise
+                    time.sleep(15 * (k + 1))
+            time.sleep(0.4)
         t = f"{tmp}/{w['n']:03d}_{g}.wav"; run('ffmpeg', '-y', '-i', str(wav), '-af', P.TRIM, '-ar', '24000', '-ac', '1', t)
         if os.path.getsize(t) < 1000:
             run('ffmpeg', '-y', '-i', str(wav), '-ar', '24000', '-ac', '1', t)
@@ -69,7 +75,7 @@ def main():
                     sha1=hashlib.sha1(open(f, 'rb').read()).hexdigest(), ms=ms, text=w['my'], reading='', rd=w['rd'], ko=w['ko'], f=f)
 
     jobs = [(w, g) for w in W for g in 'mf']
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(1) as ex:
         rows = list(ex.map(one, jobs))
     # 길이 검사: 두 음절 낱말이 0.35초보다 짧거나 3초보다 길면 이상
     bad = [f"{r['turn']}{r['voice']} {r['ms']}ms" for r in rows if not 350 <= r['ms'] <= 3000]
