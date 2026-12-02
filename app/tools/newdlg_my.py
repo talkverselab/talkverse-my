@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""새 회화(L1 20편×8턴 짧은 채팅 · L2 30편×12턴 연애 위주) — Gemini 가 쓰고 Claude 가 검수(사용자 2026-12-02 「새 회화는 제미나이가 쓰도록 하고 니가 검수해」).
+  python3 tools/newdlg_my.py prompts L1|L2     # 아직 통과하지 못한 편의 요청문을 <git>/data/review/newdlg/prompts/ 에 쓰고 목록(list_<레벨>.tsv)을 낸다
+  python3 tools/newdlg_my.py check  L1|L2      # raw/<id>.md(Gemini 답)를 읽어 편 JSON(<git>/data/review/newdlg/<id>.json)으로 바꾸고 낱말 기준을 잰다
+기준(베트남어 「남길 기준」과 같게): 그 레벨까지의 낱말 90% 이상 + 레벨 밖 낱말 4종 이하(인물 이름 제외) + 턴 수. 통과 못 하면 이유를 붙여 다시 요청한다.
+낱말 구간 = data/review/cliff/cliff_my_dict_20261201.json. 앱에는 아직 넣지 않는다(화면 변경은 uk 공지 뒤)."""
+import json, os, re, sys, unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rd_my, check_dialogues as CD
+APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.dirname(APP) + '/data/review'; ND = G + '/newdlg'
+N = lambda s: unicodedata.normalize('NFC', s.strip()).replace('့်', '့်')
+L = json.load(open(f'{G}/cliff/cliff_my_dict_20261201.json', encoding='utf-8')); W = L['words']; rank = {N(w[0]): i + 1 for i, w in enumerate(W)}
+E = [e for _, e in L['ends']]; END = {'L1': E[2], 'L2': E[3]}; START = {'L1': E[1] + 1, 'L2': E[2] + 1}
+NAMES = {N(x) for x in CD.NAMES}; KNOWN = set(rank); CD.NAMES = set()
+TURNS = {'L1': 8, 'L2': 12}
+PLAN = json.load(open(f'{ND}/plan.json', encoding='utf-8'))        # {L1:[{id,who,place,situation}], L2:[…]}
+
+
+def toks(my):
+    out = []
+    for t in re.sub('[။၊…?!,."“”]', ' ', my).split():
+        t = N(t)
+        if t in NAMES: continue
+        if t in rank: out.append((t, rank[t])); continue
+        s = CD.segment(t, KNOWN)
+        out += [(p, rank.get(p, 10 ** 9)) for p in s] if s else [(t, 10 ** 9)]
+    return out
+
+
+def load(i):
+    p = f'{ND}/{i}.json'
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
+
+
+def met(level):
+    """L0 문장 + 이미 통과한 새 회화(그 레벨까지)에서 만난 낱말 순위."""
+    r = {rank.get(N(t), 0) for s in json.load(open(f'{G}/l0/l0_my_draft.json', encoding='utf-8'))['sentences'] for t, _ in s['toks']}
+    for lv in ('L1', 'L2')[:('L1', 'L2').index(level) + 1]:
+        for e in PLAN[lv]:
+            d = load(e['id'])
+            if d and d.get('pass'): r |= {k for t in d['turns'] for _, k in toks(t['my'])}
+    return r
+
+
+def prompts(level):
+    m = met(level); todo = [W[k - 1] for k in range(START[level], END[level] + 1) if k not in m]
+    allow = ' '.join(w[0] for w in W[:END[level]])
+    lst = []
+    for e in PLAN[level]:
+        d = load(e['id'])
+        if d and d.get('pass'): continue
+        fb = ('\n앞에 쓴 판은 기준에 걸렸습니다 — ' + d['why'] + ' 이 점을 고쳐 처음부터 다시 써 주세요.\n') if d and d.get('why') else ''
+        n = TURNS[level]
+        form = '짧은 채팅(메신저·언어교류 앱·SNS 댓글·친구 문자). 한 턴은 짧게 1~2문장.' if level == 'L1' else '연애·썸 위주의 채팅 또는 대화. 한 턴은 1~2문장, 설레는 한 줄이 한 번은 나오게(수위 12세 이용가).'
+        txt = f'''[my-{e["id"]}] 한국인 학습자용 미얀마어 회화 한 편 — 양곤 구어. 충분히 꼼꼼하게 써 주세요.
+당신은 양곤 토박이 작가입니다. 아래 조건으로 회화 **한 편({n}턴)**을 새로 써 주세요.
+- 레벨 {level}: {form}
+- 상황: {e["situation"]}
+- 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 학습자), B = {e["who"]}. A 와 B 가 번갈아 말하고 정확히 {n}턴.
+- **낱말 제한이 가장 중요합니다.** 아래 「쓸 수 있는 낱말」 안에서만 쓰세요. 꼭 필요한 상황 낱말·고유명사만 예외로 최대 3개까지. 「쓸 수 있는 낱말」을 조사와 함께 자유롭게 겹쳐 써도 됩니다.
+- 아래 「먼저 넣을 낱말」 가운데 이 상황에 어울리는 것을 {"5~6" if level == "L1" else "8~9"}개 골라 자연스럽게 넣어 주세요(억지로 넣지 말고, 앞뒤가 맞는 대화가 먼저).
+- A(알렉스)의 대사에는 1인칭 ကျွန်တော်·ကျွန်မ 과 성별 끝말 ခင်ဗျာ·ဗျ·ရှင် 을 쓰지 않습니다(남녀 공용). B 는 써도 됩니다. 친구 사이면 ငါ·မင်း.
+- 낱말 사이는 띄어 씁니다(조사·문말 표지도 띄움, 예: မ သိ ဘူး။ / ဘာ လုပ် နေ လဲ။). 문장 끝은 ။
+- 교과서체·문어체(သည်·၏)·번역투 금지. 미얀마 사람이 실제로 보내는 말투로, 마지막 턴은 여운이나 웃음이 남게.
+- 출처·작품·실존 상표 이름 금지.{fb}
+답은 아래 형식 **그대로**(설명·머리말 없이):
+제목 | (한국어 제목 14자 이내)
+1 | B | 미얀마어 | 한국어
+2 | A | 미얀마어 | 한국어
+… {n}번까지
+
+먼저 넣을 낱말: {' '.join(w[0] for w in todo[:120])}
+
+쓸 수 있는 낱말: {allow}
+'''
+        p = f'{ND}/prompts/{e["id"]}.txt'; open(p, 'w', encoding='utf-8').write(txt); lst.append(f'../data/review/newdlg/prompts/{e["id"]}.txt\t../data/review/newdlg/raw/{e["id"]}.md')
+    open(f'{ND}/list_{level}.tsv', 'w').write('\n'.join(lst) + ('\n' if lst else '')); print(level, '보낼 편', len(lst), '남은 낱말', len(todo))
+
+
+def check(level):
+    ok = 0
+    for e in PLAN[level]:
+        raw = f'{ND}/raw/{e["id"]}.md'
+        if not os.path.exists(raw): continue
+        old = load(e['id'])
+        if old and old.get('pass') and os.path.getmtime(f'{ND}/{e["id"]}.json') >= os.path.getmtime(raw): ok += 1; continue
+        title, turns = '', []
+        for l in open(raw, encoding='utf-8'):
+            c = [x.strip() for x in l.strip().strip('|').split('|')]
+            if len(c) >= 2 and c[0] == '제목': title = c[1]
+            elif len(c) >= 4 and c[0].isdigit() and c[1] in ('A', 'B'): turns.append(dict(num=int(c[0]), speaker=c[1], my=N(c[2]), rd=rd_my.read(c[2]), ko=c[3]))
+        T = [x for t in turns for x in toks(t['my'])]; why = []
+        if len(turns) != TURNS[level]: why.append(f'턴 수가 {len(turns)}입니다({TURNS[level]}턴이어야 함).')
+        cov = round(100 * sum(r <= END[level] for _, r in T) / max(len(T), 1), 1); out = sorted({w for w, r in T if r > END[level]})
+        if cov < 90: why.append(f'허용 낱말 비율이 {cov}%입니다(90% 이상이어야 함).')
+        if len(out) > 4: why.append(f'허용 밖 낱말이 {len(out)}종입니다(4종 이하): {" ".join(out)}.')
+        for t in turns:
+            if t['speaker'] == 'A' and any(f in (t['my'] + '။').replace('ရှင်း', '◇') for f in CD.LEARNER_FORBIDDEN): why.append(f'{t["num"]}번 A 대사에 1인칭·성별 끝말이 있습니다.'); break
+        new = sorted({w for w, r in T if START[level] <= r <= END[level]})
+        d = dict(id=e['id'], level=level, title=title, situation=e['situation'], speakers={'A': 'အဲလက်စ်', 'B': e['who']}, turns=turns, cov=cov, out=out, zone_words=new, **{'pass': not why}, why=' '.join(why), writer='Gemini', status='draft')
+        json.dump(d, open(f'{ND}/{e["id"]}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        ok += not why; print(e['id'], '통과' if not why else '걸림', cov, len(out), len(new), title, '|', ' '.join(why)[:120])
+    m = met(level); z = range(START[level], END[level] + 1)
+    print(level, '통과', ok, '/', len(PLAN[level]), '· 그 레벨 낱말 만남', sum(k in m for k in z), '/', len(z))
+
+
+if __name__ == '__main__':
+    {'prompts': prompts, 'check': check}[sys.argv[1]](sys.argv[2])
