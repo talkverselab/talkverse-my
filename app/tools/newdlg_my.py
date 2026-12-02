@@ -175,5 +175,19 @@ def refine(level, *ids, _notes=None):
     open(f'{ND}/list_refine_{level}.tsv', 'w').write('\n'.join(lst) + '\n'); print(level, '다듬기 보낼 편', len(lst))
 
 
+def merge(*_):
+    """남자판·여자판을 편 id 아래 한 묶음으로 — <git>/data/review/newdlg/newdlg_all.json {편: [{id, level, title, situation, m:{speakers,turns}, f:{speakers,turns}, diff:[여자판에서 달라진 턴 번호]}]}. 앱에 넣을 때 이 파일에서 남·여 자산을 만든다."""
+    out = []
+    for lv in ('L1', 'L2'):
+        for e in PLAN[lv]:
+            m, f = load(e['id']), load(e['id'] + '_f')
+            if not m or not f: continue
+            pick = lambda d: {'speakers': d['speakers'], 'turns': [{k: t[k] for k in ('num', 'speaker', 'my', 'rd', 'ko')} for t in d['turns']]}
+            out.append(dict(id=e['id'], level=lv, title=m['title'], situation=e['situation'], m=pick(m), f=pick(f),
+                            diff=[a['num'] for a, b in zip(m['turns'], f['turns']) if a['my'].replace('အဲလက်စ်', 'စတယ်လာ') != b['my'] or a['ko'].replace('알렉스', '스텔라') != b['ko']]))
+    json.dump({'_meta': '새 회화 남자판(알렉스)·여자판(스텔라) 묶음 — tools/newdlg_my.py merge', 'episodes': out}, open(f'{ND}/newdlg_all.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('묶음', len(out), '편 · 여자판에서 달라진 줄', sum(len(x['diff']) for x in out))
+
+
 if __name__ == '__main__':
-    {'prompts': prompts, 'check': check, 'female': female, 'refine': refine, 'fix': fix}[sys.argv[1]](*sys.argv[2:])
+    {'prompts': prompts, 'check': check, 'female': female, 'refine': refine, 'fix': fix, 'merge': merge}[sys.argv[1]](*sys.argv[2:])
