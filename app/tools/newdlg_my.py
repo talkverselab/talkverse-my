@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""새 회화(L1 20편×8턴 짧은 채팅 · L2 30편×12턴 연애 위주) — Gemini 가 쓰고 Claude 가 검수(사용자 2026-12-02 「새 회화는 제미나이가 쓰도록 하고 니가 검수해」).
+"""새 회화(L1 20편×8턴 짧은 채팅 · L2 30편×12턴 연애 위주). **남자판·여자판 두 벌**(사용자 12-02): Gemini 가 남자 학습자판(알렉스)을 쓰면 Claude 가 검수하고 여자판(스텔라 စတယ်လာ)으로 바꿔 `<id>_f.json` 으로 따로 둔다 — — Gemini 가 쓰고 Claude 가 검수(사용자 2026-12-02 「새 회화는 제미나이가 쓰도록 하고 니가 검수해」).
   python3 tools/newdlg_my.py prompts L1|L2     # 아직 통과하지 못한 편의 요청문을 <git>/data/review/newdlg/prompts/ 에 쓰고 목록(list_<레벨>.tsv)을 낸다
   python3 tools/newdlg_my.py check  L1|L2      # raw/<id>.md(Gemini 답)를 읽어 편 JSON(<git>/data/review/newdlg/<id>.json)으로 바꾸고 낱말 기준을 잰다
 기준(베트남어 「남길 기준」과 같게): 그 레벨까지의 낱말 90% 이상 + 레벨 밖 낱말 4종 이하(인물 이름 제외) + 턴 수. 통과 못 하면 이유를 붙여 다시 요청한다.
@@ -11,7 +11,7 @@ APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.d
 N = lambda s: unicodedata.normalize('NFC', s.strip()).replace('့်', '့်')
 L = json.load(open(f'{G}/cliff/cliff_my_dict_20261201.json', encoding='utf-8')); W = L['words']; rank = {N(w[0]): i + 1 for i, w in enumerate(W)}
 E = [e for _, e in L['ends']]; END = {'L1': E[2], 'L2': E[3]}; START = {'L1': E[1] + 1, 'L2': E[2] + 1}
-NAMES = {N(x) for x in CD.NAMES}; KNOWN = set(rank); CD.NAMES = set()
+NAMES = {N(x) for x in CD.NAMES} | {N('စတယ်လာ')}; KNOWN = set(rank); CD.NAMES = set()
 TURNS = {'L1': 8, 'L2': 12}
 PLAN = json.load(open(f'{ND}/plan.json', encoding='utf-8'))        # {L1:[{id,who,place,situation}], L2:[…]}
 
@@ -56,12 +56,13 @@ def prompts(level):
 당신은 양곤 토박이 작가입니다. 아래 조건으로 회화 **한 편({n}턴)**을 새로 써 주세요.
 - 레벨 {level}: {form}
 - 상황: {e["situation"]}
-- 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 학습자), B = {e["who"]}. A 와 B 가 번갈아 말하고 정확히 {n}턴.
+- 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 **남자** 학습자), B = {e["who"]}. A 와 B 가 번갈아 말하고 정확히 {n}턴.
 - **낱말 제한이 가장 중요합니다.** 아래 「쓸 수 있는 낱말」 안에서만 쓰세요. 꼭 필요한 상황 낱말·고유명사만 예외로 최대 3개까지. 「쓸 수 있는 낱말」을 조사와 함께 자유롭게 겹쳐 써도 됩니다.
 - 아래 「먼저 넣을 낱말」 가운데 이 상황에 어울리는 것을 {"5~6" if level == "L1" else "8~9"}개 골라 자연스럽게 넣어 주세요(억지로 넣지 말고, 앞뒤가 맞는 대화가 먼저).
-- A(알렉스)의 대사에는 1인칭 ကျွန်တော်·ကျွန်မ 과 성별 끝말 ခင်ဗျာ·ဗျ·ရှင် 을 쓰지 않습니다(남녀 공용). B 는 써도 됩니다. 친구 사이면 ငါ·မင်း.
+- 이 편은 **남자 학습자판**입니다(여자판은 따로 만듭니다). A(알렉스)는 남자 화자의 말을 씁니다: 정중할 때 1인칭 ကျွန်တော်, 끝말 ခင်ဗျာ·ဗျ. 친구 사이면 ငါ·မင်း. B 는 자기 성별에 맞게(여자면 ကျွန်မ·ရှင်). **한 편 안에서 말투를 섞지 마세요** — 처음 만난 사이면 끝까지 정중하게(ပါ), 친구면 끝까지 편하게. 낮춤말 နင် 은 아주 친한 사이에만.
 - 낱말 사이는 띄어 씁니다(조사·문말 표지도 띄움, 예: မ သိ ဘူး။ / ဘာ လုပ် နေ လဲ။). 문장 끝은 ။
 - 교과서체·문어체(သည်·၏)·번역투 금지. 미얀마 사람이 실제로 보내는 말투로, 마지막 턴은 여운이나 웃음이 남게.
+- 이름 자리표({{name}}·[이름]·○○ 같은 것)를 쓰지 않습니다(사용자 12-02 「이름 그냥 정해서 진행해」). 학습자 이름은 항상 알렉스(အဲလက်စ်), 상대는 위에 적은 이름, 그 밖의 사람이 나오면 흔한 미얀마 이름을 직접 정해 쓰세요. 한국어 뜻에도 「알렉스」로 씁니다.
 - 출처·작품·실존 상표 이름 금지.{fb}
 답은 아래 형식 **그대로**(설명·머리말 없이):
 제목 | (한국어 제목 14자 이내)
@@ -94,8 +95,9 @@ def check(level):
         cov = round(100 * sum(r <= END[level] for _, r in T) / max(len(T), 1), 1); out = sorted({w for w, r in T if r > END[level]})
         if cov < 90: why.append(f'허용 낱말 비율이 {cov}%입니다(90% 이상이어야 함).')
         if len(out) > 4: why.append(f'허용 밖 낱말이 {len(out)}종입니다(4종 이하): {" ".join(out)}.')
-        for t in turns:
-            if t['speaker'] == 'A' and any(f in (t['my'] + '။').replace('ရှင်း', '◇') for f in CD.LEARNER_FORBIDDEN): why.append(f'{t["num"]}번 A 대사에 1인칭·성별 끝말이 있습니다.'); break
+        if any(re.search(r'\{|\}|\[이름|○○|name', t['my'] + t['ko']) for t in turns): why.append('이름 자리표가 남아 있습니다 — 이름을 직접 정해 쓰세요.')
+        for t in turns:   # 남자판: A 가 여자 말(ကျွန်မ·ရှင်)을 쓰면 안 된다
+            if t['speaker'] == 'A' and re.search(r'ကျွန်မ|(^| )ရှင်( |။|$)', t['my']): why.append(f'{t["num"]}번 A(남자) 대사에 여자 화자의 말이 있습니다.'); break
         new = sorted({w for w, r in T if START[level] <= r <= END[level]})
         d = dict(id=e['id'], level=level, title=title, situation=e['situation'], speakers={'A': 'အဲလက်စ်', 'B': e['who']}, turns=turns, cov=cov, out=out, zone_words=new, **{'pass': not why}, why=' '.join(why), writer='Gemini', status='draft')
         json.dump(d, open(f'{ND}/{e["id"]}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -104,5 +106,26 @@ def check(level):
     print(level, '통과', ok, '/', len(PLAN[level]), '· 그 레벨 낱말 만남', sum(k in m for k in z), '/', len(z))
 
 
+F_TOK = {'ကျွန်တော်': 'ကျွန်မ', 'ကျနော်': 'ကျွန်မ', 'ကျွန်တော့်': 'ကျွန်မ', 'ကျနော့်': 'ကျွန်မ', 'ခင်ဗျာ': 'ရှင်', 'ခင်ဗျ': 'ရှင်', 'ဗျာ': 'ရှင်', 'ဗျ': 'ရှင်', 'ခင်ဗျား': 'ရှင်'}   # A(학습자)가 하는 말: 남자 화자 → 여자 화자
+F_ADDR = {'အစ်ကို': 'အစ်မ', 'ကိုအဲလက်စ်': 'မစတယ်လာ', 'မောင်လေး': 'ညီမလေး', 'ညီလေး': 'ညီမလေး'}                # 남이 학습자를 부르는 말
+F_WATCH = re.compile('အစ်ကို|ကို အဲလက်စ်|မောင်|ညီ|ယောက်ျား|ကောင်လေး|သား|အဖေ|ဦး|남자|오빠|형|아들|그는|남친')   # 사람이 봐야 하는 줄
+
+
+def female(level):
+    """남자판(<id>.json, 통과·검수 끝난 편) → 여자판 <id>_f.json. 학습자 이름 스텔라(စတယ်လာ), A 의 남자 말을 여자 말로. 바뀐 줄·살펴볼 줄을 찍는다(Claude 가 읽고 확인)."""
+    for e in PLAN[level]:
+        d = load(e['id'])
+        if not d or not d.get('pass'): continue
+        f = json.loads(json.dumps(d)); f['id'] = e['id'] + '_f'; f['gender'] = 'f'; f['speakers']['A'] = 'စတယ်လာ'; f['writer'] = 'Gemini(남자판) → Claude(여자판)'
+        for t, o in zip(f['turns'], d['turns']):
+            w = t['my'].replace('အဲလက်စ်', 'စတယ်လာ').split(' ')
+            w = [F_TOK.get(x, x) if t['speaker'] == 'A' else x for x in w]   # 남이 학습자를 부르는 말(အစ်ကို 등)은 자동으로 바꾸지 않는다 — 「내 오빠」 같은 제3자일 수 있어 Claude 가 읽고 고친다(F_ADDR 는 참고표)
+            t['my'] = N(' '.join(w)); t['rd'] = rd_my.read(t['my']); t['ko'] = t['ko'].replace('알렉스', '스텔라')
+            if t['my'] != o['my'].replace('အဲလက်စ်', 'စတယ်လာ'): print(f"{f['id']}#{t['num']}{t['speaker']} 바뀜: {o['my']} → {t['my']}")
+            if F_WATCH.search(t['my'] + t['ko']): print(f"{f['id']}#{t['num']}{t['speaker']} 살펴볼 줄: {t['my']} | {t['ko']}")
+        json.dump(f, open(f'{ND}/{f["id"]}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(level, '여자판', sum(1 for e in PLAN[level] if os.path.exists(f'{ND}/{e["id"]}_f.json')))
+
+
 if __name__ == '__main__':
-    {'prompts': prompts, 'check': check}[sys.argv[1]](sys.argv[2])
+    {'prompts': prompts, 'check': check, 'female': female}[sys.argv[1]](sys.argv[2])
