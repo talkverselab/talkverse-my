@@ -53,14 +53,19 @@ def run(c):
         blank = blank + 1 if not busy and not cur and '/app/' in path else 0
         if blank >= 2:
             blank = 0; c.call('Page.reload'); time.sleep(6); continue
-        if cur and cur == last and not busy:
+        short = bool(os.environ.get('GEMINI_FREEFORM')) and sum(' | ' in x for x in cur.splitlines()) < 5   # 줄 형식 답이 아직 덜 나왔으면(생성 중 잠깐 멈춤) 더 기다린다
+        if short and cur and cur == last and not busy and '/app/' in path:   # 백그라운드 탭이라 화면이 덜 그려진 채 멈춘다 — 새로 고치면 끝까지 나온다(12-02)
+            stall = locals().get('stall', 0) + 1
+            if stall in (2, 6): c.call('Page.reload'); time.sleep(8); last = ''; continue
+        if cur and cur == last and not busy and not (short and k < 40):
             stable += 1
             if stable >= 2: break
         else: stable = 0
         last = cur
     if not last:
         return 'TIMEOUT %s q %s r %s' % (c.ev('location.pathname'), c.ev("document.querySelectorAll('user-query').length"), c.ev("document.querySelectorAll('model-response').length"))
-    if sum(m in last for m in '①②③④⑤') < 5:  # 검수 항목이 없는 답은 저장하지 않는다
+    # 검수 항목이 없는 답은 저장하지 않는다. 글쓰기·다시 쓰기 요청(답이 「번호 | … | …」 줄)은 GEMINI_FREEFORM=1 — ' | ' 가 든 줄이 5줄 이상이면 받는다(2026-12-02 L0 검수·새 회화).
+    if (sum(' | ' in x for x in last.splitlines()) < 5) if os.environ.get('GEMINI_FREEFORM') else sum(m in last for m in '①②③④⑤') < 5:
         return 'REFUSED ' + last.strip()[:60].replace('\n', ' ')
     os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
     open(dst, 'w', encoding='utf-8').write(f'<!-- Gemini 모델: {model} -->\n' + last.strip() + '\n')
