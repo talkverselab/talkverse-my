@@ -17,7 +17,7 @@ style = style.replace('family=Be+Vietnam+Pro:wght@400;600;800', 'family=Noto+San
 style = style.replace('.vi{font-family:var(--vi);font-weight:600;font-size:17px;line-height:1.3}', '.vi{font-family:var(--vi);font-weight:600;font-size:17px;line-height:1.75}')
 col = {'L0': 'c0', 'L0A': 'c0', 'L0B': 'c1', 'L1': 'c2', 'L2': 'c3', 'L3': 'c5', '밖': 'c4'}
 C = Counter(r['새 단계'] for r in CL); DOMS = ['여행', '생활', '연애', '친구·문화', '일·공부']; dom = Counter(r['도메인(임시)'] for r in CL if r['새 단계'] == 'L3')
-GOAL = {'L0': ('화자들이 가장 많이 쓰는 문장', '자주 쓰는 문장', None), 'L1': ('챗으로 갈 수 있는 교두보', '짧은 채팅(8턴)', 20), 'L2': ('친구를 만들 수 있는 교두보', '연애 위주의 긴 채팅·대화(12턴)', 30),
+GOAL = {'L0': ('화자들이 가장 많이 쓰는 문장', '자주 쓰는 문장', None), 'L1': ('챗으로 갈 수 있는 교두보', '짧은 채팅(8턴)', 20), 'L2': ('친구를 만들 수 있는 교두보', '연애 위주의 긴 채팅·대화(12턴)', 30),   # 편 수 = 남긴 옛 회화를 포함한 합계(사용자 12-02 kk 창, uk 정정)
         'L3': ('일상 회화 가능', '주제별 장면 회화(턴 수 제한 없음)', None)}
 PCT = 95; NL0 = L0['n']; LV = ['L0', 'L1', 'L2', 'L3']; pl = {p['level']: p for p in P['plan']}
 meter = lambda a, b, c: f'<div class="mt"><span class="{c}" style="width:{(a / b * 100 if b else 0):.0f}%"></span></div><span class="mv">{a}/{b} · {(a / b * 100 if b else 0):.0f}%</span>'
@@ -26,7 +26,7 @@ meter = lambda a, b, c: f'<div class="mt"><span class="{c}" style="width:{(a / b
 def drow(l):
     g = GOAL[l]
     if l == 'L0': return f'<tr><th><span class="dot c0"></span>L0</th><td class="tx">{g[0]}</td><td class="tx">{g[1]}</td><td>문장 {NL0}개</td><td class="m">—</td><td class="tx">기기 음성(녹음은 만드는 중)</td></tr>'
-    n = C.get(l, 0); goal = meter(0, g[2], col[l]) if g[2] else '—'
+    n = C.get(l, 0); goal = meter(0, g[2] - n, col[l]) if g[2] else '—'
     extra = '<span class="sub">' + ' · '.join(f'{d} {dom[d]}' for d in DOMS) + '</span>' if l == 'L3' else f'<span class="sub">옛 {n} · 새 0</span>'
     return f'<tr><th><span class="dot {col[l]}"></span>{l}</th><td class="tx">{g[0]}</td><td class="tx">{g[1]}</td><td>{n}편{extra}</td><td class="m">{goal}</td><td class="tx">{"녹음 " + str(n) + "편" if n else "—"}</td></tr>'
 
@@ -34,7 +34,7 @@ def drow(l):
 def wrow(l):
     w = pl[l]; goal = round(w['words'] * PCT / 100); left = max(goal - w['met'], 0); g = GOAL[l][2]
     now = f'문장 {NL0}개' if l == 'L0' else f'{C.get(l, 0)}편'
-    plan = now if l == 'L0' else (f'{C.get(l, 0) + g}편<span class="sub">옛 {C.get(l, 0)} + 새 {g}</span>' if g else f'{C.get(l, 0)}편<span class="sub">그대로</span>')
+    plan = now if l == 'L0' else (f'{g}편<span class="sub">옛 {C.get(l, 0)} + 새 {g - C.get(l, 0)}</span>' if g else f'{C.get(l, 0)}편<span class="sub">그대로</span>')
     return (f'<tr><th><span class="dot {col[l]}"></span>{l}</th><td>{now}</td><td>{plan}</td><td>{w["words"]:,}</td><td>0</td><td>{goal:,}</td>'
             f'<td class="m">{meter(w["met"], goal, col[l])}</td><td>{left:,}</td><td class="m">{meter(w["anywhere"], w["words"], col[l])}</td></tr>')
 
@@ -96,7 +96,7 @@ page = '<title>미얀마어 절벽구간과 진행률</title>\n' + re.sub(r'<tit
 <p class="mut">{now} 기준입니다. 절벽구간 네 단계(L0 1~{E[1]}위 · L1 ~{E[2]} · L2 ~{E[3]} · L3 ~{E[4]}위, 낱말 단위)로 회화와 낱말이 어디까지 됐는지 정리했고, 아래쪽에 구간을 끊은 방법과 그래프, 낱말 목록, L0 문장을 붙였습니다. 미얀마어는 소수 언어라 L3까지만 만듭니다. 회화는 {tot}편입니다.</p></header>
 <section><h2>레벨의 뜻과 회화 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th><th style="text-align:left">음성</th></tr></thead><tbody>{''.join(drow(l) for l in LV)}</tbody></table></div>
-<p class="mut" style="margin-top:10px">옛 회화 {tot}편은 장면을 먼저 정하고 쓴 것이라 대부분 L3에 두고 주제별로 나눴습니다. 그중 쓸 만한 편만 L1·L2에 남겼습니다. 그 레벨까지의 낱말을 90% 이상 알고 레벨 밖 낱말이 4종류 이하인 편입니다. L1에 남는 편은 없고 L2에 {C.get("L2", 0)}편이 남습니다. L1·L2의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다(L1 20편 · L2 30편). 새 회화는 아직 쓰기 시작하지 않았습니다. L3의 주제 묶음(여행·생활·연애·친구·문화·일·공부)은 임시 이름입니다.</p></section>
+<p class="mut" style="margin-top:10px">옛 회화 {tot}편은 장면을 먼저 정하고 쓴 것이라 대부분 L3에 두고 주제별로 나눴습니다. 그중 쓸 만한 편만 L1·L2에 남겼습니다. 그 레벨까지의 낱말을 90% 이상 알고 레벨 밖 낱말이 4종류 이하인 편입니다. L1에 남는 편은 없고 L2에 {C.get("L2", 0)}편이 남습니다. L1·L2의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 목표 편 수(L1 20편 · L2 30편)는 남긴 옛 회화를 포함한 합계라, 새로 쓸 회화는 L1 20편 · L2 {30 - C.get("L2", 0)}편입니다. 새 회화는 Gemini가 쓰고 Claude가 검수합니다. L3의 주제 묶음(여행·생활·연애·친구·문화·일·공부)은 임시 이름입니다.</p></section>
 <section><h2>레벨별 낱말 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th>회화 편 수(지금)</th><th>회화 편 수(예정)</th><th>학습 낱말</th><th>제외</th><th>목표(95%)</th><th style="text-align:left">그 레벨까지 배우면서 만나는 낱말 / 목표</th><th>더 넣을 낱말</th><th style="text-align:left">전체 회화 어디에든 나오는 낱말</th></tr></thead><tbody>{''.join(wrow(l) for l in LV)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">「그 레벨까지 배우면서 만나는 낱말」은 이런 뜻입니다. 예를 들어 L1 줄은, L0 문장과 L1 회화를 모두 공부한 사람이 L1 낱말 {pl["L1"]["words"]}개 가운데 실제로 한 번이라도 본 낱말 수입니다. 지금은 L1 회화가 없어 L0 문장에서 만난 낱말뿐입니다. 목표 칸은 다른 언어와 같은 95%로 계산해 두었지만, 미얀마어에도 95%를 목표로 둘지는 아직 정해지지 않았습니다. 오른쪽 칸은 레벨과 상관없이 앱의 어느 회화에든 나오는 낱말 수입니다. 가르치지 않을 낱말을 고르는 일(제외)은 아직 하지 않았습니다.</p></section>

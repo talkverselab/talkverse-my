@@ -4,7 +4,7 @@
 
 ## 2026-12-02 사용자 결정(이 창): Gemini 제한 풂 · 「새 회화는 제미나이가 쓰도록 하고 니가 검수해」
 - **Gemini 는 미얀마어에서 써도 됨**(「제한 풉니다」) — 내 크롬 9245(`~/chrome-grok-my`, 사용자가 구글 로그인함)로만, `-j 1 --gap 60`, 쓸 때만 켜고 끝나면 끔(터널은 연 pid 만 끔 — pid 파일 `/tmp/claude-501/my_tun9245.pid`). Grok 은 여전히 정지.
-- **새 회화 = Gemini 가 쓰고 Claude 가 검수**: L1 20편×8턴(짧은 채팅) · L2 30편×12턴(연애 위주). 도구 `app/tools/newdlg_my.py prompts|check L1|L2`, 계획 `data/review/newdlg/plan.json`(상황·상대 — Claude 가 정함), 요청문 `prompts/`, Gemini 답 `raw/<id>.md`, 편 `data/review/newdlg/<id>.json`(pass·why·cov). 통과 기준 = 그 레벨까지 낱말 90%↑ + 밖 낱말 4종 이하 + 턴 수 + A 대사에 1인칭·성별 끝말 없음. 걸리면 이유를 붙여 다시 요청. 그다음 Claude 가 읽어 뜻·자연스러움 검수. **앱에는 아직 안 넣음**(화면 변경은 uk 공지 뒤).
+- **새 회화 = Gemini 가 쓰고 Claude 가 검수**: 목표 L1 20편×8턴(짧은 채팅) · L2 30편×12턴(연애 위주)은 **남긴 옛 회화 포함 합계**(uk 정정 12-02, 사용자 kk 창 「옛 9 + 새 21」) → 새로 쓸 것 = L1 20편 · **L2 17편**(옛 13 남김). plan.json 의 L2 는 17편, 뺀 13편은 `L2_spare`. 도구 `app/tools/newdlg_my.py prompts|check L1|L2`, 계획 `data/review/newdlg/plan.json`(상황·상대 — Claude 가 정함), 요청문 `prompts/`, Gemini 답 `raw/<id>.md`, 편 `data/review/newdlg/<id>.json`(pass·why·cov). 통과 기준 = 그 레벨까지 낱말 90%↑ + 밖 낱말 4종 이하 + 턴 수 + A 대사에 1인칭·성별 끝말 없음. 걸리면 이유를 붙여 다시 요청. 그다음 Claude 가 읽어 뜻·자연스러움 검수. **앱에는 아직 안 넣음**(화면 변경은 uk 공지 뒤).
 - L0 문장 211개 Gemini 검수: 요청문·답 `data/review/l0/gemini/l0_<1~8>.*`(30문장씩 「전부 완성본으로 다시 써 달라」). 반영 = 원고 `l0_my_src.txt` 고침 → `build_l0.py` → 빌드. 음성 예약(12-03 01:37)은 반영 뒤 글자로 만들어짐.
 
 ## 2026-12-02 소수언어 회화 계획 확정(uk 전달 사용자 mn 창) — 합친 페이지 「미얀마어 절벽구간과 진행률」
