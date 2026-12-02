@@ -1,10 +1,10 @@
 #!/usr/bin/python3
 """Gemini 모델 선택기를 높은 모델(4 Argon → 3.1 Pro)로 돌린다. 한도 중이면 고르지 않는다.
-  GEMINI_CDP_PORT=9226 /usr/bin/python3 tools/grok/gemini_pick.py   출력: PICKED <모델> | LIMIT <문구> | NOBUTTON"""
+  GEMINI_CDP_PORT=9245 /usr/bin/python3 tools/grok/gemini_pick.py   출력: PICKED <모델> | LIMIT <문구> | NOBUTTON"""
 import json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import grok_cdp as g
 import websocket
-P = os.environ.get('GEMINI_CDP_PORT', '9226'); g.PORT = P; g.BASE = 'http://127.0.0.1:' + P
+P = os.environ.get('GEMINI_CDP_PORT', '9245'); g.PORT = P; g.BASE = 'http://127.0.0.1:' + P
 v = json.load(urllib.request.urlopen(g.BASE + '/json/version'))['webSocketDebuggerUrl']
 ws = websocket.create_connection(v.replace('localhost', '127.0.0.1'), timeout=30, suppress_origin=True)
 ws.send(json.dumps({'id': 1, 'method': 'Target.createTarget', 'params': {'url': 'https://gemini.google.com/app', 'background': True}}))
