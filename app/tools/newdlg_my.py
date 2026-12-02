@@ -2,7 +2,7 @@
 """새 회화(L1 20편×8턴 짧은 채팅 · L2 30편×12턴 연애 위주). **남자판·여자판 두 벌**(사용자 12-02): Gemini 가 남자 학습자판(알렉스)을 쓰면 Claude 가 검수하고 여자판(스텔라 စတယ်လာ)으로 바꿔 `<id>_f.json` 으로 따로 둔다 — — Gemini 가 쓰고 Claude 가 검수(사용자 2026-12-02 「새 회화는 제미나이가 쓰도록 하고 니가 검수해」).
   python3 tools/newdlg_my.py prompts L1|L2     # 아직 통과하지 못한 편의 요청문을 <git>/data/review/newdlg/prompts/ 에 쓰고 목록(list_<레벨>.tsv)을 낸다
   python3 tools/newdlg_my.py check  L1|L2      # raw/<id>.md(Gemini 답)를 읽어 편 JSON(<git>/data/review/newdlg/<id>.json)으로 바꾸고 낱말 기준을 잰다
-기준(베트남어 「남길 기준」과 같게): 그 레벨까지의 낱말 90% 이상 + 레벨 밖 낱말 4종 이하(인물 이름 제외) + 턴 수. 통과 못 하면 이유를 붙여 다시 요청한다.
+기준: 턴 수 · 남자판에 여자 말 없음 · 이름 자리표 없음. 낱말 폭(레벨 낱말 비율·밖 낱말)은 참고 값일 뿐 통과 조건이 아니다 — 자연스러움이 먼저(사용자 12-02). 자연스러움은 Claude 가 읽고 판단해 고칠 줄을 Gemini 에 다시 보낸다.
 낱말 구간 = data/review/cliff/cliff_my_dict_20261201.json. 앱에는 아직 넣지 않는다(화면 변경은 uk 공지 뒤)."""
 import json, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -57,7 +57,7 @@ def prompts(level):
 - 레벨 {level}: {form}
 - 상황: {e["situation"]}
 - 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 **남자** 학습자), B = {e["who"]}. A 와 B 가 번갈아 말하고 정확히 {n}턴.
-- **낱말 제한이 가장 중요합니다.** 아래 「쓸 수 있는 낱말」 안에서만 쓰세요. 꼭 필요한 상황 낱말·고유명사만 예외로 최대 3개까지. 「쓸 수 있는 낱말」을 조사와 함께 자유롭게 겹쳐 써도 됩니다.
+- **자연스러움이 가장 중요합니다.** 양곤 사람이 실제로 이렇게 말하겠다 싶은 대화여야 합니다. 아래 「쉬운 낱말」은 되도록 이 안에서 고르라는 참고일 뿐이고, 자연스러운 말에 필요하면 그 밖의 낱말을 써도 됩니다(어려운 낱말·드문 낱말만 피하세요).
 - 아래 「먼저 넣을 낱말」 가운데 이 상황에 어울리는 것을 {"5~6" if level == "L1" else "8~9"}개 골라 자연스럽게 넣어 주세요(억지로 넣지 말고, 앞뒤가 맞는 대화가 먼저).
 - 이 편은 **남자 학습자판**입니다(여자판은 따로 만듭니다). A(알렉스)는 남자 화자의 말을 씁니다: 정중할 때 1인칭 ကျွန်တော်, 끝말 ခင်ဗျာ·ဗျ. 친구 사이면 ငါ·မင်း. B 는 자기 성별에 맞게(여자면 ကျွန်မ·ရှင်). **한 편 안에서 말투를 섞지 마세요** — 처음 만난 사이면 끝까지 정중하게(ပါ), 친구면 끝까지 편하게. 낮춤말 နင် 은 아주 친한 사이에만.
 - 낱말 사이는 띄어 씁니다(조사·문말 표지도 띄움, 예: မ သိ ဘူး။ / ဘာ လုပ် နေ လဲ။). 문장 끝은 ။
@@ -72,7 +72,7 @@ def prompts(level):
 
 먼저 넣을 낱말: {' '.join(w[0] for w in todo[:120])}
 
-쓸 수 있는 낱말: {allow}
+쉬운 낱말(참고): {allow}
 '''
         p = f'{ND}/prompts/{e["id"]}.txt'; open(p, 'w', encoding='utf-8').write(txt); lst.append(f'../data/review/newdlg/prompts/{e["id"]}.txt\t../data/review/newdlg/raw/{e["id"]}.md')
     open(f'{ND}/list_{level}.tsv', 'w').write('\n'.join(lst) + ('\n' if lst else '')); print(level, '보낼 편', len(lst), '남은 낱말', len(todo))
@@ -93,8 +93,7 @@ def check(level):
         T = [x for t in turns for x in toks(t['my'])]; why = []
         if len(turns) != TURNS[level]: why.append(f'턴 수가 {len(turns)}입니다({TURNS[level]}턴이어야 함).')
         cov = round(100 * sum(r <= END[level] for _, r in T) / max(len(T), 1), 1); out = sorted({w for w, r in T if r > END[level]})
-        if cov < 90: why.append(f'허용 낱말 비율이 {cov}%입니다(90% 이상이어야 함).')
-        if len(out) > 4: why.append(f'허용 밖 낱말이 {len(out)}종입니다(4종 이하): {" ".join(out)}.')
+        # 낱말 폭은 통과 조건이 아니다(사용자 12-02 「레벨별 낱말폭을 벗어나는건 괜찮아 자연스러움이 더 중요해」) — cov·out 은 참고 값으로만 남긴다
         if any(re.search(r'\{|\}|\[이름|○○|name', t['my'] + t['ko']) for t in turns): why.append('이름 자리표가 남아 있습니다 — 이름을 직접 정해 쓰세요.')
         for t in turns:   # 남자판: A 가 여자 말(ကျွန်မ·ရှင်)을 쓰면 안 된다
             if t['speaker'] == 'A' and re.search(r'ကျွန်မ|(^| )ရှင်( |။|$)', t['my']): why.append(f'{t["num"]}번 A(남자) 대사에 여자 화자의 말이 있습니다.'); break

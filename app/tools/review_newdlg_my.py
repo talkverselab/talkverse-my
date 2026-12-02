@@ -47,13 +47,13 @@ textarea{font:inherit;font-size:13.5px;flex:1;min-width:0;min-height:38px;border
 <script>
 const E=__DATA__;let R={ok:{},notes:{}},ref=null,cur='got',saving=Promise.resolve();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const F=[['got','받은 편'],['L1','L1'],['L2','L2'],['pass','기준 통과'],['fail','기준에 걸림'],['todo','리뷰 안 한 편'],['all','전체']];
+const F=[['got','받은 편'],['L1','L1'],['L2','L2'],['pass','형식 통과'],['fail','형식에 걸림'],['todo','리뷰 안 한 편'],['all','전체']];
 const show=e=>cur==='all'||(cur==='got'&&e.turns.length)||(cur===e.lv&&e.turns.length)||(cur==='pass'&&e.ok)||(cur==='fail'&&e.turns.length&&!e.ok)||(cur==='todo'&&e.turns.length&&!R.ok[e.id]&&!R.notes[e.id]);
 function draw(){
  const got=E.filter(e=>e.turns.length);
- document.getElementById('sum').textContent=`받은 편 ${got.length}/${E.length} · 낱말 기준 통과 ${E.filter(e=>e.ok).length} · 좋아요 ${got.filter(e=>R.ok[e.id]).length} · 메모 ${got.filter(e=>R.notes[e.id]).length}`;
+ document.getElementById('sum').textContent=`받은 편 ${got.length}/${E.length} · 형식 통과 ${E.filter(e=>e.ok).length} · 좋아요 ${got.filter(e=>R.ok[e.id]).length} · 메모 ${got.filter(e=>R.notes[e.id]).length}`;
  document.getElementById('bar').innerHTML=F.map(f=>`<button id="f-${f[0]}" data-f="${f[0]}" aria-pressed="${cur===f[0]}">${f[1]}</button>`).join('');
- document.getElementById('list').innerHTML=E.filter(show).map(e=>`<section class="ep"><div class="hd"><span class="tag">${e.lv} · ${e.id}</span><b>${esc(e.t||'(아직 못 받음)')}</b>${e.turns.length?`<span class="tag ${e.ok?'ok':'no'}">${e.ok?'기준 통과':'기준에 걸림'}</span><span class="tag">레벨 낱말 ${e.cov}% · 밖 ${e.out.length}종 · 구간 낱말 ${e.zw}</span>`:''}</div>
+ document.getElementById('list').innerHTML=E.filter(show).map(e=>`<section class="ep"><div class="hd"><span class="tag">${e.lv} · ${e.id}</span><b>${esc(e.t||'(아직 못 받음)')}</b>${e.turns.length?`<span class="tag ${e.ok?'ok':'no'}">${e.ok?'형식 통과':'형식에 걸림'}</span><span class="tag">레벨 낱말 ${e.cov}% · 밖 ${e.out.length}종 · 구간 낱말 ${e.zw}</span>`:''}</div>
 <p class="mut">${esc(e.sit)} · 상대 ${esc(e.who)}</p>${e.why?`<p class="why">${esc(e.why)}</p>`:(e.out.length?`<p class="out">레벨 밖: ${esc(e.out.join(' · '))}</p>`:'')}
 <div class="tn">${e.turns.map((t,i)=>`<div class="t ${t[0]}"><i>${i+1} · ${t[0]==='A'?'알렉스':'상대'}</i><div class="m">${esc(t[1])}</div><div class="r">${esc(t[2])}</div><div class="k">${esc(t[3])}</div></div>`).join('')}</div>
 ${e.turns.length?`<div class="rv"><button id="ok-${e.id}" data-ok="${e.id}" aria-pressed="${!!R.ok[e.id]}">좋아요</button><textarea id="n-${e.id}" data-n="${e.id}" placeholder="고칠 점·메모">${esc(R.notes[e.id]||'')}</textarea></div>`:''}</section>`).join('')||'<p class="mut">해당하는 편이 없습니다.</p>';

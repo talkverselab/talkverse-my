@@ -91,8 +91,8 @@
   "အိမ်",
   "ဦး"
  ],
- "pass": false,
- "why": "허용 낱말 비율이 86.1%입니다(90% 이상이어야 함).",
+ "pass": true,
+ "why": "",
  "writer": "Gemini",
  "status": "draft"
 }
