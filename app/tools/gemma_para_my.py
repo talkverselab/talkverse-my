@@ -23,7 +23,12 @@ def ask(lines):
                 messages=[dict(role='system', content=SYS), dict(role='user', content='\n'.join(f"{x['n']}. {x['sp']}: {x['src']}  (meaning: {x['ko']})" for x in lines))])
     r = urllib.request.urlopen(urllib.request.Request(URL, json.dumps(body).encode(), {'Content-Type': 'application/json'}), timeout=1800)
     t = json.load(r)['message']['content']
-    return json.loads(re.search(r'\[.*\]', t, re.S).group(0))
+    try:
+        return json.loads(re.search(r'\[.*\]', t, re.S).group(0))
+    except Exception:   # 배열이 줄마다 따로 오거나 뒤에 군말이 붙은 답 — 줄 객체만 하나씩 건진다(12-03)
+        out = [json.loads(m) for m in re.findall(r'\{\s*"n"\s*:\s*\d+\s*,\s*"v"\s*:\s*\[[^\]]*\]\s*\}', t)]
+        if not out: raise
+        return out
 
 
 for i in sys.argv[1:]:
