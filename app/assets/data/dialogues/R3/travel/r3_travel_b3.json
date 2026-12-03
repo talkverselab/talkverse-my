@@ -1,6 +1,7 @@
 {
  "id": "r3_travel_b3",
  "region": "R3",
+ "free": true,
  "island": "travel",
  "kind": "long",
  "title": "마지막 가격이라는 말은 믿지 마",

@@ -1,6 +1,7 @@
 {
  "id": "r1_survival_s2",
  "region": "R1",
+ "free": true,
  "island": "survival",
  "kind": "survival",
  "title": "술레까지 얼마예요?",

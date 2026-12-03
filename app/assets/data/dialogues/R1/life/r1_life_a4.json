@@ -1,6 +1,7 @@
 {
  "id": "r1_life_a4",
  "region": "R1",
+ "free": true,
  "island": "life",
  "kind": "short",
  "title": "약사가 코코를 안다",

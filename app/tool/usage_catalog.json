@@ -1,5 +1,4 @@
 {
- "build": 16,
  "pages": [
   {
    "page": "conv/r1_culture_a1",
@@ -33,32 +32,32 @@
   },
   {
    "page": "conv/r1_culture_b1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 기쁘다와 슬프다"
   },
   {
    "page": "conv/r1_culture_b2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 용과 호랑이"
   },
   {
    "page": "conv/r1_culture_b3",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 스님, 밥 드셨어요?"
   },
   {
    "page": "conv/r1_culture_b4",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 차 리필 신호"
   },
   {
    "page": "conv/r1_culture_c1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 폰이 꺼졌는데"
   },
   {
    "page": "conv/r1_culture_c2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 같은 할머니를 두 번"
   },
   {
@@ -98,37 +97,37 @@
   },
   {
    "page": "conv/r1_friends_b2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 노래방에서 마이크를 놓지 않는다"
   },
   {
    "page": "conv/r1_friends_b3",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 밥은 세 번째 그릇"
   },
   {
    "page": "conv/r1_friends_b4",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 이건 간식이야"
   },
   {
    "page": "conv/r1_friends_b5",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 우산 밑에 자리 있어"
   },
   {
    "page": "conv/r1_friends_b6",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 움직이지 마, 매듭 매 줄게"
   },
   {
    "page": "conv/r1_friends_c1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 하트는 단톡방으로"
   },
   {
    "page": "conv/r1_friends_c2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 읽고 답이 없다"
   },
   {
@@ -168,37 +167,37 @@
   },
   {
    "page": "conv/r1_life_b2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 만과 십만은 열 배"
   },
   {
    "page": "conv/r1_life_b3",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 계란 열 판"
   },
   {
    "page": "conv/r1_life_b4",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 열 개가 서른 개로"
   },
   {
    "page": "conv/r1_life_b5",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 밤새 모힝가 영상"
   },
   {
    "page": "conv/r1_life_b6",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 코코의 가장 긴 말"
   },
   {
    "page": "conv/r1_life_c1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 저녁 메뉴 투표"
   },
   {
    "page": "conv/r1_life_c2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 케이크 상자가 비었다"
   },
   {
@@ -238,37 +237,37 @@
   },
   {
    "page": "conv/r1_love_b2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 타나카 누가 발라 줬어"
   },
   {
    "page": "conv/r1_love_b3",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 할 말 있는데"
   },
   {
    "page": "conv/r1_love_b4",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 길 건널 때"
   },
   {
    "page": "conv/r1_love_b5",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 길이 아니라"
   },
   {
    "page": "conv/r1_love_b6",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 폰 좀 빌려줘"
   },
   {
    "page": "conv/r1_love_c1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 읽고 답이 없다"
   },
   {
    "page": "conv/r1_love_c2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 잠이 안 와"
   },
   {
@@ -283,12 +282,12 @@
   },
   {
    "page": "conv/r1_survival_s3",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 잔돈 대신 망고"
   },
   {
    "page": "conv/r1_survival_s4",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 집이 아니라 화장실"
   },
   {
@@ -323,32 +322,32 @@
   },
   {
    "page": "conv/r1_travel_b1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 셔츠 네 겹"
   },
   {
    "page": "conv/r1_travel_b2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 롱지가 내려와"
   },
   {
    "page": "conv/r1_travel_b3",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 뒤 돌아봐"
   },
   {
    "page": "conv/r1_travel_b4",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 오천이요, 오만이요"
   },
   {
    "page": "conv/r1_travel_c1",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 쉐다곤 맨발"
   },
   {
    "page": "conv/r1_travel_c2",
-   "tier": "free",
+   "tier": "pro",
    "title": "L1 여긴 강 한가운데"
   },
   {
@@ -553,27 +552,27 @@
   },
   {
    "page": "conv/r2_travel_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "L2 옆자리가 코를 골 때"
   },
   {
    "page": "conv/r2_travel_b2",
-   "tier": "pro",
+   "tier": "free",
    "title": "L2 열기구 대신 소달구지"
   },
   {
    "page": "conv/r2_travel_b3",
-   "tier": "pro",
+   "tier": "free",
    "title": "L2 1만이라고 했을 뿐인데"
   },
   {
    "page": "conv/r2_travel_b4",
-   "tier": "pro",
+   "tier": "free",
    "title": "L2 도착하면 놓을게"
   },
   {
    "page": "conv/r2_travel_b5",
-   "tier": "pro",
+   "tier": "free",
    "title": "L2 뒤에서 잡으면 쉽다더니"
   },
   {
@@ -703,27 +702,27 @@
   },
   {
    "page": "conv/r3_travel_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "L3 비행기 대신 야간버스"
   },
   {
    "page": "conv/r3_travel_b2",
-   "tier": "pro",
+   "tier": "free",
    "title": "L3 길은 보지 말고 해를 봐"
   },
   {
    "page": "conv/r3_travel_b3",
-   "tier": "pro",
+   "tier": "free",
    "title": "L3 마지막 가격이라는 말은 믿지 마"
   },
   {
    "page": "conv/r3_travel_b4",
-   "tier": "pro",
+   "tier": "free",
    "title": "L3 여권은 손에 들고"
   },
   {
    "page": "conv/r3_travel_b5",
-   "tier": "pro",
+   "tier": "free",
    "title": "L3 말하면 너 웃을 거야"
   },
   {

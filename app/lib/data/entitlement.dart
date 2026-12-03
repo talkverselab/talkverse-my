@@ -34,8 +34,8 @@ class Entitlement {
   static bool? testPremium;
   static bool get _paid => testPremium ?? premium;
 
-  /// 회화 편(구간 R0·R1 무료).
-  static bool dialogueOpen(Dialogue d) => _paid || d.region == 'R0' || d.region == 'R1';
+  /// 회화 편 — 편 파일에 `free` 가 붙은 편만 무료(L1 절반 · L2·L3 여행 다섯 편씩, 사용자 12-03 · 베트남어 기준).
+  static bool dialogueOpen(Dialogue d) => _paid || d.free;
   /// 커리큘럼 단계(서버 free, 없으면 1단계만).
   static bool stageOpen(String lv) => _paid || CurriculumService.instance.stageFree(lv);
   /// 문법 스텝 n(1부터) — freeSteps 까지 무료.

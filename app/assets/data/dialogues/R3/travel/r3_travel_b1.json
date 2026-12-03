@@ -1,6 +1,7 @@
 {
  "id": "r3_travel_b1",
  "region": "R3",
+ "free": true,
  "island": "travel",
  "kind": "long",
  "title": "비행기 대신 야간버스",

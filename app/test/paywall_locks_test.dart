@@ -29,8 +29,10 @@ void main() {
     expect(Entitlement.grammarStepOpen(3), isFalse);
     expect(Entitlement.senseLevelOpen(5), isTrue); // 무료 S1~S5(사용자 11-29)
     expect(Entitlement.senseLevelOpen(6), isFalse);
-    final r1 = DialogueService.instance.list(region: 'R1').first, r2 = DialogueService.instance.list(region: 'R2').first;
-    expect(Entitlement.dialogueOpen(r1), isTrue);
+    // 무료 = 편 파일의 free: L1 절반(35/70) · L2·L3 다섯 편씩(사용자 12-03)
+    int free(String r) => DialogueService.instance.list(region: r).where(Entitlement.dialogueOpen).length;
+    expect([free('R1'), free('R2'), free('R3')], [35, 5, 5]);
+    final r2 = DialogueService.instance.list(region: 'R2').firstWhere((d) => !d.free);
     expect(Entitlement.dialogueOpen(r2), isFalse);
     Entitlement.testPremium = true;
     expect(Entitlement.stageOpen('2'), isTrue);

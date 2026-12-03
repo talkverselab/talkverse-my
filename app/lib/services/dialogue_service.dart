@@ -119,6 +119,7 @@ class Dialogue {
   final String twistType; // chaos · slip · reveal · emotion · ignore
   final List<String> flags;
   final String status; // draft → 검수 뒤 바뀜
+  final bool free; // 이용권 없이 열리는 편(편 파일 `free` — L1 절반 · L2·L3 여행 다섯 편씩, 사용자 12-03)
   const Dialogue({
     required this.id,
     required this.region,
@@ -136,6 +137,7 @@ class Dialogue {
     this.twistType = '',
     this.flags = const [],
     this.status = 'draft',
+    this.free = false,
   });
 
   /// 편 파일 하나. 턴이 없으면 null.
@@ -168,6 +170,7 @@ class Dialogue {
       twistType: m['twist_type'] as String? ?? '',
       flags: _strings(m['flags']),
       status: m['status'] as String? ?? 'draft',
+      free: m['free'] == true,
     );
   }
 

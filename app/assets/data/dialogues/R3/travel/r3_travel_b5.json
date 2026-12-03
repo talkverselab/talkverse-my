@@ -1,6 +1,7 @@
 {
  "id": "r3_travel_b5",
  "region": "R3",
+ "free": true,
  "island": "travel",
  "kind": "long",
  "title": "말하면 너 웃을 거야",

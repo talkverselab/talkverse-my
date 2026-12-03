@@ -1,6 +1,7 @@
 {
  "id": "r2_travel_b5",
  "region": "R2",
+ "free": true,
  "island": "travel",
  "kind": "long",
  "title": "뒤에서 잡으면 쉽다더니",

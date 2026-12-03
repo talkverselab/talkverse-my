@@ -1,6 +1,7 @@
 {
  "id": "r2_travel_b3",
  "region": "R2",
+ "free": true,
  "island": "travel",
  "kind": "long",
  "title": "1만이라고 했을 뿐인데",
