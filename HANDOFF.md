@@ -2,6 +2,11 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## ⏸ 12-04 추가 작업 중지(uk 전달 사용자 「지금 에이전트만 마무리하고 추가 작업은 중지.... 토큰 없음」) — 다시 시작은 사용자 말이 있을 때
+- **끝**: uk 화면 문구 번역표 반영(`tools/i18n/apply_menu_table.py`, 고친 판·vi 채움까지, `MENU_DONE.tsv`) · 요일 띠 언어별 표(`achievement_desk.dart` weekdayNames) · 뜻풀이 다시 뽑기 5,636개(`extract_content.py` 가 한글 독음·식별자 뺌) · 번호로 읽고 합치는 `tools/i18n/content_io.py` · **영어 뜻풀이 끝**(5,631/5,636).
+- **마무리 중**: 일본어·번체 중국어 뜻풀이 Sonnet 에이전트 2개(출력 `data/i18n/content_tr/{ja,zh-Hant}/`).
+- **남음(시작하지 않음)**: 뜻풀이 17개 언어(es th vi id ms fil km lo hi uz kk mn pt de fr it nl) → `pack_content.py` → `script_publish.py --publish`(고친 메뉴 번역·뜻풀이가 아직 서버 원고에 없음) → 빌드 20(Android+iOS) → `TR_DONE.tsv` · uk 한 줄 · 진행 페이지. 빌드 전에 `~/talkverse/_shared/menu/README.md` 「고친 기록」 다시 확인.
+
 ## ⏸ 12-03 밤 멈춤(uk 전달 사용자 「언어세션에 지금 하던 작업 다 멈추고」) — 다음 지시가 올 때까지 새 작업·빌드·올리기 시작하지 않음
 멈춘 자리(이 절이 가장 새것):
 - **12-03 21시(가장 새것 — 사용자 이 창 「빌드돌려」)**: 스텔라판 50편 검수 끝(성별 말에 걸린 n2_01_f 7 만 반영, 나머지는 알렉스판과 같게 — `greject.txt`) → `saved/*_f.json` → 앱 편 파일 남녀판 100편(`newdlg_app_my.py` → `add_lemmas.py assets/data/dialogues/R1/friends …`(폴더는 전체 경로로) → `written_by_my.py`: cg 100 · x 150) · 테스트 131(`test/learner_versions_test.dart`) · 화면 목록 294(무료 99) · **서버 원고 rev 8** · **빌드 19**: Android https://apps.talkverse.uk/JoLGd/962 (PC `-latest`·`-b19`), iOS TestFlight 2612032054 올림. `~/talkverse/CONV_DONE.tsv`·`BUILD_DONE.tsv` 에 my 줄 적음, 진행 페이지 맨 위 두 줄 갱신. 음성은 새로 안 만듦 — 녹음 없는 69편(여자판 50 · 남자판 19) 748줄을 `~/talkverse/train/moss_pending/my.tsv` 에 표시(상대역 목소리 미정 122줄 「?」, MOSS 미얀마어 지원 미확인; 남자판 19편은 Azure 조각이 `~/tts_work/my_az/wav` 에 있어 `pack.py --upload` 만 남음). uk 에는 보고·「화면 목록 올려」 안 보냄(uk 전달 「보고 보내지 마세요」). 남은 것: 문구 다시 옮기기 16개 언어(멈춤), 지도 그림 결정.
