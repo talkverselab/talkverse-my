@@ -61,7 +61,7 @@ def status():
         ('정할 것', '동네 지도 그림을 어떻게 마련할지'),
     ]
     top = ('<section><p style="font-size:1.15em;margin:0 0 6px"><b>회화: 다 씀 50편</b> (L1 20 · L2 30, 남자·여자 학습자판 모두 검수 끝 — 앱 자료 100편)</p>'
-           '<p style="font-size:1.15em;margin:0"><b>빌드: 19 끝</b> — <a href="https://apps.talkverse.uk/JoLGd/962">설치 주소</a> · 새 회화 포함 · iOS는 TestFlight로 올리는 중</p></section>')
+           '<p style="font-size:1.15em;margin:0"><b>빌드: 19 끝</b> — <a href="https://apps.talkverse.uk/JoLGd/962">설치 주소</a> · 새 회화 포함 · iOS TestFlight 2612032054</p></section>')
     return top + '<section><h2>지금 상태</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{a}</th><td style="text-align:left">{b}</td></tr>' for a, b in rows) + '</tbody></table></div></section>'
 
 
