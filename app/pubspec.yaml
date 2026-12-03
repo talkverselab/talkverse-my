@@ -66,6 +66,7 @@ flutter:
     - assets/curriculum_my.json
     - assets/data/tone_drill.json
     - assets/data/l0_sentences.json
+    - assets/data/i18n/
     # 회화 편 파일 — 주제 폴더마다 적어야 번들에 들어간다(Flutter 는 하위 폴더를 재귀로 넣지 않음). 옛 dialogues/L1.json 은 폐기(2026-11-07).
     - assets/data/dialogues/R1/survival/
     - assets/data/dialogues/R1/friends/

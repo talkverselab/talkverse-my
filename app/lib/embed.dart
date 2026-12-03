@@ -58,6 +58,7 @@ Future<void> embedInit({bool embedded = false}) async {
     if (changed) {
       SenseCourse.clear(); // 언어감각 새 회차
       L0Data.clear();
+      AppLangPrefs.reload(); // 화면 문구 번역 묶음
     }
   } catch (_) {}
   // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작

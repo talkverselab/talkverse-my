@@ -1,3 +1,5 @@
+import '../data/account.dart';
+import 'ui_lang_select_screen.dart';
 import '../widgets/achievement_panel.dart';
 import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +40,29 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _index = 0;
+
+  // 처음 로그인하면 화면 언어를 한 번 묻는다(사용자 12-03). 이미 고른 사람·로그인 전에는 묻지 않는다.
+  @override
+  void initState() {
+    super.initState();
+    Account.user.addListener(_askLang);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askLang());
+  }
+
+  @override
+  void dispose() {
+    Account.user.removeListener(_askLang);
+    super.dispose();
+  }
+
+  static bool _asking = false;
+  Future<void> _askLang() async {
+    if (!mounted || _asking || AppLangPrefs.chosen || !Account.signedIn) return;
+    _asking = true;
+    await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const UiLangSelectScreen(first: true)));
+    if (!AppLangPrefs.chosen) await AppLangPrefs.set(AppLangPrefs.lang.value); // 「나중에」 — 다시 묻지 않는다(프로필에서 바꿈)
+    _asking = false;
+  }
 
   static const List<Widget> _screens = [
     HomeScreen(),

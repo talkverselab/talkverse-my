@@ -1,3 +1,4 @@
+import '../core/l10n.dart';
 import '../core/embed_env.dart';
 import '../screens/sense_course_screen.dart' show SenseCourse;
 import '../screens/l0_course_screen.dart' show L0Data;
@@ -272,6 +273,7 @@ class DialogueService {
       if (!changed) return;
       SenseCourse.clear(); // 언어감각·L0 도 서버 원고로 다시 읽는다
       L0Data.clear();
+      AppLangPrefs.reload(); // 화면 문구 번역 묶음
       await _readAll();
       revision.value++;
     });
