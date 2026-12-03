@@ -50,17 +50,19 @@ def status():
     l0 = json.load(open(f'{A}/assets/data/l0_sentences.json', encoding='utf-8'))
     rows = [
         ('회화 — 앱에 든 것', f'{len(eps)}편 · {turns}턴 (L1~L3)'),
-        ('회화 — 새로 쓴 것', f'{saved}편 저장(밑글 → 바꿔 말하기 → 고르기 → 외부 검수 끝). 앱에는 아직 넣지 않음 — 검토 기다림'),
+        ('회화 — 새로 쓴 것', '50편 확정(밑글 → 바꿔 말하기 → 고르기 → 외부 검수 끝). 남자 학습자판은 앱 자료에 넣음(다음 빌드부터) · 여자 학습자판은 검수 중'),
         ('L0 자주 쓰는 문장', f"{len(l0['sentences'])}문장 · {len(l0['units'])}묶음(새 단어 → 문법 한 장 → 문장 → 카드 → 말하기)"),
         ('무료 범위', f'L0 전부 · 회화 {free}편(L1 주제별 앞 절반 · L2·L3 다섯 편씩) · 화면 {len(pages)}개 가운데 무료 {nf} · 이용권 {len(pages) - nf}'),
         ('화면 언어 — 문구', f'{langs + 1}개 언어(한국어 + {langs}) · 문구 {len(ui)}개 모두 번역(검수 전)'),
         ('화면 언어 — 뜻풀이', f'영어 {cen}개 번역(검수 전) · 다른 언어는 아직 · 한글 독음 처리는 정하는 중'),
-        ('음성', '녹음 있는 줄 3,872(L0 문장 422 · 성조연습 낱말 320 · 회화 3,130) · 녹음이 없는 줄은 기기 음성 · 새 회화는 검토 뒤에 만듦'),
+        ('음성', '녹음 있는 줄 4,456(L0 문장 422 · 성조연습 낱말 320 · 옛 회화 3,130 · 새 회화 31편 584) · 녹음이 없는 줄은 기기 음성 · 나머지 새 회화 녹음은 나중에 한 번에'),
         ('그림', '낱말 그림 없음 · L0 동네 지도 그림 없음'),
-        ('마지막 빌드', '17 — 그 뒤에 넣은 것(L0 묶음 과정 · 달성률 · 화면 언어 · 회화 앞 새 단어 · 무료 범위·잠금)은 아직 빌드·서버 원고에 안 올림'),
-        ('정할 것', '새 회화 검토 · 동네 지도 그림을 어떻게 마련할지 · 한국어가 아닌 화면 언어에서 한글 독음을 어떻게 보일지'),
+        ('마지막 빌드', '18 — L0 묶음 과정 · 달성률 · 화면 언어 21개 · 회화 앞 새 단어 · 무료 범위·잠금까지 들어감. 새 회화는 빌드 19부터'),
+        ('정할 것', '동네 지도 그림을 어떻게 마련할지'),
     ]
-    return '<section><h2>지금 상태</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{a}</th><td style="text-align:left">{b}</td></tr>' for a, b in rows) + '</tbody></table></div></section>'
+    top = ('<section><p style="font-size:1.15em;margin:0 0 6px"><b>회화: 다 씀 50편</b> (L1 20 · L2 30, 남자 학습자판 검수 끝 · 여자 학습자판은 검수 40/50)</p>'
+           '<p style="font-size:1.15em;margin:0"><b>빌드: 18 끝</b> — <a href="https://apps.talkverse.uk/JoLGd/928">설치 주소</a> · iOS TestFlight 2612031853 · 새 회화가 든 빌드 19는 아직(M6 디스크 여유 부족)</p></section>')
+    return top + '<section><h2>지금 상태</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{a}</th><td style="text-align:left">{b}</td></tr>' for a, b in rows) + '</tbody></table></div></section>'
 
 
 def covrow():
