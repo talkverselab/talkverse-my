@@ -17,6 +17,13 @@
  "flags": [],
  "variant": "my_MM",
  "status": "draft",
+ "purpose": [],
+ "domain": [
+  "culture"
+ ],
+ "expressions": [],
+ "goal": "",
+ "written_by": "x",
  "turns": [
   {
    "num": 1,
@@ -344,11 +351,5 @@
     ]
    ]
   }
- ],
- "purpose": [],
- "domain": [
-  "culture"
- ],
- "expressions": [],
- "goal": ""
+ ]
 }

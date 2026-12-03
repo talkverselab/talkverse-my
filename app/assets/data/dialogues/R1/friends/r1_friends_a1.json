@@ -18,6 +18,13 @@
  "flags": [],
  "variant": "my_MM",
  "status": "draft",
+ "purpose": [],
+ "domain": [
+  "friends"
+ ],
+ "expressions": [],
+ "goal": "",
+ "written_by": "x",
  "turns": [
   {
    "num": 1,
@@ -390,11 +397,5 @@
     ]
    ]
   }
- ],
- "purpose": [],
- "domain": [
-  "friends"
- ],
- "expressions": [],
- "goal": ""
+ ]
 }

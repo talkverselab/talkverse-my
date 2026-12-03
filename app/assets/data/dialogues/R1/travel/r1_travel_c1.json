@@ -16,6 +16,13 @@
  "flags": [],
  "variant": "my_MM",
  "status": "draft",
+ "purpose": [],
+ "domain": [
+  "travel"
+ ],
+ "expressions": [],
+ "goal": "",
+ "written_by": "x",
  "turns": [
   {
    "num": 1,
@@ -360,11 +367,5 @@
     ]
    ]
   }
- ],
- "purpose": [],
- "domain": [
-  "travel"
- ],
- "expressions": [],
- "goal": ""
+ ]
 }
