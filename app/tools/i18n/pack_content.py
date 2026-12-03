@@ -7,6 +7,28 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[2]; GIT = APP.parent
 HAN = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]'); PH = re.compile(r'\{[^}]*\}'); MY = re.compile('[က-႟]+')
 SRC = {x['ko'] for f in glob.glob(str(GIT / 'data/i18n/content_chunks/c*.json')) for x in json.load(open(f, encoding='utf-8'))}
+# 한글 독음으로 쓰이는 문자열(턴 lemmas 의 셋째 칸·rd·reading·낱말 독음표)은 뜻풀이가 아니다 — 번역이 와도 넣지 않는다
+RD = set()
+def _rd(o, key=''):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ('rd', 'reading', 'rdm', 'rdf') and isinstance(v, str): RD.add(v)
+            elif k == 'lemmas': RD.update(x[2] for t in [v] for x in (t or []) if isinstance(x, list) and len(x) > 2)
+            else: _rd(v, k)
+    elif isinstance(o, list):
+        for x in o: _rd(x, key)
+for f in glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True):
+    if '/i18n/' in f: continue
+    j = json.load(open(f, encoding='utf-8'))
+    if f.endswith('word_readings_my.json'):
+        def _all(o):
+            if isinstance(o, str): RD.add(o)
+            elif isinstance(o, dict): [_all(v) for v in o.values()]
+            elif isinstance(o, list): [_all(v) for v in o]
+        _all(j)
+    elif f.endswith('/data/words_my.json'): RD.update(w[1] for w in j['words'])
+    else: _rd(j)
+SRC -= RD
 for d in sorted(glob.glob(str(GIT / 'data/i18n/content_tr/*/'))):
     code = Path(d).name; ok = {}; bad = {'한글': 0, '자리표': 0, '미얀마 글자': 0}
     for f in sorted(glob.glob(d + '/c*.json')):
@@ -17,4 +39,4 @@ for d in sorted(glob.glob(str(GIT / 'data/i18n/content_tr/*/'))):
             if sorted(MY.findall(k)) != sorted(MY.findall(v)): bad['미얀마 글자'] += 1; continue
             ok[k] = v
     (APP / 'assets/data/i18n' / f'content_{code}.json').write_text(json.dumps(ok, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    print(f'{code}: {len(ok)}/{len(SRC)} · 뺌 {bad}')
+    print(f'{code}: {len(ok)}/{len(SRC)} · 뺌 {bad} · 독음이라 뺀 원문 {len(RD)}개 가운데 해당분은 원본에서 제외')
