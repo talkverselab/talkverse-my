@@ -2,6 +2,19 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## 12-03 저녁까지 — 이 절이 가장 새것(아래 절들의 옛 서술보다 우선)
+- **저장소 `app/CLAUDE.md` 는 사용자 결정(12-03 「그냥지움」)으로 지움** — 서명 키·빌드 규칙 등 옛 내용은 git 기록(6571a75 앞)에만 있다. 맨 위 「다시 열면 app/CLAUDE.md」 안내는 옛말.
+- **구간 표기 L0·L1·L2·L3**(L0A·L0B 는 L0 로 합침, 내부 키 R1~R3 그대로). 아래 절의 「L0A·L0B」는 옛 표기.
+- **L0 과정**: 12문장 이하 23묶음(`l0_sentences.json` `units`), 새 단어 → 문법 한 장 → 문장 → 카드 → 문장 말하기. 문법 한 장 설명은 Claude 가 쓴 것(원어민 검수 전). 지도 핀은 미얀마어용 동네 그림이 없어 못 함(사용자 결정 대기).
+- **무료 범위**: 편마다 `free` 표시(45편 = L1 주제별 앞 절반 35 · L2 여행 5 · L3 여행 5) → `Entitlement.dialogueOpen`. 잠금은 편을 여는 화면 안에서(`LockedEpisode`), 커리큘럼 단계·시험은 열 수 있는 편만 센다. 화면 목록 `tool/usage_catalog.json` 194 = free 79 · pro 115(uk 가 서버에 올림).
+- **달성률**(사용자 「넣음」): 아래 탭 「달성률」 맨 위 전체 %·갈래 4·배지 20·연속 일수(`services/achievements.dart`·`widgets/achievement_panel.dart`), 배우기 맨 위 요약.
+- **화면 언어 21개**(uk 전달 12-03): `core/l10n.dart` `AppLang`(한국어 + 20, my 빼고 vi) · 처음 로그인 때 한 번 묻고 프로필에서 바꿈 · 번역 묶음 `assets/data/i18n/<코드>.json`(서버 원고 대상). 원고 `data/i18n/tr/<코드>.json`, 도구 `tools/i18n/extract_ui.py`(문구 뽑기) → `todo_ui.py out|merge`(빈 것만) → `pack_ui.py`. 20개 언어 끝(문구 553, Haiku 번역·원어민 검수 없음). 「한」 단추(한글 독음)는 어느 언어에서도 그대로.
+- **뜻풀이 번역**: `tools/i18n/extract_content.py`(한글 독음 뺌, 10묶음) → `data/i18n/content_tr/<코드>/c*.json` → `pack_content.py`(독음·도구 메모·식별자·미얀마 글자 달라진 것 뺌) → `assets/data/i18n/content_<코드>.json`. 앱은 원고를 읽을 때 `gloss()` 로 바꿈(회화·L0·언어감각·문법·성조·단어). 영어만 끝(3,784/3,801). 옛 DB 화면(동사 활용·문장 찾기)은 아직 한국어. 한국어가 아닐 때 한글 독음을 어떻게 할지는 uk·사용자 답 대기(지금은 한글 그대로).
+- **회화 앞 새 단어**: `services/word_book.dart` + `assets/data/words_my.json`(`tools/build_words_my.py`, 절벽 사전 909개) — 편을 처음 열면 L0 밖 새 낱말 12개까지. 「문법 한 장」「누적 단어 포함」은 옛 150편에 편별 문법·표현 자료가 없어 못 넣음.
+- **OPI·OPIc 메뉴는 넣지 않음**(사용자 결정). iOS 빌드는 안드로이드와 함께(사용자 결정).
+- **아직 안 한 것**: 서버 원고 올리기(`tools/script_publish.py --publish` — L0 묶음·free·words_my·i18n 묶음이 새로 들어감)와 빌드(마지막 빌드 17). M6 디스크 여유 30GB 미만이면 미룸(uk 전달). 그 뒤 기기 확인(L0 흐름·잠금 길목·화면 언어·새 단어).
+- **새 회화 50편**: 젬마 50편 다 받음 · 고르기 50편 끝 · Gemini 검수·저장은 `saved/` 참조. 앱·서버·음성에는 사용자 검토 뒤에 넣는다. 음성은 Azure(GPU 차례 필요 없음 — uk 에 「없음」 회신). 서버 녹음: L0 422 · 성조 320 · 회화 3,130줄(빠진 것 없음).
+
 ## 새 회화 5편 저장(12-03 오후) — 젬마 → Claude 고르기 → Gemini 검수까지 끝난 첫 묶음
 - 저장 위치 `data/review/newdlg/saved/<id>.json`(n1_07~n1_11). 줄마다 출처(젬마 / 젬마+고침 / 밑글)와 Gemini 지적 기록(`gemini`).
 - 흐름과 도구: `draft/`(밑글 50편) → `tools/gemma_para_my.py`(`para/`) → Claude 가 `picks/<id>.txt` 에 고른 것 적기 → `tools/newdlg_pick_my.py`(`final/`) → `tools/newdlg_grev_my.py prompts` → Gemini(`GEMINI_FREEFORM=1 GEMINI_MINLINES=1 GEMINI_CDP_PORT=9245 … gemini_batch.py ../data/review/newdlg/list_grev.tsv -j 1 --gap 60`) → `newdlg_grev_my.py apply`(`saved/`). 커버률 `tools/newdlg_cov_my.py draft|final`.
