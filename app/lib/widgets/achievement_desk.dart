@@ -96,7 +96,7 @@ class _WeekDots extends StatelessWidget {
   const _WeekDots({required this.a});
   @override
   Widget build(BuildContext context) {
-    const names = ['월', '화', '수', '목', '금', '토', '일'];
+    final names = weekdayNames(AppLangPrefs.lang.value.code);
     final week = a.week();
     return _card(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -110,7 +110,7 @@ class _WeekDots extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: n > 0 ? AppColors.beni.withValues(alpha: 0.14) : AppColors.washi, border: Border.all(color: n > 0 ? AppColors.beni : AppColors.line), borderRadius: BorderRadius.circular(8)),
-                  child: Text(tr(names[DateTime.parse(d).weekday - 1]), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                  child: Text(names[DateTime.parse(d).weekday - 1], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.sumi)),
                 ),
                 const SizedBox(height: 3),
                 Text(n > 0 ? trf('{0}편', [n]) : ' ', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.beni)),
@@ -264,3 +264,30 @@ class _EpisodeDoneOverlayState extends State<EpisodeDoneOverlay> with SingleTick
     );
   }
 }
+
+/// 요일 띠(월~일) — 한 글자라 번역 묶음에 맡기지 않고 언어별 표로 둔다(uk 공지 12-03: 「일」이 work 로 옮겨지는 일).
+const _weekdays = <String, String>{
+  'ko': '월 화 수 목 금 토 일',
+  'en': 'Mon Tue Wed Thu Fri Sat Sun',
+  'ja': '月 火 水 木 金 土 日',
+  'zh-Hant': '一 二 三 四 五 六 日',
+  'th': 'จ. อ. พ. พฤ. ศ. ส. อา.',
+  'vi': 'T2 T3 T4 T5 T6 T7 CN',
+  'id': 'Sen Sel Rab Kam Jum Sab Min',
+  'ms': 'Isn Sel Rab Kha Jum Sab Ahd',
+  'fil': 'Lun Mar Miy Huw Biy Sab Lin',
+  'km': 'ច. អ. ពុ. ព្រ. សុ. ស. អា.',
+  'lo': 'ຈ. ອ. ພ. ພຫ. ສຸ. ສ. ອາ.',
+  'hi': 'सोम मंगल बुध गुरु शुक्र शनि रवि',
+  'uz': 'Du Se Cho Pa Ju Sha Ya',
+  'kk': 'Дс Сс Ср Бс Жм Сб Жс',
+  'mn': 'Да Мя Лх Пү Ба Бя Ня',
+  'es': 'lun mar mié jue vie sáb dom',
+  'pt': 'seg ter qua qui sex sáb dom',
+  'de': 'Mo Di Mi Do Fr Sa So',
+  'fr': 'lun mar mer jeu ven sam dim',
+  'it': 'lun mar mer gio ven sab dom',
+  'nl': 'ma di wo do vr za zo',
+};
+
+List<String> weekdayNames(String code) => (_weekdays[code] ?? _weekdays['en']!).split(' ');
