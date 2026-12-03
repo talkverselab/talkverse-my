@@ -146,7 +146,7 @@ void main() {
     for (final size in const [Size(1024, 1366), Size(390, 844)]) {
       testWidgets('타일·단원 머리줄 ${size.width.toInt()}x${size.height.toInt()}', (t) async {
         await pumpWords(t, size);
-        expect(find.text('1단원 · #1-20 · L0A'), findsOneWidget);
+        expect(find.text('1단원 · #1-20 · L0'), findsOneWidget);
         expect(find.text('ကို'), findsOneWidget); // 1위 타일
         expect(find.text('~을/를(목적격), ~에게'), findsOneWidget);
         expect(find.text('ko'), findsNothing); // 읽기 보조 꺼짐 → 라틴 읽기 없음
@@ -161,9 +161,11 @@ void main() {
     testWidgets('구간 칩·회화 단어 포함', (t) async {
       await pumpWords(t, const Size(1024, 1366)); // 시험 글꼴은 넓어 폰 폭이면 칩이 화면 밖
       expect(find.text('회화 단어 포함 (+19)'), findsOneWidget);
-      await t.tap(find.text('L0B · 48-60'));
+      expect(find.textContaining('L0A'), findsNothing); // L0A·L0B 구분은 화면에 없다(사용자 12-03)
+      expect(find.textContaining('L0B'), findsNothing);
+      await t.tap(find.text('L0 · 1-60'));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.text('1단원 · #48-60 · L0B'), findsOneWidget);
+      expect(find.text('3단원 · #41-60 · L0'), findsOneWidget);
       await t.tap(find.text('보충'));
       await t.pump(const Duration(milliseconds: 100));
       expect(find.text('1단원 · #122-141 · 보충'), findsOneWidget);
@@ -176,7 +178,7 @@ void main() {
       expect(find.text('ဒီနေ့'), findsOneWidget);
       await t.tap(find.text('절벽구간 단어만'));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.text('1단원 · #1-20 · L0A'), findsOneWidget); // 회화 구간에서 빠져나오면 전체로
+      expect(find.text('1단원 · #1-20 · L0'), findsOneWidget); // 회화 구간에서 빠져나오면 전체로
       expect(t.takeException(), isNull);
     });
   });
@@ -185,7 +187,8 @@ void main() {
     for (final size in const [Size(1024, 1366), Size(390, 844), Size(320, 640)]) {
       testWidgets('앱 소개 넘침 없음 ${size.width.toInt()}x${size.height.toInt()}', (t) async {
         await pumpAt(t, size, const AboutScreen());
-        expect(find.text('1-47'), findsOneWidget);
+        expect(find.text('1-60'), findsOneWidget);
+        expect(find.textContaining('L0A'), findsNothing);
         expect(find.text('누적 89.0%'), findsOneWidget);
         expect(t.takeException(), isNull);
       });

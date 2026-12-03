@@ -27,7 +27,7 @@ void main() {
     expect(Usage.refundLine(), contains('${Usage.refundCutPct}%'));
     expect(Usage.storeRefundLine, '환불 심사 때 이용 기록이 스토어에 제공될 수 있습니다.');
     expect(DialogueService.stageLabel('R1'), 'L1');
-    expect([for (final r in ['R1', 'R2', 'R3', 'EXT']) DialogueService.cliffLabel(r)], ['L0A', 'L0B', 'L1', 'EXT']);
+    expect([for (final r in ['R1', 'R2', 'R3', 'EXT']) DialogueService.cliffLabel(r)], ['L0', 'L0', 'L1', 'EXT']);
     expect(senseLabel('L10'), 'S10');
   });
 }

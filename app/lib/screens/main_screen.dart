@@ -193,7 +193,7 @@ class LearnScreen extends StatelessWidget {
         (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
       ]),
       (tr('단어'), [
-        (tr('절벽 단어'), 'L0A~L1', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
+        (tr('절벽 단어'), 'L0~L1', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
         (tr('주제별 단어'), 'ဝေါဟာရ', Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
         (tr('단어 카드'), 'ကတ်', Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
       ]),
@@ -491,7 +491,7 @@ class _MenuGrid extends StatelessWidget {
         builder: (_) => TopicVocabScreen(
             title: tr('주제별 표현'),
             asset: 'assets/data/vocab/travel_expressions.json')),
-      _MenuItem(label: tr('절벽 단어'), sub: 'L0A~L1', badge: 'F', color: AppColors.lusa,
+      _MenuItem(label: tr('절벽 단어'), sub: 'L0~L1', badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
       _MenuItem(label: tr('외국어 단어'), sub: tr('영어에서 온 말 · 퀴즈'), badge: 'En', color: AppColors.mar,
         builder: (_) => const GairaigoScreen()),

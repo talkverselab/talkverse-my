@@ -35,10 +35,10 @@ class AboutScreen extends StatelessWidget {
           _H(tr('2. 산출 방식')),
           _Para(tr('말뭉치 — 공개 자막 2,345편, 1,667만 토큰 — 외국 작품 번역 자막 위주.')),
           _Para(tr('빈도 — 어절을 조사·어미 단위로 나눠 센 횟수.')),
-          _Para(tr('구간 — 빈도순으로 누적해 55%·60%·70%에 처음 닿는 순위가 L0A·L0B·L1 의 끝입니다.')),
+          _Para(tr('구간 — 빈도순으로 누적해 60%·70%에 처음 닿는 순위가 L0·L1 의 끝입니다.')),
           const SizedBox(height: 18),
           _H(tr('3. 앱에서 쓰는 곳')),
-          _Para(tr('절벽 단어 — L0A→L1·보충 순서로 20어씩 한 단원. 「회화 단어 포함」을 누르면 회화에 나오는 1,500위 밖 단어가 「회화」 구간으로 뒤에 붙습니다.')),
+          _Para(tr('절벽 단어 — L0→L1·보충 순서로 20어씩 한 단원. 「회화 단어 포함」을 누르면 회화에 나오는 1,500위 밖 단어가 「회화」 구간으로 뒤에 붙습니다.')),
           _Para(tr('회화 — 편을 L1~L3 단계로 나눕니다. 문장의 단어를 누르면 단어창에서 구간을 볼 수 있습니다.')),
           const SizedBox(height: 24),
           const BandDivider(),
@@ -79,17 +79,16 @@ class _Para extends StatelessWidget {
       );
 }
 
-/// 구간표 — 순위 범위 · 개수 · 누적 %. 막대는 구간 등폭 4칸.
+/// 구간표 — 순위 범위 · 개수 · 누적 %. 막대는 구간 등폭 3칸.
 class _CliffTable extends StatelessWidget {
   const _CliffTable();
 
-  static const _colors = [AppColors.beni, AppColors.kinDeep, AppColors.matcha, AppColors.muted];
+  static const _colors = [AppColors.beni, AppColors.matcha, AppColors.muted];
 
   @override
   Widget build(BuildContext context) {
     final rows = [
-      ('L0A', '1-47', 47, '55%'),
-      ('L0B', '48-60', 13, '60%'),
+      ('L0', '1-60', 60, '60%'),
       ('L1', '61-122', 62, '70%'),
       (tr('보충'), '123-1,500', 1378, '89.0%'),
     ];

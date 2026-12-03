@@ -3,7 +3,7 @@
   python3 tools/build_l0.py
 원고 = <git 루트>/data/review/l0/l0_my_src.txt (한 줄 「묶음|미얀마어|한국어」, # 는 주석). 문장을 고칠 땐 원고를 고치고 다시 돌린다.
 - 번호 n(1부터, 묶음 순서대로) = 서버 녹음의 턴 번호(편 `l0`). 문장을 빼거나 순서를 바꾸면 n 이 밀리니 녹음을 다시 올린다 — 새 문장은 묶음 끝에 붙이는 것도 n 이 밀린다(전체를 다시).
-- 독음 = tools/rd_my.py. L0 낱말 = 절벽구간 분석(data/review/cliff/cliff_my_dict_20261201.json)의 1~L0B 끝.
+- 독음 = tools/rd_my.py. L0 낱말 = 절벽구간 분석(data/review/cliff/cliff_my_dict_20261201.json)의 L0(1~45위).
 - 계산본(낱말별 구간·L0 낱말 횟수) = <git 루트>/data/review/l0/l0_my_draft.json"""
 import json, os, re, sys, unicodedata
 from collections import Counter
