@@ -25,6 +25,26 @@ for f in sorted(glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True), k
     if any(s in f for s in SKIP): continue
     try: walk(json.load(open(f, encoding='utf-8')))
     except Exception as e: print('못 읽음', f, e)
+RD = set()
+def _rd(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ('rd', 'reading', 'rdm', 'rdf') and isinstance(v, str): RD.add(v)
+            elif k == 'lemmas': RD.update(x[2] for x in (v or []) if isinstance(x, list) and len(x) > 2)
+            else: _rd(v)
+    elif isinstance(o, list):
+        for x in o: _rd(x)
+def _all(o):
+    if isinstance(o, str): RD.add(o)
+    elif isinstance(o, dict): [_all(v) for v in o.values()]
+    elif isinstance(o, list): [_all(v) for v in o]
+for f in glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True):
+    if '/i18n/' in f: continue
+    j = json.load(open(f, encoding='utf-8'))
+    if f.endswith('word_readings_my.json'): _all(j)
+    elif f.endswith('/data/words_my.json'): RD.update(w[1] for w in j['words'])
+    else: _rd(j)
+items = [x for x in items if x['ko'] not in RD and 'tools/' not in x['ko'] and not re.fullmatch(r'\S*_\S*', x['ko'])]
 out = GIT / 'data/i18n/content_chunks'; out.mkdir(parents=True, exist_ok=True)
 for p in out.glob('c*.json'): p.unlink()
 for i in range(0, len(items), N):
