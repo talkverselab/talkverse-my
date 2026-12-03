@@ -279,6 +279,13 @@ class DialogueService {
     });
   }
 
+  /// 화면 언어가 바뀌어 뜻풀이를 다시 읽는다.
+  Future<void> reloadGloss() async {
+    if (!_loaded) return;
+    await _readAll();
+    revision.value++;
+  }
+
   /// 원고가 서버 판으로 바뀌어 다시 읽힐 때마다 오른다.
   final ValueNotifier<int> revision = ValueNotifier(0);
 
@@ -294,7 +301,7 @@ class DialogueService {
     final loaded = <Dialogue>[];
     for (final rel in rels) {
       try {
-        final j = json.decode(await sync.load(rel)) as Map<String, dynamic>;
+        final j = gloss(json.decode(await sync.load(rel)) as Map<String, dynamic>);
         final d = Dialogue.fromJson(j, fallbackId: rel.split('/').last.replaceAll('.json', ''));
         if (d != null) loaded.add(d);
       } catch (_) {

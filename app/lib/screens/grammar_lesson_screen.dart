@@ -50,7 +50,7 @@ class GrammarLesson {
       final st = steps[k];
       final n = (st['step'] as num?)?.toInt() ?? k + 1;
       try {
-        final d = json.decode(await rd('${st['file']}')) as Map<String, dynamic>;
+        final d = gloss(json.decode(await rd('${st['file']}')) as Map<String, dynamic>);
         final patterns = [for (final p in (d['patterns'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
         if (patterns.isEmpty) continue; // 내용 없는 스텝은 숨김
         out.add(GrammarLesson(

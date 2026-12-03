@@ -1,3 +1,5 @@
+import 'services/dialogue_service.dart';
+import 'services/pitch_coach.dart';
 import 'services/achievements.dart';
 import 'package:flutter/material.dart';
 
@@ -44,6 +46,12 @@ Future<void> embedInit({bool embedded = false}) async {
   await SeedLoader(appDb).seedIfNeeded();
   Usage.init().ignore(); // 화면 열람 기록(환불 규정의 열람률) — 실패해도 앱에는 영향 없음
   await KoReadingPrefs.load();
+  AppLangPrefs.onContentChange.add(() {
+    SenseCourse.clear();
+    L0Data.clear();
+    PitchCoach.instance.clearData();
+    DialogueService.instance.reloadGloss();
+  });
   await AppLangPrefs.load();
   await LearnerPrefs.load();
   await AchievementService.instance.load();

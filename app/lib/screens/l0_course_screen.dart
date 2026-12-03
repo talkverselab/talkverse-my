@@ -57,7 +57,7 @@ class L0Data {
   /// 서버 원고가 새로 들어오면 읽어 둔 것을 버린다.
   static void clear() => _f = null;
   static Future<L0Set> load() => _f ??= () async {
-        return parse(json.decode(await ScriptSync.instance.load('l0_sentences.json')) as Map<String, dynamic>);
+        return parse(gloss(json.decode(await ScriptSync.instance.load('l0_sentences.json')) as Map<String, dynamic>));
       }();
 
   static L0Set parse(Map<String, dynamic> j) {

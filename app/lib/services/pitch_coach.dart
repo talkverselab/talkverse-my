@@ -1,3 +1,4 @@
+import '../core/l10n.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -131,7 +132,7 @@ class PitchCoach {
 
   Future<ToneDrillData> data() async {
     if (_data != null) return _data!;
-    final j = jsonDecode(await rootBundle.loadString(assetPath('assets/data/tone_drill.json'))) as Map<String, dynamic>;
+    final j = gloss(jsonDecode(await rootBundle.loadString(assetPath('assets/data/tone_drill.json'))) as Map<String, dynamic>);
     return _data = ToneDrillData([
       for (final c in j['combos'])
         if ((c['rounds'] as List).isNotEmpty)
@@ -153,6 +154,9 @@ class PitchCoach {
     }
     _loaded = true;
   }
+
+  /// 화면 언어가 바뀌면 낱말 뜻을 다시 읽는다.
+  void clearData() => _data = null;
 
   /// 테스트용 — 저장소를 다시 읽게 한다.
   void resetForTest() {

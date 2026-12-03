@@ -22,4 +22,19 @@ void main() {
     AppLangPrefs.debugSet(AppLang.of('en'), const {});
     expect(tr('홈') != '홈', isTrue); // 묶음이 비어도 앱 안 영어 사전
   });
+
+  test('뜻풀이 — 번역이 있는 값만 바꾸고 미얀마어·독음·식별자 칸은 그대로', () {
+    final j = {'id': '인사', 'title': '인사', 'lines': [{'my': 'မင်္ဂလာပါ', 'rd': '밍글라바', 'ko': '안녕하세요'}, {'ko': '번역 없는 줄'}]};
+    expect(gloss(j), same(j)); // 한국어 — 그대로
+    AppLangPrefs.debugSet(AppLang.of('en'), const {}, content: const {'인사': 'Greetings', '안녕하세요': 'Hello', '밍글라바': 'x'});
+    final g = gloss(j);
+    expect(g['id'], '인사');
+    expect(g['title'], 'Greetings');
+    final l = g['lines'] as List;
+    expect((l[0] as Map)['ko'], 'Hello');
+    expect((l[0] as Map)['rd'], '밍글라바');
+    expect((l[0] as Map)['my'], 'မင်္ဂလာပါ');
+    expect((l[1] as Map)['ko'], '번역 없는 줄');
+    expect(trc('안녕하세요'), 'Hello');
+  });
 }

@@ -60,6 +60,10 @@ class AppLangPrefs {
   /// 사용자가 한 번이라도 골랐는가(처음 로그인 때 고르기 화면을 띄울지).
   static bool chosen = false;
   static Map<String, String> _bundle = const {};
+  static Map<String, String> _content = const {}; // 학습 자료 뜻풀이(한국어 → 그 언어) — `i18n/content_<코드>.json`, 없으면 한국어 그대로
+
+  /// 화면 언어가 바뀌었을 때 뜻풀이를 다시 읽어야 하는 곳(회화·L0·언어감각…)이 걸어 둔다.
+  static final List<void Function()> onContentChange = [];
 
   static bool get isKo => lang.value.code == 'ko';
   static bool get isEn => lang.value.code == 'en';
@@ -85,8 +89,11 @@ class AppLangPrefs {
   static Future<void> reload() => _loadBundle(lang.value);
 
   static Future<void> _loadBundle(AppLang l) async {
+    final had = _content.isNotEmpty;
+    _content = const {};
     if (l.code == 'ko') {
       _bundle = const {};
+      if (had) _fire();
       return;
     }
     try {
@@ -95,12 +102,24 @@ class AppLangPrefs {
     } catch (_) {
       _bundle = const {}; // 묶음이 아직 없는 언어 — 앱 안 사전이나 한국어로
     }
+    try {
+      final j = json.decode(await ScriptSync.instance.load('i18n/content_${l.code}.json')) as Map<String, dynamic>;
+      _content = {for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String};
+    } catch (_) {}
+    if (had || _content.isNotEmpty) _fire();
+  }
+
+  static void _fire() {
+    for (final f in onContentChange) {
+      f();
+    }
   }
 
   /// 시험용 — 묶음을 직접 넣는다.
   @visibleForTesting
-  static void debugSet(AppLang l, Map<String, String> bundle) {
+  static void debugSet(AppLang l, Map<String, String> bundle, {Map<String, String> content = const {}}) {
     _bundle = bundle;
+    _content = content;
     lang.value = l;
   }
 }
@@ -111,6 +130,32 @@ Map<String, String>? _dictFor(AppLang l) => switch (l.code) {
       'zh-Hant' => kDictZh,
       _ => null,
     };
+
+/// 학습 자료 뜻풀이 한 줄 — 번역이 있으면 그것, 없으면 한국어 그대로.
+String trc(String ko) => AppLangPrefs._content[ko] ?? ko;
+
+const _glossSkip = {'id', 'key', 'file', 'asset', 'rd', 'reading', 'my', 'text', 'word', 'w', 'tl', 'es', 'audio', 'img'};
+
+/// 읽어 온 원고(JSON)의 한국어 뜻풀이 값을 화면 언어로 바꾼다(그 자리에서 고쳐 돌려준다). 식별자·미얀마어·독음 칸은 건드리지 않는다.
+T gloss<T>(T j) {
+  final c = AppLangPrefs._content;
+  if (c.isEmpty) return j;
+  dynamic walk(dynamic o) {
+    if (o is String) return c[o] ?? o;
+    if (o is List) {
+      for (var i = 0; i < o.length; i++) {
+        o[i] = walk(o[i]);
+      }
+    } else if (o is Map) {
+      for (final k in o.keys.toList()) {
+        if (!_glossSkip.contains(k)) o[k] = walk(o[k]);
+      }
+    }
+    return o;
+  }
+
+  return walk(j) as T;
+}
 
 String? _find(String ko) => AppLangPrefs.isKo ? null : (AppLangPrefs._bundle[ko] ?? _dictFor(AppLangPrefs.lang.value)?[ko]);
 

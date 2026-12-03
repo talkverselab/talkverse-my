@@ -58,7 +58,7 @@ class _GairaigoScreenState extends State<GairaigoScreen> {
   Future<void> _load() async {
     // loadString 은 큰 파일을 다른 isolate 에서 풀어 위젯 테스트가 멈춘다 — 바이트로 읽어 여기서 푼다.
     final raw = await rootBundle.load(assetPath('assets/data/vocab/gairaigo.json'));
-    final j = json.decode(utf8.decode(raw.buffer.asUint8List())) as Map<String, dynamic>;
+    final j = gloss(json.decode(utf8.decode(raw.buffer.asUint8List())) as Map<String, dynamic>);
     final branches = [
       for (final b in (j['branches'] as List).cast<Map<String, dynamic>>())
         _Branch(b['id'] as String, b['title'] as String, (b['emoji'] as String?) ?? '', b['rule'] as String, [

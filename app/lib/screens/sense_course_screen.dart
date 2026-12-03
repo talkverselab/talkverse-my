@@ -38,7 +38,7 @@ int sensePos(List<(Map<String, dynamic>, Map<String, dynamic>)> all, Map<String,
 class SenseCourse {
   static Map<String, dynamic>? _cache;
   static Future<Map<String, dynamic>> load() async =>
-      _cache ??= json.decode(await ScriptSync.instance.load(_kRel)) as Map<String, dynamic>;
+      _cache ??= gloss<Map<String, dynamic>>(json.decode(await ScriptSync.instance.load(_kRel)) as Map<String, dynamic>);
 
   /// 서버 원고가 새로 들어오면 읽어 둔 것을 버린다 — 새로 올라온 회차가 앱을 다시 켜지 않아도 보이게(vi 체크리스트 1-2).
   static void clear() => _cache = null;

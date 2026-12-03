@@ -1,3 +1,4 @@
+import '../core/l10n.dart';
 import '../core/embed_env.dart';
 import 'dart:convert';
 
@@ -40,7 +41,7 @@ class ParticleSet {
 
   static const asset = 'assets/data/letters/particles_my.json';
   static ParticleSet parse(String raw) {
-    final j = json.decode(raw) as Map<String, dynamic>;
+    final j = gloss(json.decode(raw) as Map<String, dynamic>);
     final m = j['mnemonic'] as Map<String, dynamic>;
     return ParticleSet(m['my'] as String, m['rd'] as String,
         [for (final e in j['particles'] as List) MyParticle.fromJson(e as Map<String, dynamic>)]);

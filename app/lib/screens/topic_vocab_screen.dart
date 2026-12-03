@@ -47,7 +47,7 @@ class VocabCatalog {
   Future<void> ensureLoaded(String asset) async {
     if (_byAsset.containsKey(asset)) return;
     final raw = await rootBundle.loadString(assetPath(asset));
-    final data = json.decode(raw) as Map<String, dynamic>;
+    final data = gloss(json.decode(raw) as Map<String, dynamic>);
     _byAsset[asset] = [
       for (final t in (data['themes'] as List).whereType<Map>())
         VocabTheme(
