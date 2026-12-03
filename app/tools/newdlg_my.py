@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """새 회화(L1 20편×8턴 짧은 채팅 · L2 30편×12턴 연애 위주). **남자판·여자판 두 벌**(사용자 12-02): Gemini 가 남자 학습자판(알렉스)을 쓰면 Claude 가 검수하고 여자판(스텔라 စတယ်လာ)으로 바꿔 `<id>_f.json` 으로 따로 둔다 — — Gemini 가 쓰고 Claude 가 검수(사용자 2026-12-02 「새 회화는 제미나이가 쓰도록 하고 니가 검수해」).
-  python3 tools/newdlg_my.py prompts L1|L2     # 아직 통과하지 못한 편의 요청문을 <git>/data/review/newdlg/prompts/ 에 쓰고 목록(list_<레벨>.tsv)을 낸다
+  python3 tools/newdlg_my.py prompts L1|L2 [all]   # 요청문(12-03 새로 씀 — 따라 말하기 연습용 구성). all = 받은 편·예비 편까지. 아직 통과하지 못한 편의 요청문을 <git>/data/review/newdlg/prompts/ 에 쓰고 목록(list_<레벨>.tsv)을 낸다
   python3 tools/newdlg_my.py check  L1|L2      # raw/<id>.md(Gemini 답)를 읽어 편 JSON(<git>/data/review/newdlg/<id>.json)으로 바꾸고 낱말 기준을 잰다
 기준: 턴 수 · 남자판에 여자 말 없음 · 이름 자리표 없음. 낱말 폭(레벨 낱말 비율·밖 낱말)은 참고 값일 뿐 통과 조건이 아니다 — 자연스러움이 먼저(사용자 12-02). 자연스러움은 Claude 가 읽고 판단해 고칠 줄을 Gemini 에 다시 보낸다.
 낱말 구간 = data/review/cliff/cliff_my_dict_20261201.json. 앱에는 아직 넣지 않는다(화면 변경은 uk 공지 뒤)."""
@@ -42,42 +42,67 @@ def met(level):
     return r
 
 
-def prompts(level):
-    m = met(level); todo = [W[k - 1] for k in range(START[level], END[level] + 1) if k not in m]
-    allow = ' '.join(w[0] for w in W[:END[level]])
-    lst = []
-    for e in PLAN[level]:
-        d = load(e['id'])
-        if d and d.get('pass'): continue
-        fb = ('\n앞에 쓴 판은 기준에 걸렸습니다 — ' + d['why'] + ' 이 점을 고쳐 처음부터 다시 써 주세요.\n') if d and d.get('why') else ''
-        n = TURNS[level]
-        form = '짧은 채팅(메신저·언어교류 앱·SNS 댓글·친구 문자). 한 턴은 짧게 1~2문장.' if level == 'L1' else '연애·썸 위주의 채팅 또는 대화. 한 턴은 1~2문장, 설레는 한 줄이 한 번은 나오게(수위 12세 이용가).'
-        txt = f'''[my-{e["id"]}] 한국인 학습자용 미얀마어 회화 한 편 — 양곤 구어. 충분히 꼼꼼하게 써 주세요.
-당신은 양곤 토박이 작가입니다. 아래 조건으로 회화 **한 편({n}턴)**을 새로 써 주세요.
-- 레벨 {level}: {form}
-- 상황: {e["situation"]}
-- 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 **남자** 학습자), B = {e["who"]}. A 와 B 가 번갈아 말하고 정확히 {n}턴.
-- **자연스러움이 가장 중요합니다.** 양곤 사람이 실제로 이렇게 말하겠다 싶은 대화여야 합니다. 아래 「쉬운 낱말」은 되도록 이 안에서 고르라는 참고일 뿐이고, 자연스러운 말에 필요하면 그 밖의 낱말을 써도 됩니다(어려운 낱말·드문 낱말만 피하세요).
-- 아래 「먼저 넣을 낱말」 가운데 이 상황에 어울리는 것을 {"5~6" if level == "L1" else "8~9"}개 골라 자연스럽게 넣어 주세요(억지로 넣지 말고, 앞뒤가 맞는 대화가 먼저).
-- 이 편은 **남자 학습자판**입니다(여자판은 따로 만듭니다). A(알렉스)는 남자 화자의 말을 씁니다: 정중할 때 1인칭 ကျွန်တော်, 끝말 ခင်ဗျာ·ဗျ. 친구 사이면 ငါ·မင်း. B 는 자기 성별에 맞게(여자면 ကျွန်မ·ရှင်). **한 편 안에서 말투를 섞지 마세요** — 처음 만난 사이면 끝까지 정중하게(ပါ), 친구면 끝까지 편하게. 낮춤말 နင် 은 아주 친한 사이에만.
-- 낱말 사이는 띄어 씁니다(조사·문말 표지도 띄움, 예: မ သိ ဘူး။ / ဘာ လုပ် နေ လဲ။). 문장 끝은 ။
-- 교과서체·문어체(သည်·၏)·번역투 금지. 미얀마 사람이 실제로 보내는 말투로, 마지막 턴은 여운이나 웃음이 남게.
-- 이름 자리표({{name}}·[이름]·○○ 같은 것)를 쓰지 않습니다(사용자 12-02 「이름 그냥 정해서 진행해」). 학습자 이름은 항상 알렉스(အဲလက်စ်), 상대는 위에 적은 이름, 그 밖의 사람이 나오면 흔한 미얀마 이름을 직접 정해 쓰세요. 한국어 뜻에도 「알렉스」로 씁니다.
-- 학습자의 출신 나라를 정하지 않습니다 — 「한국에서 왔어요」 같은 출신 문장과 한국 이름을 쓰지 않습니다(전 언어 공통, 사용자 12-02).
-- 「랜덤 채팅방」은 쓰지 않습니다 — 모르는 사람과 만나는 곳은 언어교류 앱입니다. 데이팅 앱도 쓰지 않습니다.
-- 출처·작품·실존 상표 이름 금지.{fb}
-답은 아래 형식 **그대로**(설명·머리말 없이):
+# 요청문 — 12-03 처음부터 새로 씀(사용자 지시, 전자책 세션 전달: 섀도잉 책의 구성·방식을 기준으로. 옛 요청문은 지움).
+# 기준으로 삼은 구성: 하루 한 장면(작은 이야기가 있는 생활 대화) → 듣기 → 읽기(핵심 표현 풀이 + 자연스러운 번역) → 보고 따라 말하기 → 안 보고 따라 말하기 → 녹음.
+# 그래서 요청문이 요구하는 것: ① 장면 하나에 작은 이야기 ② 한 숨에 따라 말할 수 있는 입말 ③ 통째로 외울 핵심 표현 ④ 뜻이 통하는 번역.
+FORM = {
+    'L1': dict(n=8, key=4, scene='짧은 채팅이나 짧은 만남(메신저·언어교류 앱·친구 문자·가게·길)', line='한 턴은 한 문장, 길어도 두 문장. 한 숨에 따라 말할 수 있는 길이'),
+    'L2': dict(n=12, key=6, scene='연애·썸 위주의 채팅이나 만나서 하는 대화(수위 12세 이용가)', line='한 턴은 한두 문장. 긴 턴과 아주 짧은 맞장구가 섞이게'),
+}
+RULES = """[말투 규칙 — 미얀마어]
+- 양곤 입말. 교과서체·문어체(သည်·၏)·번역투를 쓰지 않습니다.
+- 이 편은 남자 학습자판입니다(여자판은 따로 만듭니다). A(알렉스)는 남자 화자의 말: 정중할 때 ကျွန်တော်·ခင်ဗျာ·ဗျ, 친구 사이면 ငါ·မင်း. B 는 자기 성별에 맞게(여자면 ကျွန်မ·ရှင်).
+- 한 편 안에서 말 높이를 섞지 않습니다 — 처음 만난 사이면 끝까지 정중하게(ပါ), 친구면 끝까지 편하게. နင် 은 아주 친한 사이에만.
+- 낱말 사이는 띄어 씁니다(조사·문말 표지도 띄움, 예: မ သိ ဘူး။ / ဘာ လုပ် နေ လဲ။). 문장 끝은 ။ , 묻는 말도 ။ 로 끝냅니다.
+- 미얀마 글자만 씁니다(다른 나라 글자·로마자 섞지 않음).
+[이름·배경]
+- 학습자 이름은 항상 알렉스(အဲလက်စ်). 상대는 아래 적은 이름. 그 밖의 사람이 나오면 흔한 미얀마 이름을 직접 정합니다. 이름 자리표({name}·[이름]·○○)를 쓰지 않습니다.
+- 학습자의 출신 나라를 정하지 않습니다(출신을 말하는 문장·한국 이름 없음).
+- 모르는 사람과 만나는 곳은 언어교류 앱입니다(랜덤 채팅방·데이팅 앱 없음).
+- 출처·작품·실존 상표 이름을 쓰지 않습니다."""
+
+
+def prompt_of(level, e):
+    f = FORM[level]; n = f['n']
+    return f"""[my-{e["id"]}] 따라 말하기(섀도잉) 연습용 미얀마어 회화 한 편. 충분히 꼼꼼하게 써 주세요.
+당신은 양곤에서 나고 자란 방송 작가입니다. 학습자는 이 대화를 ① 글 없이 듣고 ② 글과 뜻을 읽고 ③ 글을 보며 성우와 동시에 따라 말하고 ④ 글 없이 따라 말하고 ⑤ 자기 목소리를 녹음해 견줍니다. 그러니 **귀로 들어도 장면이 그려지고, 입으로 따라 하기 좋은 대화**여야 합니다.
+
+[이 편]
+- 레벨 {level}: {f['scene']}.
+- 장면: {e["situation"]}
+- 인물: A = 알렉스(အဲလက်စ်, 미얀마어를 배우는 외국인 남자), B = {e["who"]}. A 와 B 가 번갈아 말하고 정확히 {n}턴.
+
+[쓰는 법]
+1. **작은 이야기가 있어야 합니다.** 인사만 주고받다 끝나지 않게: 첫 두 턴 안에 무슨 일인지 드러나고, 가운데에서 한 번 어긋나거나 뜻밖의 말이 나오고, 마지막 턴은 웃음이나 여운으로 끝납니다. 두 사람의 성격이 말에서 보이게(예: 한쪽은 급하고 한쪽은 느긋함).
+2. **입말 그대로.** 양곤 사람이 이 장면에서 실제로 하는 말이어야 합니다. 맞장구·감탄·말끝(နော်·လေ·ပေါ့·ကွာ 같은 것)을 살리고, 묻고 답하기만 되풀이하지 않습니다. 채팅 장면이어도 소리 내어 말할 수 있는 문장으로 씁니다.
+3. **따라 말하기 좋은 길이.** {f['line']}. 설명하는 긴 문장, 나열하는 문장은 쓰지 않습니다.
+4. **핵심 표현 {f['key']}개.** 미얀마 사람이 날마다 쓰는 굳은 표현(통째로 외워 두면 다른 자리에서도 그대로 쓰는 말)을 {f['key']}개 대화에 넣고, 대화 뒤에 따로 적습니다. 낱말 하나가 아니라 두 낱말 이상으로 된 말이어야 하고, 대화에 나온 꼴 그대로 적습니다.
+5. **번역은 뜻이 통하는 한국어 입말로.** 낱말을 하나씩 옮기지 말고 한국 사람이 그 자리에서 할 말로. 말 높이(존댓말·반말)를 미얀마어와 맞춥니다.
+6. 자연스러움이 가장 중요합니다. 낱말은 쉬운 일상 낱말로 — 어려운 낱말·드문 낱말·글에서만 쓰는 낱말은 피합니다.
+
+{RULES}
+
+답은 아래 형식 **그대로**(설명·머리말 없이, 굵은 글씨 표시 없이):
 제목 | (한국어 제목 14자 이내)
 1 | B | 미얀마어 | 한국어
 2 | A | 미얀마어 | 한국어
 … {n}번까지
+표현 | 미얀마어 표현 | 한국어 뜻 | 언제 쓰는 말인지 한 줄(한국어)
+… 표현 {f['key']}줄
+"""
 
-먼저 넣을 낱말: {' '.join(w[0] for w in todo[:120])}
 
-쉬운 낱말(참고): {allow}
-'''
-        p = f'{ND}/prompts/{e["id"]}.txt'; open(p, 'w', encoding='utf-8').write(txt); lst.append(f'../data/review/newdlg/prompts/{e["id"]}.txt\t../data/review/newdlg/raw/{e["id"]}.md')
-    open(f'{ND}/list_{level}.tsv', 'w').write('\n'.join(lst) + ('\n' if lst else '')); print(level, '보낼 편', len(lst), '남은 낱말', len(todo))
+def prompts(level, *opt):
+    """요청문을 <git>/data/review/newdlg/prompts/<id>.txt 에 쓴다(한 편에 한 요청문). 기본은 아직 통과하지 못한 편만, `all` 을 붙이면 이미 받은 편과 예비 편(L2_spare)까지 전부."""
+    al = 'all' in opt
+    eps = PLAN[level] + (PLAN.get(level + '_spare', []) if al else []); lst = []
+    os.makedirs(f'{ND}/prompts', exist_ok=True)
+    for e in eps:
+        d = load(e['id'])
+        if d and d.get('pass') and not al: continue
+        open(f'{ND}/prompts/{e["id"]}.txt', 'w', encoding='utf-8').write(prompt_of(level, e))
+        lst.append(f'../data/review/newdlg/prompts/{e["id"]}.txt\t../data/review/newdlg/raw/{e["id"]}.md')
+    open(f'{ND}/list_{level}.tsv', 'w').write('\n'.join(lst) + ('\n' if lst else '')); print(level, '요청문', len(lst), '편')
 
 
 def check(level):
@@ -87,10 +112,11 @@ def check(level):
         if not os.path.exists(raw): continue
         old = load(e['id'])
         if old and old.get('pass') and os.path.getmtime(f'{ND}/{e["id"]}.json') >= os.path.getmtime(raw): ok += 1; continue
-        title, turns = '', []
+        title, turns, expr = '', [], []
         for l in open(raw, encoding='utf-8'):
             c = [x.strip() for x in l.strip().strip('|').split('|')]
             if len(c) >= 2 and c[0] == '제목': title = c[1]
+            elif len(c) >= 3 and c[0] == '표현': expr.append(dict(my=N(c[1]), ko=c[2], use=c[3] if len(c) > 3 else ''))
             elif len(c) >= 4 and c[0].isdigit() and c[1] in ('A', 'B'): turns.append(dict(num=int(c[0]), speaker=c[1], my=N(c[2]), rd=rd_my.read(c[2]), ko=c[3]))
         T = [x for t in turns for x in toks(t['my'])]; why = []
         if len(turns) != TURNS[level]: why.append(f'턴 수가 {len(turns)}입니다({TURNS[level]}턴이어야 함).')
@@ -100,7 +126,7 @@ def check(level):
         for t in turns:   # 남자판: A 가 여자 말(ကျွန်မ·ရှင်)을 쓰면 안 된다
             if t['speaker'] == 'A' and re.search(r'ကျွန်မ|(^| )ရှင်( |။|$)', t['my']): why.append(f'{t["num"]}번 A(남자) 대사에 여자 화자의 말이 있습니다.'); break
         new = sorted({w for w, r in T if START[level] <= r <= END[level]})
-        d = dict(id=e['id'], level=level, title=title, situation=e['situation'], speakers={'A': 'အဲလက်စ်', 'B': e['who']}, turns=turns, cov=cov, out=out, zone_words=new, **{'pass': not why}, why=' '.join(why), writer='Gemini', status='draft')
+        d = dict(id=e['id'], level=level, title=title, situation=e['situation'], speakers={'A': 'အဲလက်စ်', 'B': e['who']}, turns=turns, expr=expr, cov=cov, out=out, zone_words=new, **{'pass': not why}, why=' '.join(why), writer='Gemini', status='draft')
         json.dump(d, open(f'{ND}/{e["id"]}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         ok += not why; print(e['id'], '통과' if not why else '걸림', cov, len(out), len(new), title, '|', ' '.join(why)[:120])
     m = met(level); z = range(START[level], END[level] + 1)
