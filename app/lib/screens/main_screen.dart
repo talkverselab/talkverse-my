@@ -1,3 +1,4 @@
+import '../widgets/achievement_panel.dart';
 import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +49,7 @@ class _MainScreenState extends State<MainScreen> {
   static List<NavigationDestination> get _tabs => [
     NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('홈')),
     NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: tr('학습')),
-    NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: tr('진행')),
+    NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: tr('달성률')),
     NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tr('프로필')),
   ];
 
@@ -183,7 +184,7 @@ class LearnScreen extends StatelessWidget {
         (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
       ]),
       (tr('회화'), [
-        (tr('자주 쓰는 문장'), tr('L0 · 가장 많이 쓰는 문장 · 하루 20문장'), Icons.chat_bubble_outline, AppColors.lusa, (_) => const L0CourseScreen()),
+        (tr('자주 쓰는 문장'), tr('L0 · 가장 많이 쓰는 문장 · 12문장씩 묶음'), Icons.chat_bubble_outline, AppColors.lusa, (_) => const L0CourseScreen()),
         (tr('토크버스 커리큘럼'), tr('레벨에서 회화를 골라 연습 · 복습 · 코스 시험'), Icons.school_outlined, AppColors.beni, (_) => const CurriculumScreen()),
         (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
         // AI 회화 작성(일본어앱 맞춤 회화와 같은 화면, CURRICULUM_SPEC §11) — 사용자 결정 11-29 로 보임(kCustomScriptLive=true).
@@ -204,6 +205,8 @@ class LearnScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + bottomInset(context)),
         children: [
+          // 달성률 요약 — 누르면 달성률 화면(사용자 12-03)
+          Padding(padding: const EdgeInsets.only(top: 8), child: AchievementPanel(compact: true, onTap: () => openPane(context, (_) => const ProgressScreen()))),
           for (final (head, items) in sections) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),

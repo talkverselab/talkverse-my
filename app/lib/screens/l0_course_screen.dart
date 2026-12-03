@@ -1,3 +1,4 @@
+import '../services/achievements.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -115,6 +116,7 @@ class L0Progress {
   static Future<void> markUnit(int n) async {
     final p = await Prefs.getInstance();
     await p.setStringList(_kUnits, {...?p.getStringList(_kUnits), '$n'}.toList());
+    Achieve.tick.value++;
   }
 
   static Future<void> setKnown(String id, bool ok) async {

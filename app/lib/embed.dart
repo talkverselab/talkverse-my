@@ -1,3 +1,4 @@
+import 'services/achievements.dart';
 import 'package:flutter/material.dart';
 
 import 'screens/sense_course_screen.dart' show SenseCourse;
@@ -46,6 +47,7 @@ Future<void> embedInit({bool embedded = false}) async {
   await AppLangPrefs.load();
   await LearnerPrefs.load();
   await AchievementService.instance.load();
+  Achieve.touch(); // 공부한 날(연속 일수)
   Account.load(); // 저장된 로그인 표시 + 뒤에서 토큰 갱신(기다리지 않음)
   // 가격·상품 ID = Talkverse 공통(talkverse/PRICING.md). 통합 앱이면 구매 스트림은 공용 결제가 넘겨준다(Purchase.onPurchaseUpdates).
   Purchase.configure(Entitlement.lang, Entitlement.plans);
