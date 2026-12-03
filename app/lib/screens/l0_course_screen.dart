@@ -325,7 +325,9 @@ class _L0DayScreenState extends State<L0DayScreen> {
 class L0WordIntro extends StatefulWidget {
   final List<L0Word> words;
   final VoidCallback onDone;
-  const L0WordIntro({super.key, required this.words, required this.onDone});
+  /// 마지막 낱말의 단추 글자(회화 앞에서는 「회화 보기」).
+  final String? lastLabel;
+  const L0WordIntro({super.key, required this.words, required this.onDone, this.lastLabel});
   @override
   State<L0WordIntro> createState() => _L0WordIntroState();
 }
@@ -401,7 +403,7 @@ class _L0WordIntroState extends State<L0WordIntro> {
         Row(children: [
           Expanded(child: OutlinedButton(key: const ValueKey('l0-word-skip'), onPressed: widget.onDone, child: Text(tr('건너뛰기')))),
           const SizedBox(width: 12),
-          Expanded(flex: 2, child: FilledButton(key: const ValueKey('l0-word-next'), onPressed: _next, child: Text(_i >= n - 1 ? tr('다음: 문법 한 장') : tr('다음')))),
+          Expanded(flex: 2, child: FilledButton(key: const ValueKey('l0-word-next'), onPressed: _next, child: Text(_i >= n - 1 ? (widget.lastLabel ?? tr('다음: 문법 한 장')) : tr('다음')))),
         ]),
       ]),
     );

@@ -1,3 +1,5 @@
+import '../services/word_book.dart';
+import 'l0_course_screen.dart' show L0Word, L0WordIntro;
 import '../widgets/locked_episode.dart';
 import '../data/entitlement.dart';
 import '../services/usage.dart';
@@ -210,10 +212,24 @@ class DialogueScreen extends StatefulWidget {
 
 class _DialogueScreenState extends State<DialogueScreen> {
   Dialogue get d => widget.dialogue;
+  List<L0Word>? _newWords; // 회화 앞 「새 단어」 — 처음 여는 편만(다시 보기는 위 단추)
+
+  Future<void> _wordIntro({bool force = false}) async {
+    if (!WordBook.introEnabled || !Entitlement.dialogueOpen(d)) return;
+    if (!force && await WordBook.seen(d.id)) return;
+    final w = await WordBook.newWordsOf(d);
+    if (mounted && w.isNotEmpty) setState(() => _newWords = w);
+  }
+
+  void _introDone() {
+    WordBook.markSeen(d.id);
+    setState(() => _newWords = null);
+  }
 
   @override
   void initState() {
     super.initState();
+    _wordIntro();
     DialogueService.instance.setLastOpened(d.id);
     if (Entitlement.dialogueOpen(d)) Usage.dialogue(d.id); // 잠겨서 안내만 본 편은 세지 않는다
   }
@@ -229,6 +245,13 @@ class _DialogueScreenState extends State<DialogueScreen> {
   @override
   Widget build(BuildContext context) {
     if (!Entitlement.dialogueOpen(d)) return LockedEpisode(title: '${d.emoji} ${d.title}', onUnlocked: () { if (mounted) setState(() {}); });
+    if (_newWords != null) {
+      return Scaffold(
+        backgroundColor: AppColors.washi,
+        appBar: AppBar(title: Text(trf('새 단어 · {0}', [d.title]), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumi))),
+        body: L0WordIntro(key: const ValueKey('ep-word-intro'), words: _newWords!, onDone: _introDone, lastLabel: tr('회화 보기')),
+      );
+    }
     final wide = isWide(context);
     return Scaffold(
       backgroundColor: AppColors.washi,
@@ -241,6 +264,12 @@ class _DialogueScreenState extends State<DialogueScreen> {
         ]),
         actions: [
           const ReadingToggleAction(),
+          IconButton(
+            key: const ValueKey('ep-new-words'),
+            tooltip: tr('새 단어'),
+            icon: const Icon(Icons.abc, color: AppColors.ai),
+            onPressed: () => _wordIntro(force: true),
+          ),
           IconButton(
             tooltip: tr('그림 카드(글자 없이)'),
             icon: const Icon(Icons.style_outlined, color: AppColors.ai),

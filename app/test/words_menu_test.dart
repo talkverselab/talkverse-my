@@ -1,4 +1,5 @@
 // 2026-11-07 단어·메뉴 개편 — 절벽 단어 타일, 앱 소개, 메뉴·프로필, 문장 레마 탭/길게 누름, 읽기 보조(기본 미표시).
+import 'package:burmese_universe/services/word_book.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -29,6 +30,7 @@ import 'package:burmese_universe/widgets/lemma_sentence.dart';
 import 'package:burmese_universe/widgets/word_sheet.dart';
 
 void main() {
+  WordBook.introEnabled = false; // 새 단어 화면은 word_intro_test 에서 본다
   TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late Set<String> known;

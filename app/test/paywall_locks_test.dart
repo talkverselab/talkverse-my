@@ -1,3 +1,4 @@
+import 'package:burmese_universe/services/word_book.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -12,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// 이용권 잠금 경계(PAYWALL_SPEC §2·§5): 1단계 열림 · 2단계 잠김 · 이용권 있으면 열림. 값은 커리큘럼 JSON(free·freeSteps·freeSenseLevels).
 void main() {
+  WordBook.introEnabled = false; // 새 단어 화면은 word_intro_test 에서 본다
   final svc = CurriculumService.instance;
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {

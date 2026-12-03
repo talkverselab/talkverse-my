@@ -1,5 +1,6 @@
 // 회화 리더(시안 02) — 편 파일(dialogues/R*/<주제>/<편>.json) 읽기 변환 + 아이패드·폰 크기에서 넘침 없는지(위젯 테스트, 그림·TTS 없이).
 // 편 수는 작가 세션이 계속 더하므로 정확한 수가 아니라 「샘플 6편 이상」으로 본다.
+import 'package:burmese_universe/services/word_book.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,6 +19,7 @@ import 'package:burmese_universe/widgets/achievement_desk.dart';
 import 'package:burmese_universe/widgets/learner_setup_dialog.dart';
 
 void main() {
+  WordBook.introEnabled = false; // 새 단어 화면은 word_intro_test 에서 본다
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => Entitlement.testPremium = true); // 리더 시험은 이용권 잠금과 따로(잠금은 paywall_locks_test)

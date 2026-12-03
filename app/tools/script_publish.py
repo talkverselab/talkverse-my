@@ -29,7 +29,7 @@ PREFIX = 'script/my'
 
 
 def current():
-    paths = sorted(glob.glob(str(DATA / 'dialogues/R[0-4]/*/*.json'))) + sorted(glob.glob(str(DATA / 'grammar/lesson*.json'))) + [str(DATA / 'grammar/steps.json'), str(DATA / 'grammar/sense_course.json'), str(DATA / 'l0_sentences.json')] + sorted(glob.glob(str(DATA / 'i18n/*.json')))   # L0 문장도 서버 원고로(12-03, vi 체크리스트 1-1·1-3)
+    paths = sorted(glob.glob(str(DATA / 'dialogues/R[0-4]/*/*.json'))) + sorted(glob.glob(str(DATA / 'grammar/lesson*.json'))) + [str(DATA / 'grammar/steps.json'), str(DATA / 'grammar/sense_course.json'), str(DATA / 'l0_sentences.json'), str(DATA / 'words_my.json')] + sorted(glob.glob(str(DATA / 'i18n/*.json')))   # L0 문장도 서버 원고로(12-03, vi 체크리스트 1-1·1-3)
     out = {}
     for p in paths:
         b = Path(p).read_bytes()

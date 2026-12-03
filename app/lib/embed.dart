@@ -1,3 +1,4 @@
+import 'services/word_book.dart';
 import 'services/dialogue_service.dart';
 import 'services/pitch_coach.dart';
 import 'services/achievements.dart';
@@ -50,6 +51,7 @@ Future<void> embedInit({bool embedded = false}) async {
     SenseCourse.clear();
     L0Data.clear();
     PitchCoach.instance.clearData();
+    WordBook.clear();
     DialogueService.instance.reloadGloss();
   });
   await AppLangPrefs.load();
