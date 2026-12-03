@@ -1,6 +1,9 @@
+import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:burmese_universe/screens/curriculum_screen.dart';
+import 'package:burmese_universe/screens/dialogue_screen.dart';
 import 'package:burmese_universe/data/entitlement.dart';
 import 'package:burmese_universe/services/curriculum_service.dart';
 import 'package:burmese_universe/services/dialogue_service.dart';
@@ -39,6 +42,21 @@ void main() {
     expect(Entitlement.grammarStepOpen(9), isTrue);
     expect(Entitlement.senseLevelOpen(10), isTrue);
     expect(Entitlement.dialogueOpen(r2), isTrue);
+  });
+
+  testWidgets('잠긴 편은 어느 길로 열어도 자물쇠 안내(편 화면이 스스로 판정)', (t) async {
+    if (!DialogueService.instance.isLoaded) await t.runAsync(() => DialogueService.instance.ensureLoaded());
+    Entitlement.testPremium = false;
+    final locked = DialogueService.instance.list(region: 'R1').firstWhere((d) => !d.free);
+    final open = DialogueService.instance.list(region: 'R1').firstWhere((d) => d.free);
+    expect(Entitlement.idOpen(locked.id), isFalse);
+    expect(Entitlement.idOpen(open.id), isTrue);
+    expect(Entitlement.idOpen('custom_없는편'), isTrue); // 내가 만든 대화
+    for (final w in <Widget>[DialogueScreen(dialogue: locked), CurriculumPracticeScreen(dialogue: locked)]) {
+      await t.pumpWidget(MaterialApp(home: w));
+      expect(find.byKey(const ValueKey('locked-episode')), findsOneWidget);
+    }
+    Entitlement.testPremium = null;
   });
 
   testWidgets('서버 값이 바뀌면 그대로(free·freeSteps·freeSenseLevels)', (t) async {

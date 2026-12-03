@@ -1,3 +1,5 @@
+import '../data/entitlement.dart';
+import '../widgets/locked_episode.dart';
 import 'dart:convert';
 
 import '../services/usage.dart';
@@ -77,7 +79,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
   @override
   void initState() {
     super.initState();
-    Usage.dialogue(widget.meta.id);
+    if (Entitlement.idOpen(widget.meta.id)) Usage.dialogue(widget.meta.id); // 잠겨서 안내만 본 편은 세지 않는다
     _load();
   }
 
@@ -130,6 +132,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Entitlement.idOpen(widget.meta.id)) return LockedEpisode(title: widget.meta.title, onUnlocked: () { if (mounted) setState(() {}); });
     final total = _turns.length;
     final done = _turns.where((t) => _learned.contains(t.id)).length;
     return Scaffold(

@@ -1,3 +1,4 @@
+import '../widgets/locked_episode.dart';
 import '../data/entitlement.dart';
 import '../services/usage.dart';
 import 'package:flutter/material.dart';
@@ -446,7 +447,7 @@ class _CurriculumPracticeScreenState extends State<CurriculumPracticeScreen> {
   @override
   void initState() {
     super.initState();
-    Usage.dialogue(d.id);
+    if (Entitlement.dialogueOpen(d)) Usage.dialogue(d.id); // 잠겨서 안내만 본 편은 세지 않는다
   }
 
   @override
@@ -491,6 +492,7 @@ class _CurriculumPracticeScreenState extends State<CurriculumPracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Entitlement.dialogueOpen(d)) return LockedEpisode(title: '${d.emoji} ${d.title}', onUnlocked: () { if (mounted) setState(() {}); });
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(

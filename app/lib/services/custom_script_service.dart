@@ -79,6 +79,7 @@ class CustomScriptItem {
       m['region'] ??= level;
       m['island'] ??= domain;
       m['kind'] = 'custom';
+      m['free'] = true; // 내가 만든 대화는 이용권 잠금 대상이 아니다
       final d = Dialogue.fromJson(m);
       if (d != null && d.turns.isNotEmpty) {
         dialogue = d;

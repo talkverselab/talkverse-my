@@ -1,3 +1,5 @@
+import '../data/entitlement.dart';
+import '../widgets/locked_episode.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' hide Column;
@@ -136,7 +138,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
                       subtitle: Text(
                           trf('{0} · {1}문장 · 3단계 통과 {2}', [e.meta.level, e.total, e.passed3]),
                           style: const TextStyle(fontSize: 12)),
-                      trailing: const Icon(Icons.mic, color: AppColors.rojo),
+                      trailing: Entitlement.idOpen(e.meta.id) ? const Icon(Icons.mic, color: AppColors.rojo) : const Icon(Icons.lock_outline, color: AppColors.tintaLight),
                       onTap: () async {
                         await Navigator.push(
                           context,
@@ -232,7 +234,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (Entitlement.idOpen(widget.meta.id)) _load(); // 잠긴 편은 녹음을 시작하지 않는다
   }
 
   @override
@@ -383,6 +385,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Entitlement.idOpen(widget.meta.id)) return LockedEpisode(title: widget.meta.title, onUnlocked: () { if (!mounted) return; setState(() {}); if (Entitlement.idOpen(widget.meta.id)) _load(); });
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(

@@ -1,3 +1,4 @@
+import '../widgets/locked_episode.dart';
 import '../data/entitlement.dart';
 import '../services/usage.dart';
 import 'package:flutter/material.dart';
@@ -214,7 +215,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
   void initState() {
     super.initState();
     DialogueService.instance.setLastOpened(d.id);
-    Usage.dialogue(d.id); // 잠긴 편은 gate 가 막아 여기까지 오지 않는다
+    if (Entitlement.dialogueOpen(d)) Usage.dialogue(d.id); // 잠겨서 안내만 본 편은 세지 않는다
   }
 
   @override
@@ -227,6 +228,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Entitlement.dialogueOpen(d)) return LockedEpisode(title: '${d.emoji} ${d.title}', onUnlocked: () { if (mounted) setState(() {}); });
     final wide = isWide(context);
     return Scaffold(
       backgroundColor: AppColors.washi,

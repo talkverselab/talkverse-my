@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:burmese_universe/data/entitlement.dart';
 import 'package:burmese_universe/core/theme.dart';
 import 'package:burmese_universe/screens/dialogue_card_screen.dart';
 import 'package:burmese_universe/screens/dialogue_screen.dart';
@@ -19,6 +20,8 @@ import 'package:burmese_universe/widgets/learner_setup_dialog.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() => Entitlement.testPremium = true); // 리더 시험은 이용권 잠금과 따로(잠금은 paywall_locks_test)
+  tearDown(() => Entitlement.testPremium = null);
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await LearnerPrefs.load();

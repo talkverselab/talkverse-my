@@ -36,6 +36,12 @@ class Entitlement {
 
   /// 회화 편 — 편 파일에 `free` 가 붙은 편만 무료(L1 절반 · L2·L3 여행 다섯 편씩, 사용자 12-03 · 베트남어 기준).
   static bool dialogueOpen(Dialogue d) => _paid || d.free;
+
+  /// 편 id 로 — 번들·서버 원고에 없는 id(내가 만든 대화)는 열린 것으로.
+  static bool idOpen(String id) {
+    final d = DialogueService.instance.byId(id);
+    return d == null || dialogueOpen(d);
+  }
   /// 커리큘럼 단계(서버 free, 없으면 1단계만).
   static bool stageOpen(String lv) => _paid || CurriculumService.instance.stageFree(lv);
   /// 문법 스텝 n(1부터) — freeSteps 까지 무료.
