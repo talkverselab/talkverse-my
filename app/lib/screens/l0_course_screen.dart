@@ -1,9 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import '../services/script_sync.dart';
 
-import '../core/embed_env.dart';
 import '../core/l10n.dart';
 import '../core/pane.dart';
 import '../core/platform.dart';
@@ -27,8 +26,11 @@ class L0Item {
 class L0Data {
   L0Data._();
   static Future<({List<L0Item> items, int perDay})>? _f;
+
+  /// 서버 원고가 새로 들어오면 읽어 둔 것을 버린다.
+  static void clear() => _f = null;
   static Future<({List<L0Item> items, int perDay})> load() => _f ??= () async {
-        final j = json.decode(await rootBundle.loadString(assetPath('assets/data/l0_sentences.json'))) as Map<String, dynamic>;
+        final j = json.decode(await ScriptSync.instance.load('l0_sentences.json')) as Map<String, dynamic>; // 서버 원고가 있으면 그것(vi 체크리스트 1-3)
         return (
           items: [
             for (final s in (j['sentences'] as List).cast<Map<String, dynamic>>())

@@ -25,10 +25,23 @@ const _kRel = 'grammar/sense_course.json';
 /// 화면 이름: 언어감각 급은 S1~S10(S = 세션) — 커리큘럼 L 단계와 헷갈리지 않게(사용자 11-29, ~/talkverse/VI_STANDARD.md §2). 내부 id·영상 주소는 `L<n>` 그대로.
 String senseLabel(String id) => id.replaceFirst(RegExp(r'^L'), 'S');
 
+/// 화면에 보이는 세션 번호 = 원고에 놓인 차례(1부터, 내용 있는 급만). 서버 원고에서 차례를 바꾸거나 새 세션을 끼워도 번호가 차례대로 붙는다.
+int sensePos(List<(Map<String, dynamic>, Map<String, dynamic>)> all, Map<String, dynamic> lv) {
+  final ids = <String>[];
+  for (final e in all) {
+    final id = e.$1['id'] as String;
+    if (!ids.contains(id)) ids.add(id);
+  }
+  return ids.indexOf(lv['id'] as String) + 1;
+}
+
 class SenseCourse {
   static Map<String, dynamic>? _cache;
   static Future<Map<String, dynamic>> load() async =>
       _cache ??= json.decode(await ScriptSync.instance.load(_kRel)) as Map<String, dynamic>;
+
+  /// 서버 원고가 새로 들어오면 읽어 둔 것을 버린다 — 새로 올라온 회차가 앱을 다시 켜지 않아도 보이게(vi 체크리스트 1-2).
+  static void clear() => _cache = null;
 
   static Future<Set<String>> done() async => ((await Prefs.getInstance()).getStringList(_kDoneKey) ?? const []).toSet();
 
@@ -123,7 +136,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
         child: Row(children: [
-          Expanded(child: Text('${senseLabel(lv['id'] as String)}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
+          Expanded(child: Text('S${sensePos(all, lv)}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
           if (!Entitlement.senseLevelOpen(SenseCourse.levelNo(d, lv))) const Icon(Icons.lock_outline, size: 18, color: AppColors.muted),
         ]),
       ));
@@ -253,7 +266,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${senseLabel(lv['id'] as String)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('S${sensePos(all, lv)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
         actions: const [ReadingToggleAction()],
       ),
       body: ListView(

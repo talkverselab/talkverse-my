@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'screens/sense_course_screen.dart' show SenseCourse;
+import 'screens/l0_course_screen.dart' show L0Data;
 import 'services/usage.dart';
 import 'core/embed_env.dart';
 import 'core/l10n.dart';
@@ -50,7 +52,11 @@ Future<void> embedInit({bool embedded = false}) async {
   // 회화 원고는 켤 때마다 무조건 서버 판을 확인해 받는다 — 그림·음성 내려받기(선택·「나중에」)와 따로(일본어앱 빌드 114, 사용자 지시 2026-11-17).
   // 느린 망에서는 startupWait 까지만 기다리고 앱을 연다(받기는 뒤에서 이어지고, 끝나면 회화 목록을 다시 읽는다).
   try {
-    await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
+    final changed = await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
+    if (changed) {
+      SenseCourse.clear(); // 언어감각 새 회차
+      L0Data.clear();
+    }
   } catch (_) {}
   // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작
   final v = WidgetsBinding.instance.platformDispatcher.views.first;

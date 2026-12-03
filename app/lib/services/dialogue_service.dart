@@ -1,4 +1,6 @@
 import '../core/embed_env.dart';
+import '../screens/sense_course_screen.dart' show SenseCourse;
+import '../screens/l0_course_screen.dart' show L0Data;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
@@ -258,6 +260,8 @@ class DialogueService {
     // 서버에 더 새 원고가 있으면 뒤에서 받아 다시 읽는다(없거나 실패하면 그대로) — 일본어앱 빌드 113·114 와 같음
     ScriptSync.instance.refresh().then((changed) async {
       if (!changed) return;
+      SenseCourse.clear(); // 언어감각·L0 도 서버 원고로 다시 읽는다
+      L0Data.clear();
       await _readAll();
       revision.value++;
     });
