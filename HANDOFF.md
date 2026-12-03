@@ -2,6 +2,13 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## 새 회화 방식 바뀜(12-03 낮, uk 공지 5821c62c): Claude 밑글 → GB10 젬마 바꿔 말하기 → Claude 검토 → Gemini 검수 → 저장
+- Gemini 작성은 멈춤. 새 요청문으로 Gemini 가 이미 쓴 6편(n1_01~06)은 `data/review/newdlg/gemini_written/` 에 따로 둠 — 쓸지는 사용자 결정.
+- **밑글 50편 씀**(`data/review/newdlg/draft/<id>.md` — L1 20×8턴, L2 30×12턴, 편마다 핵심 표현 4·6개). L2 는 알렉스(ကျွန်တော်)와 메(ကျွန်မ)가 정중한 말로 이어 가고, 친구 편(n2_16~18)만 반말.
+- 젬마: `python3 tools/gemma_para_my.py <id>…` → `para/<id>.json`(줄마다 변형 2개). 한 번에 한 편, 전 세션이 한 줄로 서서 느림(편당 3~15분). 시험(n1_07)에서 16개 중 3개쯤 깨짐(영문 섞임·틀린 조사) → 한 줄씩 봐야 함.
+- 남은 차례: 젬마 50편 → Claude 가 줄마다 변형 고르기(통과 없으면 밑글 두고 표시) → Gemini 검수(9245, 로그인돼 있음 — 틀린 문법·어색한 말·섞인 글자 지적) → 고친 것 저장·커밋. **앱·서버·리뷰 페이지·음성에는 아직 넣지 않음.** 끝나면 uk 에 「편 수 · 젬마 통과/버림 · Gemini 지적 수 · 저장 위치」.
+- 9245 크롬·터널은 Gemini 검수 때까지 켜 둠(터널 pid `/tmp/claude-501/my_tun9245.pid`).
+
 ## Gemini 가 쓴 새 회화 37편 내림 → 새 요청문으로 다시 받는 중(12-03 낮, uk 전달 사용자 지시)
 - 내린 것(커밋 15bc427 — git 기록에 남음): 남자판·여자판 37편, 받은 답(raw), Claude 검수 메모, review_state, newdlg_all.json. 앱·운영 서버에는 올라간 적 없음. **앱의 옛 150편은 Gemini 가 쓴 것이 아니어서 그대로**(uk 정정: 대상은 Gemini 가 쓴 회화만).
 - 리뷰 페이지(받음 0)·진행률 페이지 다시 올림(리뷰 `1796271873-74d3`, 진행률 `1796271875-e65b`). 리뷰 저장 문서는 없었음(사용자 리뷰 기록 0).
