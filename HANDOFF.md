@@ -2,6 +2,17 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## ⏸ 12-03 밤 멈춤(uk 전달 사용자 「언어세션에 지금 하던 작업 다 멈추고」) — 다음 지시가 올 때까지 새 작업·빌드·올리기 시작하지 않음
+멈춘 자리(이 절이 가장 새것):
+- **빌드 18 끝**: Android https://apps.talkverse.uk/JoLGd/928 (PC `-latest`·`-b18`) · iOS TestFlight 2612031853 · 서버 원고 rev 7. 번역 화면 한글 독음 숨김·뜻풀이 영어 대체 포함. `ios_release.sh` 는 `LANG=en_US.UTF-8` 없이 뒤에서 돌리면 pod install 이 죽는다.
+- **새 회화 앱 반영(사용자 이 창 12-03 「지금 넣음(여자판도 만들어서)」)** — 중간:
+  - 알렉스판 50편 = 앱 편 파일 `assets/data/dialogues/R1/friends/n1_*.json`·`R2/love|friends/n2_*.json`(`tools/newdlg_app_my.py` → `add_lemmas.py` → `written_by_my.py`), `gender: m`, L1 앞 10편 free(내 판단). 앱은 프로필 성별로 판을 고름(`Dialogue.gender`, 커밋 f56f0d3). **빌드 18 에는 없음 · 서버 원고에도 아직 안 올림.**
+  - 알렉스판 음성: 감정 계획 `data/tts/plan/n*.json` · Azure 조각 520개 `~/tts_work/my_az/wav/n*` 완료 · `pack.py … --upload` 는 멈출 때 돌던 한 건(아래 「음성 올리기」 줄 참조).
+  - 스텔라판: `tools/newdlg_female_my.py`(+ 손 고침 `data/review/newdlg/female_fix.txt` 32줄) → `final/<id>_f.md` 50편. L2 연애 편은 상대를 코코(남)로 바꾸고 두 사람 말을 뒤집음(내 판단). **Gemini 검수 답 38/50**(`graw/*_f.md`) 받고 멈춤 — 남은 12편은 `python3 tools/newdlg_grev_my.py prompts` 로 목록을 다시 만들어 보냄(크롬 9245·터널은 닫았음). 그 뒤 `greject.txt` 판단 → `apply` → `newdlg_app_my.py`(_f 도 함께 만듦) → `add_lemmas.py` → `written_by_my.py` → 감정 계획·Azure·pack → `usage_catalog_my.py`(uk 에 「화면 목록 올려」) → `script_publish.py --publish` → 빌드 19(Android+iOS).
+- **화면 문구 전부 다시 옮김(uk 전달 사용자 「메뉴전부다시」 — Fable 이 직접)**: `tools/i18n/retr_ui.py <코드> <파일…>`(번호\t번역, 자리표·한글·줄바꿈 검사). **끝: en · ja · zh-Hant · es**(각 552/553, 「한」은 비움). **남음 16**: th id ms fil km lo hi uz kk mn pt de fr it nl vi. 묶음(`assets/data/i18n/`)은 다시 쌌지만 서버 원고에는 아직 안 올림. 번역 화면의 「한국어」 표시는 20개 언어 모두 「뜻」으로, 상표는 Talkverse 로 통일.
+- **글쓴이 표시(uk 전달)**: 편 파일 `written_by`(옛 150편 x · 새 50편 cg) + `~/talkverse/train/written_by/my.tsv`. 스텔라판이 들어오면 도구를 다시 돌린다. uk 회신(「글쓴이 표시 — …」「새 회화 앱 반영 — n편」「메뉴 다시 옮김 — …」)은 아직 안 보냄 — 멈춤 지시로 보고도 보류.
+- 바꿔쓰기 학습셋 `data/train/paraphrase/my.jsonl` 520줄(끝, uk 에 보고함).
+
 ## 12-03 저녁까지 — 이 절이 가장 새것(아래 절들의 옛 서술보다 우선)
 - **저장소 `app/CLAUDE.md` 는 사용자 결정(12-03 「그냥지움」)으로 지움** — 서명 키·빌드 규칙 등 옛 내용은 git 기록(6571a75 앞)에만 있다. 맨 위 「다시 열면 app/CLAUDE.md」 안내는 옛말.
 - **구간 표기 L0·L1·L2·L3**(L0A·L0B 는 L0 로 합침, 내부 키 R1~R3 그대로). 아래 절의 「L0A·L0B」는 옛 표기.
