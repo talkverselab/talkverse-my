@@ -36,6 +36,33 @@ def rrow(l):
             f'<td class="m">{meter(cnt("saved", "json"), n, col[l])}</td><td>0편</td><td>0편</td><td>0편</td></tr>')
 
 
+def status():
+    """지금 상태 한 표(uk 공지 12-03) — 회화·무료 범위·화면 언어·음성·그림·빌드·정할 것. 수치는 저장소에서 센다."""
+    import glob as _g
+    A = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    eps = [json.load(open(f, encoding='utf-8')) for f in _g.glob(f'{A}/assets/data/dialogues/**/*.json', recursive=True)]
+    free = sum(1 for e in eps if e.get('free')); turns = sum(len(e.get('turns', [])) for e in eps)
+    cat = json.load(open(f'{A}/tool/usage_catalog.json', encoding='utf-8')); pages = cat.get('pages', cat) if isinstance(cat, dict) else cat
+    nf = sum(1 for x in pages if x.get('tier') == 'free')
+    ui = json.load(open(f'{R}/../i18n/ui_src.json', encoding='utf-8'))['s']; langs = len(_g.glob(f'{A}/assets/data/i18n/[!c]*.json')) + len(_g.glob(f'{A}/assets/data/i18n/c[!o]*.json'))
+    cen = len(json.load(open(f'{A}/assets/data/i18n/content_en.json', encoding='utf-8')))
+    saved = len(_g.glob(f'{R}/newdlg/saved/*.json'))
+    l0 = json.load(open(f'{A}/assets/data/l0_sentences.json', encoding='utf-8'))
+    rows = [
+        ('회화 — 앱에 든 것', f'{len(eps)}편 · {turns}턴 (L1~L3)'),
+        ('회화 — 새로 쓴 것', f'{saved}편 저장(밑글 → 바꿔 말하기 → 고르기 → 외부 검수 끝). 앱에는 아직 넣지 않음 — 검토 기다림'),
+        ('L0 자주 쓰는 문장', f"{len(l0['sentences'])}문장 · {len(l0['units'])}묶음(새 단어 → 문법 한 장 → 문장 → 카드 → 말하기)"),
+        ('무료 범위', f'L0 전부 · 회화 {free}편(L1 주제별 앞 절반 · L2·L3 다섯 편씩) · 화면 {len(pages)}개 가운데 무료 {nf} · 이용권 {len(pages) - nf}'),
+        ('화면 언어 — 문구', f'{langs + 1}개 언어(한국어 + {langs}) · 문구 {len(ui)}개 모두 번역(검수 전)'),
+        ('화면 언어 — 뜻풀이', f'영어 {cen}개 번역(검수 전) · 다른 언어는 아직 · 한글 독음 처리는 정하는 중'),
+        ('음성', '녹음 있는 줄 3,872(L0 문장 422 · 성조연습 낱말 320 · 회화 3,130) · 녹음이 없는 줄은 기기 음성 · 새 회화는 검토 뒤에 만듦'),
+        ('그림', '낱말 그림 없음 · L0 동네 지도 그림 없음'),
+        ('마지막 빌드', '17 — 그 뒤에 넣은 것(L0 묶음 과정 · 달성률 · 화면 언어 · 회화 앞 새 단어 · 무료 범위·잠금)은 아직 빌드·서버 원고에 안 올림'),
+        ('정할 것', '새 회화 검토 · 동네 지도 그림을 어떻게 마련할지 · 한국어가 아닌 화면 언어에서 한글 독음을 어떻게 보일지'),
+    ]
+    return '<section><h2>지금 상태</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{a}</th><td style="text-align:left">{b}</td></tr>' for a, b in rows) + '</tbody></table></div></section>'
+
+
 def covrow():
     f = f'{ND}/cov_final.json'
     if not os.path.exists(f): return '', 0
@@ -120,6 +147,7 @@ page = '<title>미얀마어 절벽구간과 진행률</title>\n' + re.sub(r'<tit
 <section><h2>레벨의 뜻과 회화 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th><th style="text-align:left">음성</th></tr></thead><tbody>{''.join(drow(l) for l in LV)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">옛 회화 {tot}편은 장면을 먼저 정하고 쓴 것이라 대부분 L3에 두고 주제별로 나눴습니다. 그중 쓸 만한 편만 L1·L2에 남겼습니다. 그 레벨까지의 낱말을 90% 이상 알고 레벨 밖 낱말이 4종류 이하인 편입니다. L1에 남는 편은 없고 L2에 {C.get("L2", 0)}편이 남습니다. L1·L2의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 목표 편 수(L1 20편 · L2 30편)는 남긴 옛 회화를 포함한 합계라, 새로 쓸 회화는 L1 20편 · L2 {30 - C.get("L2", 0)}편입니다. 새 회화는 Gemini가 쓰고 Claude가 검수합니다(아래 「새 회화 리뷰 진행」). L3의 주제 묶음(여행·생활·연애·친구·문화·일·공부)은 임시 이름입니다.</p></section>
+{status()}
 <section><h2>새 회화 진행</h2>
 <p class="mut">새 회화는 Claude가 밑글을 쓰고, 다른 모델이 줄마다 바꿔 말한 변형 가운데 자연스러운 것을 Claude가 고르거나 고쳐서 확정한 뒤, Gemini 검수를 거쳐 저장합니다. 지금은 남자 학습자판(알렉스)만 있고 앱·음성에는 아직 넣지 않았습니다. 사용자 리뷰 뒤에 여자판(스텔라)을 만들어 앱에 넣습니다.</p>
 <div class="tw" style="margin-top:10px"><table><thead><tr><th>레벨</th><th>밑글</th><th style="text-align:left">바꿔 말하기 받음</th><th style="text-align:left">고르기 끝</th><th style="text-align:left">Gemini 검수·저장</th><th>사용자 리뷰</th><th>여자판</th><th>앱에 넣음</th></tr></thead><tbody>{rrow('L1')}{rrow('L2')}</tbody></table></div>
