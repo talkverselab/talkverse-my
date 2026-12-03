@@ -2,6 +2,12 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## Gemini 가 쓴 새 회화 37편 내림 → 새 요청문으로 다시 받는 중(12-03 낮, uk 전달 사용자 지시)
+- 내린 것(커밋 15bc427 — git 기록에 남음): 남자판·여자판 37편, 받은 답(raw), Claude 검수 메모, review_state, newdlg_all.json. 앱·운영 서버에는 올라간 적 없음. **앱의 옛 150편은 Gemini 가 쓴 것이 아니어서 그대로**(uk 정정: 대상은 Gemini 가 쓴 회화만).
+- 리뷰 페이지(받음 0)·진행률 페이지 다시 올림(리뷰 `1796271873-74d3`, 진행률 `1796271875-e65b`). 리뷰 저장 문서는 없었음(사용자 리뷰 기록 0).
+- **막힌 곳**: 9245 크롬의 Gemini 가 로그아웃 상태 — 사용자가 M4 화면의 그 크롬에서 구글 로그인을 해야 함(쿠키 복사 금지). 로그인 탭을 띄워 둠(크롬·터널 켜진 채 — 터널 pid `/tmp/claude-501/my_tun9245.pid`). 로그인 뒤: `cd app && GEMINI_CDP_PORT=9245 /usr/bin/python3 tools/grok/gemini_login.py` → `GEMINI_FREEFORM=1 GEMINI_CDP_PORT=9245 /usr/bin/python3 tools/grok/gemini_batch.py ../data/review/newdlg/list_L1.tsv -j 1 --gap 60`(이어 L2) → `python3 tools/newdlg_my.py check L1|L2` → Claude 검수 → female → merge → 리뷰·진행률 페이지.
+- list_L2.tsv 는 예비 13편까지 30줄. check·female·merge 는 아직 PLAN 의 17편만 읽음 — 예비 편을 받으면 plan.json 의 L2 로 옮길 것.
+
 ## 새 회화 요청문을 처음부터 새로 씀(12-03, 전자책 세션이 전한 사용자 지시)
 - 지시: 섀도잉 책(소장본 — 이름·본문은 저장소에 싣지 않음)의 구성·방식을 기준으로 대화 요청문을 새로, 옛 것은 지우고, 편별로 나눠도 됨.
 - 한 것: 옛 요청문 71개(`data/review/newdlg/prompts/`) 지움 → `tools/newdlg_my.py` 의 요청문 부분을 새로 씀 → 편별 50개 다시 만듦(L1 20 · L2 17 + 예비 13). `python3 tools/newdlg_my.py prompts L1|L2 all`.

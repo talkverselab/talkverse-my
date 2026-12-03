@@ -19,7 +19,7 @@ col = {'L0': 'c0', 'L0A': 'c0', 'L0B': 'c1', 'L1': 'c2', 'L2': 'c3', 'L3': 'c5',
 C = Counter(r['새 단계'] for r in CL); DOMS = ['여행', '생활', '연애', '친구·문화', '일·공부']; dom = Counter(r['도메인(임시)'] for r in CL if r['새 단계'] == 'L3')
 GOAL = {'L0': ('화자들이 가장 많이 쓰는 문장', '자주 쓰는 문장', None), 'L1': ('챗으로 갈 수 있는 교두보', '짧은 채팅(8턴)', 20), 'L2': ('친구를 만들 수 있는 교두보', '연애 위주의 긴 채팅·대화(12턴)', 30),   # 편 수 = 남긴 옛 회화를 포함한 합계(사용자 12-02 kk 창, uk 정정)
         'L3': ('일상 회화 가능', '주제별 장면 회화(턴 수 제한 없음)', None)}
-ND = R + '/newdlg'; NP = json.load(open(f'{ND}/plan.json', encoding='utf-8')); RS = json.load(open(f'{ND}/review_state.json', encoding='utf-8'))   # 리뷰 상태 = 리뷰 아티팩트 db(reviews/newdlg_v1)를 읽어 적어 둔 것
+ND = R + '/newdlg'; NP = json.load(open(f'{ND}/plan.json', encoding='utf-8')); RS = json.load(open(f'{ND}/review_state.json', encoding='utf-8')) if os.path.exists(f'{ND}/review_state.json') else {'ok': {}, 'notes': {}, 'at': '12-03 — 새 요청문으로 다시 받는 중, 리뷰 전'}   # 리뷰 상태 = 리뷰 아티팩트 db(reviews/newdlg_v1)를 읽어 적어 둔 것
 REVIEW_URL = 'https://claude.ai/artifact/J2fVYU4N3AMahXnikJoh7C'
 
 
