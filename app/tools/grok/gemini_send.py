@@ -5,6 +5,7 @@
 마지막 줄: OK <저장> | TIMEOUT | NOINPUT | BLOCKED(Google 로봇 확인) | NOSEND | BADMODEL <모델> | REFUSED <답 앞부분>
 모델은 Pro 여야 한다(2026-11-06: 기본 Flash-Lite 는 거절·끊긴 답이 많았다 — 화면 왼쪽 아래 선택기에서 3.1 Pro). 저장 파일 첫 줄에 모델을 남긴다.
 왜 전용 창인가(2026-11-06): 한 탭을 새 채팅으로 돌리면 옛 채팅이 남은 사이에 글을 넣었다가 화면이 바뀌며 글이 사라져, 질문 없이 5분을 기다리는 TIMEOUT 이 났다."""
+MINL = int(__import__('os').environ.get('GEMINI_MINLINES', '5'))   # FREEFORM 답으로 받아들일 최소 줄 수(검수 답은 1 — 고칠 줄이 적을 수 있다, 12-03)
 import json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import grok_cdp as g
 import websocket
@@ -53,7 +54,7 @@ def run(c):
         blank = blank + 1 if not busy and not cur and '/app/' in path else 0
         if blank >= 2:
             blank = 0; c.call('Page.reload'); time.sleep(6); continue
-        short = bool(os.environ.get('GEMINI_FREEFORM')) and sum(' | ' in x for x in cur.splitlines()) < 5   # 줄 형식 답이 아직 덜 나왔으면(생성 중 잠깐 멈춤) 더 기다린다
+        short = bool(os.environ.get('GEMINI_FREEFORM')) and sum(' | ' in x for x in cur.splitlines()) < MINL and '문제없음' not in cur   # 줄 형식 답이 아직 덜 나왔으면(생성 중 잠깐 멈춤) 더 기다린다
         if short and cur and cur == last and not busy and '/app/' in path:   # 백그라운드 탭이라 화면이 덜 그려진 채 멈춘다 — 새로 고치면 끝까지 나온다(12-02)
             stall = locals().get('stall', 0) + 1
             if stall in (2, 6): c.call('Page.reload'); time.sleep(8); last = ''; continue
@@ -65,7 +66,7 @@ def run(c):
     if not last:
         return 'TIMEOUT %s q %s r %s' % (c.ev('location.pathname'), c.ev("document.querySelectorAll('user-query').length"), c.ev("document.querySelectorAll('model-response').length"))
     # 검수 항목이 없는 답은 저장하지 않는다. 글쓰기·다시 쓰기 요청(답이 「번호 | … | …」 줄)은 GEMINI_FREEFORM=1 — ' | ' 가 든 줄이 5줄 이상이면 받는다(2026-12-02 L0 검수·새 회화).
-    if (sum(' | ' in x for x in last.splitlines()) < 5) if os.environ.get('GEMINI_FREEFORM') else sum(m in last for m in '①②③④⑤') < 5:
+    if (sum(' | ' in x for x in last.splitlines()) < MINL and '문제없음' not in last) if os.environ.get('GEMINI_FREEFORM') else sum(m in last for m in '①②③④⑤') < 5:
         return 'REFUSED ' + last.strip()[:60].replace('\n', ' ')
     os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
     open(dst, 'w', encoding='utf-8').write(f'<!-- Gemini 모델: {model} -->\n' + last.strip() + '\n')

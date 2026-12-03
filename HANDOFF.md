@@ -2,6 +2,13 @@
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
 
+## 새 회화 5편 저장(12-03 오후) — 젬마 → Claude 고르기 → Gemini 검수까지 끝난 첫 묶음
+- 저장 위치 `data/review/newdlg/saved/<id>.json`(n1_07~n1_11). 줄마다 출처(젬마 / 젬마+고침 / 밑글)와 Gemini 지적 기록(`gemini`).
+- 흐름과 도구: `draft/`(밑글 50편) → `tools/gemma_para_my.py`(`para/`) → Claude 가 `picks/<id>.txt` 에 고른 것 적기 → `tools/newdlg_pick_my.py`(`final/`) → `tools/newdlg_grev_my.py prompts` → Gemini(`GEMINI_FREEFORM=1 GEMINI_MINLINES=1 GEMINI_CDP_PORT=9245 … gemini_batch.py ../data/review/newdlg/list_grev.tsv -j 1 --gap 60`) → `newdlg_grev_my.py apply`(`saved/`). 커버률 `tools/newdlg_cov_my.py draft|final`.
+- 젬마는 미얀마어에서 한자·베트남어·영문이 섞인 문장을 자주 냄 → 한 줄씩 봄. 쓸 수 있는 변형은 살리고(구간 낱말·핵심 표현이 사라졌으면 Claude 가 되살림), 뜻·문법이 깨진 것만 버림.
+- Gemini 검수는 「고침」이라 적고 문장은 그대로 둔 지적이 많음 → 문장이 바뀐 것만 반영. 받아들이지 않은 지적은 `greject.txt` 에 까닭과 함께. 친구끼리 반말 편에서 ပါ 를 빼라는 지적은 받아들임(다음 편 고를 때도 같은 기준).
+- **젬마는 차례제**(uk: 베트남어 → 소수언어 → …): uk 의 「젬마 시작」을 받은 뒤 남은 45편(n1_01~06·n1_12~20·L2 30)을 보냄. 다 받으면 uk 에 「젬마 끝」.
+
 ## 새 회화 방식 바뀜(12-03 낮, uk 공지 5821c62c): Claude 밑글 → GB10 젬마 바꿔 말하기 → Claude 검토 → Gemini 검수 → 저장
 - Gemini 작성은 멈춤. 새 요청문으로 Gemini 가 이미 쓴 6편(n1_01~06)은 `data/review/newdlg/gemini_written/` 에 따로 둠 — 쓸지는 사용자 결정.
 - **밑글 50편 씀**(`data/review/newdlg/draft/<id>.md` — L1 20×8턴, L2 30×12턴, 편마다 핵심 표현 4·6개). L2 는 알렉스(ကျွန်တော်)와 메(ကျွန်မ)가 정중한 말로 이어 가고, 친구 편(n2_16~18)만 반말.
