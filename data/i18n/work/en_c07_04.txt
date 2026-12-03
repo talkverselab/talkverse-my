@@ -1,0 +1,100 @@
+[300] Question ending (yes/no question)
+[301] already ~ed (completed)
+[302] Yes (polite answer)
+[303] Mm, uh-huh
+[304] Nominalizer (the act of ~ing), declarative emphasis
+[305] Of course ~ (emphasis at sentence end)
+[306] Answers and backchannels 2
+[307] to get, must ~, can ~
+[308] really, truly
+[309] possessive ~'s (of)
+[310] to become, to be, to happen
+[311] can ~, to win
+[312] this
+[313] to say, if ~, to be called ~
+[314] that
+[315] this one, this time
+[316] like ~, need, want
+[317] problem
+[318] to exist, to have
+[319] what
+[320] To know / not know 1
+[321] To know / not know
+[322] to know
+[323] I (informal)
+[324] you (friendly), king
+[325] ear, to rest
+[326] to turn, to go out for fun
+[327] To know / not know 2
+[328] to think, to consider
+[329] to be certain
+[330] also, too
+[331] from ~, only when ~
+[332] his, him
+[333] object marker, to (someone)
+[334] to forget
+[335] to go
+[336] to be wrong
+[337] To work out / not work out
+[338] to do, to make
+[339] to come
+[340] matter, business
+[341] fine, going smoothly
+[342] To exist / not exist 1
+[343] To exist / not exist
+[344] question ending (question word)
+[345] at ~ (place/time), will be ~ (future)
+[346] To exist / not exist 2
+[347] house
+[348] time, a time
+[349] who
+[350] person
+[351] plural marker (~s)
+[352] only, just (emphasis)
+[353] To go / come 1
+[354] To go / come
+[355] future ending (will ~)
+[356] ~, right? / softener (confirm, gently)
+[357] contrast (as for ~), now, soon
+[358] to follow, to do ~ completely
+[359] plural (~s), group (~ and co.)
+[360] and, with, by means of ~ (instrument)
+[361] To go / come 2
+[362] past marker (had ~ed)
+[363] he, she, that person
+[364] to live, to stay, ~ing (progressive)
+[365] now
+[366] to return, again
+[367] which, where
+[368] quotative (saying ~), because (reason)
+[369] let's ~ (suggestion)
+[370] To go / come 3
+[371] to arrive
+[372] to wait, to keep
+[373] attributive (~ing/~ed), hearsay ~
+[374] friend
+[375] one, 1
+[376] counter for people (persons)
+[377] only (exclusive), to stay overnight
+[378] tomorrow
+[379] to meet, to find
+[380] to enter
+[381] to sit
+[382] Asking 1
+[383] Asking
+[384] Asking 2
+[385] to speak
+[386] when
+[387] how
+[388] how much / how long
+[389] subject marker, from (starting point)
+[390] Asking 3
+[391] also, and with
+[392] topic marker, thing (nominalizer)
+[393] my (informal)
+[394] England, English
+[395] to know how to ~
+[396] To do / finish 1
+[397] To do / finish
+[398] to finish, after doing ~
+[399] To do / finish 2

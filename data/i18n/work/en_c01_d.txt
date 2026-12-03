@@ -1,0 +1,100 @@
+[300] ကြမ်း = floor · မီး လောင် = to catch fire
+[301] Water, water, give me water! Uh, this is milk tea.
+[302] It's fine. You can eat the cake that fell on the floor too.
+[303] ~လို့ရတယ် = it's okay to ~
+[304] Not letting go of the mic at karaoke
+[305] Karaoke with friends — Koko holds the mic for three hours
+[306] to sing သီချင်း ဆို · first အရင် · my turn ငါ့ အလှည့် · counter for songs ပုဒ်
+[307] Okay, let's sing. Who wants to go first?
+[308] သီချင်း ဆို = to sing · ~ကြစို့ = let's ~
+[309] Koko, you go first. I'll sing later.
+[310] နောက်မှ = later
+[311] Okay. Just one song.
+[312] ပုဒ် = counter for songs · တည်း = only ~
+[313] Hey, you've passed ten songs. Give me the mic back.
+[314] မိုက် = mic
+[315] Koko, it's my turn... Koko!
+[316] အလှည့် = turn
+[317] Just one more song. This one is Koko's song.
+[318] Uh, people from the next room came to watch.
+[319] ဘေးခန်း = next room
+[320] It's been three hours. He hasn't sung a single song yet.
+[321] ~တောင် မ~ရသေးဘူး = still haven't been able to ~ even
+[322] Third bowl of rice
+[323] Su Su's house, evening; her mother keeps serving more rice. (A → mother: polite speech; A ↔ Su Su: casual speech)
+[324] Su Su's mother
+[325] rice ထမင်း · add more ထပ် ထည့် · be full ဝပြီ · ordinal third တတိယ
+[326] You're so skinny. I'll serve you more rice.
+[327] ထည့် = to put in (food) · ပိန် = thin (body)
+[328] It's enough. Please give me just a little.
+[329] နည်းနည်း = a little
+[330] Mom's "a little" is a whole plate full.
+[331] ပန်းကန် = plate · ပြည့် = full
+[332] I'm full. Don't serve me any more.
+[333] ဗိုက် ပြည့် = to be full (stomach)
+[334] Have more fish curry. It's really delicious.
+[335] ဟင်း = side dish / curry · ငါး = fish (same spelling as the number five)
+[336] Wow, this is my third bowl. My stomach is going to burst.
+[337] တတိယ = third · ဗိုက် ပေါက် = stomach about to burst
+[338] If Koko were here, he'd have eaten all of it.
+[339] Oh my, you're still hungry? Here, I'll serve you more.
+[340] This is a snack.
+[341] Morning mohinga stall, Koko's third bowl — he hasn't eaten rice yet.
+[342] how many ဘယ်နှစ် · every day နေ့တိုင်း · be surprised အံ့သြ · not yet မ~သေးဘူး
+[343] Koko, how many bowls is this already?
+[344] ဘယ်နှစ်~ = how many ~
+[345] Three bowls. Because it's delicious.
+[346] Always like this. Don't be surprised.
+[347] နေ့တိုင်း = every day · အံ့သြ = to be surprised
+[348] Doesn't your stomach burst?
+[349] ပေါက် = to burst
+[350] My stomach is roomy.
+[351] ကျယ် = roomy, wide
+[352] Okay, let's go eat rice. Want to come along?
+[353] လိုက် = to follow
+[354] Rice? This is a snack. I haven't eaten rice yet.
+[355] မ~ရသေးဘူး = haven't ~ yet
+[356] Oh, then how many bowls of rice are you going to eat?
+[357] There's room under the umbrella
+[358] Rainy-season afternoon, sudden shower — one small umbrella for Su Su, and the longyi is soaked through
+[359] rain မိုး ရွာ · get wet စို · narrow ကျပ် · cold အေး · because of ~ကြောင့်
+[360] Uh, the rain is getting heavier. Do you have an umbrella?
+[361] သည်း = (rain) heavy, pouring
+[362] No. My longyi is soaked.
+[363] လုံချည် = longyi · စို = to get wet
+[364] Come in here. There's room under the umbrella.
+[365] ဒီနား = this side · အောက် = under
+[366] The umbrella is too small. It's cramped.
+[367] သေး = small · ကျပ် = cramped (spelled the same as the kyat currency)
+[368] You have to stay close, or you'll get cold.
+[369] ကပ် = to stick to, be close
+[370] ...Yeah. Now I'm not cold anymore.
+[371] မ~တော့ဘူး = no longer ~
+[372] Uh, the longyi is about to come loose. Hold it.
+[373] ပြေ = (knot) to come undone · ကိုင် = to hold
+[374] My face is hot... it's because of the rain.
+[375] ~ကြောင့် = because of ~
+[376] Don't move, I'll tie the knot for you.
+[377] Eve of the water festival: tying the longyi knot for Su Su, who's wearing one for the first time. After tying it, he can't look at her.
+[378] wear ဝတ် · tie ချည် · don't move မလှုပ်နဲ့ · too much ~လွန်း
+[379] I don't know how to tie a longyi.
+[380] ချည် = to tie · ပုံ = way, method
+[381] Okay, come here. I'll tie it for you. Don't move, okay?
+[382] ချည် = to tie · လှုပ် = to move
+[383] Uh... should I stand like this?
+[384] ရပ် = to stand, to stop
+[385] Come a bit closer. You have to tie it tight, after all.
+[386] တင်း = tight, taut · ~အောင် = so that ~
+[387] You're too close... I can't breathe.
+[388] ~လွန်း = too much ~ · အသက်ရှူ = to breathe
+[389] Done. It looks great... I can't look at you.
+[390] မကြည့်ရဲဘူး = can't bring oneself to look
+[391] Why can't you look?
+[392] Hey, I told you not to move... it came undone.
+[393] ~ဆိုတာ = (I said) ~
+[394] The heart went to the group chat
+[395] Messenger group chat: a message meant only for Su Su got posted to the group chat
+[396] send by mistake မှားပို့ · delete ဖျက် · group chat အုပ်စု · also ~လည်း
+[397] Really, thank you. I love you.
+[398] Uh, who are you saying that to?
+[399] ဘယ်သူ့ကို = to whom

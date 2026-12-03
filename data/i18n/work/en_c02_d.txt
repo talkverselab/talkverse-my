@@ -1,0 +1,100 @@
+[300] I only put in a tiny bit of chili.
+[301] ငရုတ်သီး = chili pepper
+[302] My face is burning. Give me more water.
+[303] No more water. Drink from that bottle over there.
+[304] Oh no, this is chili oil. It's even spicier!
+[305] Things are getting out of hand: ငရုတ်ဆီ = chili oil
+[306] Is your red face from the food, or from me?
+[307] Water... give me water first.
+[308] Let's take just one photo
+[309] Riverside walk at sunset. Mega picks up her phone. Casual speech.
+[310] counter ပုံ (photo) · ထပ် = more · ကျော် = to exceed
+[311] Okay, I'll take a photo. Stand here and look.
+[312] ဓာတ်ပုံ = photo
+[313] Just one photo, okay?
+[314] counter ပုံ = sheet (of photo)
+[315] Smile. ... One more. ... One more.
+[316] ပြုံး = to smile
+[317] Hey, that's more than ten photos.
+[318] It's because you closed your eyes.
+[319] မှိတ် = to close (eyes)
+[320] Then show me the good one.
+[321] I won't show you. I'll make it my phone wallpaper.
+[322] နောက်ခံ = background (wallpaper)
+[323] Then let's take one photo of the two of us together.
+[324] ~ရအောင် = let's ~
+[325] Just one bite
+[326] Chinatown night market. Mega stops at every stall. Casual speech.
+[327] တစ်ကိုက် = one bite · counter လုံး · ~လို့ မရ = can't ~
+[328] Oh, fried gourd fritters over there. I'll try one bite.
+[329] ဘူးသီးကြော် = fried gourd fritters (night market snack) · တစ်ကိုက် = one bite
+[330] Okay. Only one, right?
+[331] Look over there. Hot noodles.
+[332] That's already the second one. Aren't you full yet?
+[333] ဒုတိယ = second
+[334] Not yet. Okay, let's go over there too.
+[335] I'm holding seven bags. I have no hands free.
+[336] Things are getting out of hand: လက် မအား = hands are busy
+[337] Then there's no hand left to hold mine.
+[338] ~ဖို့ = in order to (do ~)
+[339] I'll put all the bags down.
+[340] Who put the thanaka on you?
+[341] In front of the office. Mega holds out her phone screen: a teahouse photo Su Su posted. Casual speech.
+[342] ဘယ်သူလဲ = who · ~ပေးတာ = what someone did for you · မျက်နှာ ပျက် = frown
+[343] Hey, the photo Su Su posted. Who's the person next to her?
+[344] တင် = to post (a photo)
+[345] Su Su. Just a friend.
+[346] Oh yeah? Then who put thanaka on you?
+[347] jealousy · လိမ်း = to apply
+[348] Su Su. She drew a cat for me.
+[349] Just a cat? Hmph.
+[350] ဟင့် = hmph (displeasure)
+[351] Why do you have that look on your face?
+[352] It's nothing... next time I'll put it on you.
+[353] Then don't draw a cat.
+[354] I have something to say
+[355] Mega's balcony, evening. The power went out just as she started to speak, and she searches for a candle in the dark.
+[356] ပြောစရာ ရှိတယ် = have something to say · ~သွားပြီ = change completed · ~မှ = only after ~
+[357] Hey, listen. I have something to say.
+[358] Mm. What's going on?
+[359] I... I really...
+[360] Oh, the power went out. My phone fell.
+[361] မီး ပြတ် = power outage
+[362] My phone's dead too. Do you have a candle?
+[363] ဖယောင်းတိုင် = candle
+[364] Searching... ah, the flower vase fell over. My feet are all wet.
+[365] Things are getting out of hand: စို = to get wet
+[366] I'll tell you while it's dark... I like you.
+[367] ~တုန်း = while ~ing
+[368] Oh, the light came back... your face is red.
+[369] When crossing the street
+[370] Big road in Yangon, crossing with no traffic light. Mega holds out her hand first. Casual speech.
+[371] လက် ပေး = give a hand · ~လို့ ရပြီ = now it's okay to ~ · ထပ် = again
+[372] This road has so much traffic. Follow behind me.
+[373] ရှုပ် = busy, chaotic · လိုက်ခဲ့ = follow
+[374] The cars aren't stopping. How do we cross?
+[375] ဖြတ် = to cross (a road)
+[376] Hold my hand tight. Let's run together.
+[377] Mm... okay, now!
+[378] We crossed. Now you can breathe.
+[379] ~လို့ ရပြီ = now it's okay to ~
+[380] Hand... you can let go now.
+[381] I know. ... I want to cross the next street too.
+[382] There's no street left to cross here, you know.
+[383] Not the road, but...
+[384] A learner who was late for an evening appointment; Mega waits at the teahouse. Casual speech.
+[385] နောက်ကျ = to be late · ပျောက် = to lose · distinguish လမ်း (road) from လွမ်း (to miss)
+[386] You're only coming now? What happened?
+[387] နောက်ကျ = to be late
+[388] The roads were so complicated I couldn't find it.
+[389] ရှာမရ = couldn't find
+[390] Where couldn't you find it?
+[391] The alleys next to the market. They all look the same.
+[392] You should have called.
+[393] I missed you for a whole hour.
+[394] လမ်း (lan, road) vs လွမ်း (lun, to miss)
+[395] Huh? You missed me?
+[396] Road... you were looking for the road... yes, I missed you.
+[397] Can I borrow your phone?
+[398] Mega tries to call a taxi on her phone and sees the wallpaper. Casual speech.
+[399] ခဏ = a moment · ~တဲ့ = (attributive) · အကောင်းဆုံး = the best

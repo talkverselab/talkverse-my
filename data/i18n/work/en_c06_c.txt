@@ -1,0 +1,100 @@
+200|I'll try calling. … No answer. This isn't good.
+201|ဖုန်း ကိုင် = to answer the phone
+202|The bus has left. We got on, but Koko got left behind.
+203|~ခဲ့ပြီ = has ~ed (already)
+204|I'm on a bus. But this isn't our bus.
+205|What are you saying? Which bus did you get on?
+206|I don't know. Everyone is sleeping. There's a chicken right next to me.
+207|ကြက် = chicken
+208|A chicken? Oh no… this must be the bus going to the village.
+209|~ဖြစ်မယ် = must be ~
+210|It's fine. Get off in the next town. We'll come pick you up.
+211|Okay. But this chicken is coming along too. The owner told me to hold it.
+212|Koko, wherever you go, you come back carrying food.
+213|ဘယ် ~~ = wherever ~
+214|Can't lend it, because we're friends
+215|Tea shop evening: Koko asks to borrow money to open his shop. For the first time, a refusal.
+216|reason ~လို့ · condition ~ရင် · refusal မ~နိုင်ဘူး (can't ~) · twist ဒါပေမဲ့ (but)
+217|Hey, lend me some money. Just 50,000 kyat.
+218|ချေး = to lend / borrow money · သောင်း = ten thousand
+219|50,000? What for?
+220|I want to open a new shop. I'll pay you back next month.
+221|~မလို့ = because I'm going to ~
+222|Koko, you borrowed from me yesterday too, remember?
+223|~ဆီ က = from ~
+224|That wasn't for the shop. It was for food.
+225|Koko… I can't give it to you now. I'm sorry.
+226|စိတ်မကောင်းဘူး = I feel bad (sorry)
+227|Why? Aren't we friends?
+228|Because we're friends, I'm not giving it. If money comes between us, the friendship disappears.
+229|~မို့လို့ = because it's ~ · a line to memorize
+230|Oh… I've never heard it put like that.
+231|I think so too. But do you really want to open the shop?
+232|Yes. My mom is in the hospital. I thought if I opened the shop, I'd have money for medicine.
+233|ဆေးဖိုး = medicine cost
+234|Why didn't you say so first? I won't give you money. But let's go to the hospital together tomorrow.
+235|The three of us will split the medicine cost. The shop can wait.
+236|ခွဲ = to split
+237|… I'll pay for the milk tea today.
+238|You have no money, so how are you going to pay?
+239|~ဘဲ = without ~
+240|Even ten years from now, this seat
+241|Tea shop, late at night: the three talk about ten years from now.
+242|condition ~ရင် · comparison ~ထက် · concession ~လည်း · promise ကတိ
+243|What will we be doing in ten years?
+244|~ကြာရင် = after ~
+245|Me, I'll have ten restaurants.
+246|If you open ten, which one will you eat at?
+247|All of them. One restaurant a day.
+248|Me, I'll have two kids and a house. And I'll be sitting in this tea shop.
+249|Will this shop still be here in ten years?
+250|~သေးမလား = will ~ still be?
+251|Of course. The uncle's son will carry it on.
+252|ဆက်လုပ် = to carry on doing
+253|Where will you be? In ten years.
+254|I don't know. I think I'll have gone back to my own country.
+255|… Then only the two of us will be left at this table.
+256|With two of you, you can have more snacks.
+257|Better than more snacks is the three of us sitting together. Even after ten years, I'll keep this seat empty for you.
+258|~ထက် = more than ~
+259|… Then in ten years, let's meet right here. A promise.
+260|ကတိ = promise
+261|A promise. But on that day, you pay for the snacks.
+262|မုန့်ဖိုး = snack cost
+263|Three numbered tickets
+264|Yangon hospital reception: the forms are only in Burmese. Koko fills them in for him, and things escalate.
+265|Hospital reception
+266|condition ~ရင် · obligation ~ရပါတယ် (must ~) · concession ~လည်း · polite ပါ
+267|Take a numbered ticket. And fill out this form.
+268|ပုံစံ ဖြည့် = to fill in a form
+269|Yes. Is this form only in Burmese?
+270|Yes. There's no English version.
+271|~လို = in ~ (a language)
+272|I'll fill it in for you. Name here, age here.
+273|Koko, you're writing a phone number in the age box.
+274|Oh. It's fine, I'll take one more form.
+275|If you get a new form, you have to get a new numbered ticket too.
+276|~ရပါတယ် = you have to ~
+277|Oh, if you get a new numbered ticket, you go back to the end of the line.
+278|I got three numbered tickets and three forms. It doesn't matter which one is wrong.
+279|Wait, one numbered ticket is for one person. Please return the rest.
+280|If I return them, which one do I keep? I'll keep the first one.
+281|The first one isn't his name. It has your name on it.
+282|Koko… then today Koko has to see the doctor.
+283|Sure. My stomach hurts a bit too.
+284|If your stomach hurts, fill out one more form.
+285|… Do I have to get another numbered ticket too?
+286|30,000 and 300,000
+287|Moving-out day: getting the deposit back from the landlord. Koko chimes in from the side.
+288|numbers သောင်း/သိန်း (ten-thousand / hundred-thousand) · obligation ~သင့်ပါတယ် (should ~) · reason ~လို့ · origin ကတည်းက (since)
+289|I've checked the place. There's a hole in the wall.
+290|နံရံ = wall · အပေါက် = hole
+291|That was already there before. There are photos too.
+292|Is that so? Then the deposit… I can only return half.
+293|စပေါ်ငွေ = deposit
+294|Uncle, half isn't fair. The place is clean.
+295|မတရားဘူး = unfair
+296|It's not that it's clean. It's just that this kid never cooked.
+297|That's true. But you should return all the money.
+298|~သင့်ပါတယ် = should ~
+299|Okay, then how much do you want? Tell me.

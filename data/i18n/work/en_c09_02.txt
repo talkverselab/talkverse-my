@@ -1,0 +1,100 @@
+[100] ~ရ  must ~ / have to ~
+[101] Obligation. ~ရမယ် (must ~), ~ရမလဲ (how should I ~?).
+[102] ရ(ပါ)တယ်  it's okay · it's fine
+[103] Permission · it's fine. မရ(ပါ)ဘူး = not allowed.
+[104] Try ~ · do ~ for someone · let's ~
+[105] Try ~ · do ~ for someone · let's ~ (ကြည့် · ပေး · လိုက် · ရအောင်)
+[106] Learn the words attached after a verb to make "try ~," "do ~ for someone," and "go ahead and ~," as well as "let's ~."
+[107] try ~
+[108] do ~ for someone
+[109] go ahead and ~ · do ~ all at once
+[110] let's ~
+[111] Alone, ကြည့် means "to look." After a verb it means "try ~" (ဆက်ကြည့်မယ် = I'll call and see).
+[112] Alone, ပေး means "to give." After a verb it means "do ~ for someone."
+[113] "Let's ~" is ~ရအောင် or ~ကြစို့. For a group, insert ကြ after the verb (စားကြရအောင် = let's eat together).
+[114] Try / do for / let's at a glance
+[115] ~ကြည့်  try ~
+[116] When trying something out.
+[117] ~ပေး  do ~ for someone
+[118] For someone else. Request ~ပေးပါ = please do ~ for me.
+[119] ~လိုက်  go ahead and ~
+[120] When doing something all at once or briefly.
+[121] ~ရအောင် · ~ကြစို့  let's ~
+[122] Suggestion.
+[123] ~ပါဦး  please ~ (a little)
+[124] A gentle request. Add ဦး at the end.
+[125] Learning time flow
+[126] Time flow (ပြီ · နေ · တော့)
+[127] The word after the verb tells where the action is: just changed, ongoing, now, or not yet.
+[128] already ~ · now ~ (change)
+[129] ~ing (in progress)
+[130] now · soon
+[131] ~ပြီ = the state has changed — မိုး သည်း လာပြီ (the rain has gotten heavier → it's heavy now).
+[132] ~နေ = ongoing · staying in a state — ကျပ် နေတယ် (it's cramped / squeezed in).
+[133] မ~တော့ဘူး = no longer ~, မ~သေးဘူး = not yet ~, ~တော့မယ် = about to ~.
+[134] Time flow at a glance
+[135] When it's finished or has changed.
+[136] ~နေ(တယ်)  is ~ing
+[137] Progress · continuing.
+[138] ~တော့မယ်  about to ~
+[139] When it's right around the corner.
+[140] မ~တော့ဘူး  no longer ~
+[141] Something that has been stopped.
+[142] မ~သေးဘူး  not yet ~
+[143] Something that hasn't happened yet.
+[144] ~ခဲ့  had ~ed (past)
+[145] Makes the past clear (can be omitted).
+[146] Saying reasons & conditions
+[147] Reason & condition (လို့ · ရင် · ဆို · ကြောင့်)
+[148] Adding these words connects the sentence: "because ~," "if ~," "then." Follow the colored letters to connect the front and back.
+[149] because ~ (reason)
+[150] if ~ (condition)
+[151] if it's ~ · then
+[152] because of ~
+[153] Reason and condition words attach to the end of the first clause, with the result after it — ပြောရင် မပြည့်ဘူး (if you say it, it won't come true).
+[154] ဘာလို့ = why — လို့ is also used in questions.
+[155] ဒါဆို = then — used to pick up what the other person said and carry on.
+[156] Reason & condition at a glance
+[157] ~လို့  because ~
+[158] Reason.
+[159] ~ရင်  if ~
+[160] Condition. ~ချင်ရင် = if you want to ~.
+[161] ~ဆို(ရင်)  if it's ~
+[162] Condition after a noun.
+[163] ဒါဆို  then
+[164] Picks up what was just said.
+[165] ~ကြောင့်  because of ~
+[166] Cause. ဘာကြောင့်လဲ = why?
+[167] Grammar step frame (currently 1–15; per the user's instructions of 2026-11-23, up to step 15 and steps can grow or shrink with DB updates without a build, earlier pre-built up to step 10 and updated via DB). Content = the lessonN.json file it points to (bundled in the app or a server draft). If the file is missing or patterns is empty, that step is hidden. The order and titles also come from this file (or the server version if there is one).
+[168] Grammar 2
+[169] Grammar 3
+[170] Grammar 4
+[171] Grammar 5
+[172] Grammar 6
+[173] Grammar 7
+[174] Grammar 8
+[175] Grammar 9
+[176] Grammar 10
+[177] Grammar 11
+[178] Grammar 12
+[179] Grammar 13
+[180] Grammar 14
+[181] Grammar 15
+[182] Dialogue lemmas outside the cliff 1,500-word list that are in the word DB · tools/conv_words.py
+[183] today
+[184] flat bread (Burmese style)
+[185] paratha (layered fried bread)
+[186] bottled water · purified water
+[187] cake
+[188] Korean (person)
+[189] sweet
+[190] spicy · hot-tasting
+[191] food · something to eat
+[192] expensive
+[193] a little · a bit
+[194] twenty (20)
+[195] mohinga (rice noodles in fish broth)
+[196] Burmese language · Burmese script
+[197] Shwedagon Pagoda
+[198] milk tea
+[199] longyi (traditional skirt)

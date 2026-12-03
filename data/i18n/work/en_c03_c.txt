@@ -1,0 +1,100 @@
+[200] The young man beside you is also very skinny. Is he your lover?
+[201] Things are getting out of hand: ချစ်သူ = lover
+[202] We... yes. Please wrap it up, grandma.
+[203] Four layers of shirts
+[204] Yangon airport check-in counter: baggage is 5 kg over, and the culprit is the mangoes Jo secretly packed
+[205] airport staff
+[206] excess ပိုနေတယ် · asking the price ဘယ်လောက် ပေးရမလဲ · commands ထုတ် / ဝတ်လိုက်
+[207] This bag is 5 kg over.
+[208] ကီလို = kilogram
+[209] How much do I have to pay for the excess?
+[210] It's 100,000 kyat per kilo. Otherwise, take some things out.
+[211] မဟုတ်ရင် = otherwise
+[212] Take them out. Put on all your clothes.
+[213] ~လိုက် = just go ahead and ~
+[214] Done, I'm wearing them. Four layers. How much now?
+[215] ထည် = layer (counter for clothes)
+[216] Oh my, it's still 3 kg over. What's this?
+[217] Uh... it's mangoes. Who put them in?
+[218] I put them in. Okay, let's eat them together now.
+[219] The longyi is coming down
+[220] Shwedagon entrance: shorts aren't allowed, so rent a longyi
+[221] entrance staff
+[222] prohibition မ~ရဘူး · rent ငှား · permission ~လို့ ရလား
+[223] You can't enter in shorts.
+[224] ဘောင်းဘီတို = shorts · ဝင်ခွင့် = permission to enter
+[225] Uh, then what do I do?
+[226] You can rent a longyi. It's 1,000 kyat.
+[227] ငှား = to rent
+[228] I'll tie it for you. Stay still.
+[229] ချည် = to tie
+[230] Done? Can I walk now?
+[231] ~လို့ ရလား = may I ~?
+[232] You can. ... Hey, don't move. It's going to slip down.
+[233] Oh no, everyone is watching. My phone fell too.
+[234] Phone later. Hold the longyi first.
+[235] Look behind you
+[236] Yangon back alley at sunset: lost the way, calls Jo
+[237] describing location ဘေးမှာ ~ရှိတယ် · asking color ဘာ အရောင်လဲ · ~ကတည်းက = since ~
+[238] Hey Jo, I'm lost. It's getting dark.
+[239] မှောင် = dark
+[240] Where are you now? What's next to you?
+[241] One pagoda, a teahouse. There are dogs too.
+[242] ဆူ = counter for pagodas
+[243] Everywhere in Yangon is like this. What color is the dog?
+[244] နေရာ တိုင်း = everywhere
+[245] Yellow. It's sleeping.
+[246] အဝါ = yellow
+[247] Got it. Don't move... turn around.
+[248] Uh... since when have you been there?
+[249] ~ကတည်းက = since ~
+[250] Since the dog fell asleep.
+[251] 5,000 or 50,000?
+[252] Yangon taxi: haggling without a meter
+[253] haggling ဈေး ဆစ် · numbers ထောင် (thousand) / သောင်း (ten thousand) · permission ~ရမလား
+[254] I want to go to Bogyoke Market. How much will it be?
+[255] ဗိုလ်ချုပ်ဈေး = Bogyoke Market · ကျ = (price) to cost
+[256] You have to pay me 5,000.
+[257] ထောင် = thousand
+[258] Okay, haggle. Say 3,000.
+[259] ဈေး ဆစ် = to haggle
+[260] Can it be around 3,000?
+[261] No. 4,000. That's the final price.
+[262] နောက်ဆုံး ဈေး = final price
+[263] Okay. I'll give 50,000.
+[264] Mixing up ထောင် (thousand) and သောင်း (ten thousand)
+[265] Yes, yes! Please get in.
+[266] Thousand and ten thousand are different. Keep your wallet closed.
+[267] ပိုက်ဆံအိတ် = wallet
+[268] Shwedagon barefoot
+[269] Messenger: Shwedagon at midday, scorching floor
+[270] Arrived at Shwedagon! ရွှေတိဂုံ = Shwedagon
+[271] Shwedagon
+[272] Oh, did you take your shoes off?
+[273] Already took them off. My feet are so hot.
+[274] ~ပြီးသား = already done · ~လိုက်တာ = really ~
+[275] Why did you go at midday, of all times?
+[276] It's hot, so I'm walking along hopping.
+[277] ခုန် = to jump
+[278] Really? Are people looking at you?
+[279] The kids are hopping along right behind me.
+[280] Record a video and send it to me.
+[281] I'm in the middle of the river now
+[282] Messenger: sharing location with Jo; the pin keeps showing up in the wrong place
+[283] ဘယ် ရောက်နေလဲ = where are you · ပို့ = to send · ပြန် = again
+[284] Hey, where are you? I'll come pick you up.
+[285] ကြို = to pick up
+[286] Wait a sec. I'll send my location.
+[287] နေရာ ပို့ = sending a location
+[288] Huh? You're in the middle of the river. Are you swimming?
+[289] ကူး = to swim
+[290] Oh, no. I'll send it again.
+[291] This time it's the airport. Are you going back already?
+[292] လေဆိပ် = airport
+[293] My phone must be acting up. Once more.
+[294] Huh, it's my house! Mom is already cooking rice.
+[295] Uh... okay, I'm going then.
+[296] Please spray gently
+[297] Thingyan water festival: at the water-spraying stage, asked for "gently," but the one holding the hose is Koko.
+[298] stage host
+[299] ~ပေးပါ = please ~ · ဖြည်းဖြည်း = gently · ~ပါစေ = may ~

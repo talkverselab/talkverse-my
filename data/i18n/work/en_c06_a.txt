@@ -1,0 +1,100 @@
+0|100 photos
+1|Messenger: after sending all the Bagan travel photos, Jo's phone freezes.
+2|how many ~ဘယ်နှ (how many ~) · ~ပြီးပြီ (already ~ed) · ~ကလည်း (~ also)
+3|How many photos did you take today?
+4|About a hundred. I'll send them.
+5|Hey, don't send them all. Just the good ones.
+6|I've already sent them all.
+7|My phone has slowed down. And the photos are all feet.
+8|You can't wear shoes on the pagoda, though.
+9|What's this one? Fifty photos of a cow.
+10|The cow photographs well. Look, it's smiling.
+11|The phone got hot and turned off.
+12|Then I'll send a video.
+13|Today's teacher is the cat
+14|A monastery on the outskirts of Yangon, a one-day meditation experience. A temple bell at 4 a.m. and an hour of sitting meditation.
+15|prohibition မ~နဲ့ (don't ~) · permission ~လို့ ရလား (may I ~?) · obligation ~ရ (must ~) · comparison ~ထက် (more than ~)
+16|Get up, get up. It's four o'clock.
+17|ထိုး = (bell or clock) to strike
+18|Four o'clock… isn't it still night?
+19|In the monastery, this is morning. Take off your shoes and follow me.
+20|ဘုန်းကြီးကျောင်း = monastery
+21|Lay devotee, sit here. Don't move. Just watch your mind.
+22|ဒကာ = how a monk addresses a male lay devotee
+23|Yes, Venerable. … Where is the mind, Venerable?
+24|ဘုရား = respectful title a monk is addressed with at the end of a sentence
+25|It's the mind that asks the question. Okay, quiet now.
+26|Susu, a mosquito is biting me. Can I kill it?
+27|ခြင် = mosquito
+28|No. Here you can't kill living beings. Endure it.
+29|ခံ = to endure
+30|I'm enduring… now the ants are climbing up too.
+31|ပုရွက်ဆိတ် = ant
+32|You were told not to move, right?
+33|~လို့ ပြောတယ် = said that ~
+34|Female devotee, you too, be quiet.
+35|ဒကာမ = how a monk addresses a female lay devotee
+36|Venerable… a cat has climbed onto my lap and fallen asleep.
+37|Good. Your mind has to become still before the cat's does. One more hour.
+38|ငြိမ် = calm, still
+39|One hour! Venerable, my legs are numb. I can't feel anything.
+40|The cat became still before you did.
+41|Today's teacher is the cat.
+42|The voice of the princess
+43|Behind the stage after a traditional puppet show. Susu brings the learner to an elderly master craftsman.
+44|Puppet show master
+45|condition ~ရင် (if ~) · simile ~သလို (as if ~) · comparison ~ထက် (more than ~) · question ဘယ်သူလဲ (who is it?)
+46|Did you like the show? Let's go see behind the stage.
+47|The princess puppet's voice is really pretty. Who does the voice?
+48|ရုပ်သေး = puppet (for puppet shows)
+49|Uncle, this is my friend. He really loves puppet shows.
+50|You like them? Okay, try holding the strings.
+51|How many strings are there… ten!
+52|ချောင်း = counter for long, thin things
+53|That's right. Strings for the head, hands, feet, and the heart string.
+54|What happens when you pull the heart string?
+55|Pull it yourself and see.
+56|Uh… it looks like the princess is blushing.
+57|~သလို = as if ~
+58|Hey, the way you pull is prettier. Even more than the uncle's.
+59|Ha, then you pull the strings for tonight's show.
+60|No, no. But… whose voice is the princess's?
+61|Big brother… it's me.
+62|… Uncle. Is that the uncle's voice?
+63|I've been doing it for forty years. The prince's voice is mine too.
+64|Your love just broke.
+65|I tried on twenty of them
+66|Yangon market longyi shop: Susu and the shop uncle debate the check colors.
+67|Longyi shop uncle
+68|condition ~ရင် (if ~) · possibility ~လို့ ရတယ် (can ~) · relative ~တဲ့ (that ~) · ~ထိ (up to ~)
+69|Come in. Is it a men's longyi or a women's longyi?
+70|ပုဆိုး = men's longyi · ထဘီ = women's longyi
+71|I want to see the longyi. I like checks.
+72|လုံချည် = longyi (a term for both)
+73|If it's checked, take green. Same as Koko's.
+74|If it's the same as Koko's… you'd look like a couple.
+75|Red is good. You can wear it to a festival, and to a wedding too.
+76|~လို့ ရတယ် = can ~
+77|Red is what grandmothers wear.
+78|Hey, this red is a young style. Okay, I'll bring out everything.
+79|Everything… isn't necessary. About three is enough.
+80|In this shop, "everything" really means everything.
+81|Okay, twenty. Try them all on. You won't know until you try them on.
+82|
+83|Twenty! I'll have to keep trying them on until this evening.
+84|Seven done. Which one do you like?
+85|The first one. The green check you tried on first.
+86|~တဲ့ = (relative clause) that ~
+87|Really…? Then why did you try on twenty?
+88|Because the uncle told me to.
+89|Even if it matches Koko's, it's fine. If it turns into a couple thing, that's fine too.
+90|We only have one umbrella
+91|Susu's house, a rainy evening. Grandma takes out an old photo of the Yangon station.
+92|during ~ (~တုန်း) · every time ~ (~တိုင်း) · past ~ (~ခဲ့) · reported ~ (~တဲ့) · still ~ (~သေး)
+93|Come, come, sit. Drink some tea while it's raining.
+94|Thank you, Grandma. This old photo… where was it taken?
+95|In front of Yangon station. I was twenty back then.
+96|ဘူတာ = train station
+97|Every time Grandma takes out this photo, her face turns red.
+98|Nothing to be shy about. I waited for that person at this station every day.
+99|Oh? That person… is he your grandfather?

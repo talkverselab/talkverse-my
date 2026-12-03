@@ -1,0 +1,100 @@
+100|ပတ် = to go around
+101|They already knew everything
+102|At a restaurant, while eating with Mé, they run into Mé's parents. Her mother joins the table.
+103|Mé's mother
+104|self-introduction အဲလက်စ် ပါ (I'm Alex) · tag question မဟုတ်လား (right?) · frequency နေ့တိုင်း (every day)
+105|Oh? Mom. What are you doing here?
+106|I came to eat with your dad. Who is this?
+107|Hello. I'm Alex. I'm Mé's friend.
+108|self-introduction with name + ပါ
+109|Sit, sit. Let's eat together.
+110|Alex, don't talk too much, okay?
+111|Why? What did I do wrong?
+112|Alex can't eat spicy food, right? Mé keeps talking about you every day.
+113|အစပ် = spicy food
+114|Mom! What are you saying?
+115|Look, her face is red. Let's order another clear soup.
+116|ဟင်းချို = clear soup
+117|Mé… what do you talk about every day?
+118|It's because there are a lot of people
+119|Chinatown night market, a night of being pushed around by crowds. He reaches for a hand and grabs the wrong one.
+120|Vendor uncle
+121|prohibition မ~နဲ့ (don't ~) · keep ~ထား (keep ~ing) · suggestion ~ရအောင် (let's ~)
+122|The night market is packed with people. Stick close behind me.
+123|ညဈေး = night market · ကပ် = to stick close
+124|The fried food over there smells amazing. Let's go check it out.
+125|မွှေး = fragrant
+126|Wait, hold my hand. People are pushing.
+127|တွန်း = to push
+128|Got it. But your hand is really big.
+129|Hey, kid, that's an uncle's hand. What are you doing?
+130|Uncle, sorry. … Where's Mé?
+131|Here. Haha, were you holding the uncle's hand?
+132|Don't laugh. I couldn't see anything in the crowd.
+133|Okay, this time I'll hold on to you. Don't let go this time.
+134|လွတ် = to let go
+135|…This time it's not the uncle's hand, right?
+136|It was 1, not 7
+137|Movie theater, just before the lights go off. They switch seats, but the whole row was wrong.
+138|audience
+139|switching seats ~ရအောင် (let's ~) · polite request ~ပါဦး (please ~) · ~ဖြစ်ဖြစ် (whether ~ or ~)
+140|The uncle next to me is crunching his snacks so loudly. Let's switch seats.
+141|ဝါးသံ = chewing sound · လဲ = to switch
+142|Okay. You sit here. I'll go over there.
+143|Not over there. Sit next to me.
+144|Oh, okay. Seated. The movie is starting.
+145|Excuse me. This is my seat. Could you show your ticket, please?
+146|Huh? It says 7 here.
+147|It's not 7, it's 1. The numbers look alike, right?
+148|shape similarity between ၁ (1) and ၇ (7) · ဆင် = to resemble
+149|Oh… that's the front seat. Mé, let's move.
+150|It doesn't matter. Anywhere is fine as long as I'm next to you.
+151|~ဖြစ်ဖြစ် = whether ~ or ~
+152|So the uncle's chewing sound was fine too, then.
+153|The porridge becomes rice, the rice becomes charcoal
+154|Mé's house. Mé is lying down with a fever. The learner boils porridge in the kitchen.
+155|neighbor
+156|ability ~တတ်လား (can you ~?) · negative မ~ခဲ့ဘူး (never ~ed) · change ~ဖြစ်သွားပြီ (has become ~)
+157|Still have a fever? I'll make you some porridge.
+158|အဖျား = fever · ဆန်ပြုတ် = rice porridge
+159|Can you really cook it? You've never even made rice.
+160|Add water, add rice, turn on the stove. What's hard about that?
+161|How much water did you add?
+162|Oh, the water has all boiled off. Then I'll add more rice.
+163|ခန်း = to dry up / evaporate
+164|Huh? You should add more water. Don't add rice.
+165|Oh no, it's turned into rice. Smoke is coming up too.
+166|မီးခိုး = smoke
+167|Hey, is there a fire? Smoke is coming out.
+168|No. My lover is boiling porridge.
+169|Uh… your lover? … Oops, the rice burned.
+170|တူး = (rice) to scorch
+171|It doesn't matter. Even if it's burned, I'll eat what you made.
+172|I wanted to sit in that seat
+173|Mé saw the tea shop photo Susu posted. In the photo, the learner has a thanaka-painted cat on the cheek.
+174|quotation ~ဆို (they say ~) · chance ~မိ (happen to ~) · wish ~ချင်ခဲ့တာ (wanted to ~)
+175|You said you were busy yesterday, right?
+176|ရှုပ် = busy (lots of work) · ~ဆို = you said ~
+177|Yeah. Why?
+178|I happened to see the tea shop photo Susu posted.
+179|မြင်မိ = to happen to see
+180|Oh, it was just for a moment. Susu is a friend.
+181|There's a cat on your cheek, huh. What's that?
+182|Susu painted thanaka on me. It's funny, right?
+183|သနပ်ခါး = thanaka · လိမ်း = to apply
+184|It's not funny. … I don't like it.
+185|Why? Is it wrong to drink milk tea with a friend?
+186|It's not wrong. … I wanted to be the one sitting in that seat.
+187|ခုံ = seat (chair)
+188|Then let's go tomorrow. Without the cat.
+189|The one who was surprised was Dad
+190|Outside Mé's house at night. Hiding with a surprise cake, they jump out in front of Dad, who came out first.
+191|Mé's father
+192|celebration မွေးနေ့ ပျော်ရွှင်ပါစေ (happy birthday) · guess ~လို့ ထင်လို့ (thinking ~) · experience ~ဖူးတယ် (have ~ed)
+193|Footsteps are coming. Okay… happy birthday!
+194|ခြေသံ = footsteps · မွေးနေ့ ပျော်ရွှင်ပါစေ = happy birthday
+195|Hey, who's there? … You dropped all the eggs.
+196|Oh… hello, Uncle. Sorry. I thought you were Mé.
+197|It's Mé's dad. … A cake? Mé, come down here.
+198|ဆင်း = to come down
+199|

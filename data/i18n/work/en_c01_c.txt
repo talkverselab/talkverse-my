@@ -1,0 +1,100 @@
+[200] Are you free tomorrow? Let's see. Let's meet.
+[201] အား = to have time free
+[202] Yes. What time shall we meet?
+[203] ဘယ်အချိန် = what time / when
+[204] Oh, drop the ပါ. We're friends.
+[205] Between friends, ပါ is dropped (from this turn on, casual speech) · ဖြုတ် = to remove
+[206] Okay... got it. What time is it?
+[207] 4 p.m. At this shop, okay?
+[208] နာရီ = o'clock · ~နော် = ~, okay?
+[209] Don't be late this time, okay?
+[210] Hey, I'm never late.
+[211] ဘယ်တော့မှ မ~ဘူး = never ~
+[212] You were an hour late today, though.
+[213] ~တယ် လေ = ~, you know (light rebuttal)
+[214] Whether I'm hungry or in pain
+[215] Su Su chats at the teahouse — one letter (ဆာ hungry / နာ painful) nearly sends them to the pharmacy
+[216] Hungry ဗိုက်ဆာတယ် · in pain နာတယ် · order မှာ · always အမြဲ
+[217] This place's mohinga is famous. What are you going to order?
+[218] မုန့်ဟင်းခါး = mohinga · နာမည်ကြီး = famous
+[219] mohinga
+[220] What about Koko? Hasn't he come yet?
+[221] မ~သေးဘူး = not yet
+[222] He'll come. He's always late.
+[223] ~တတ် = habit of always doing ~
+[224] My stomach hurts today.
+[225] ဗိုက် = stomach · နာ = to hurt
+[226] Oh, do you need medicine? Want to go to the pharmacy?
+[227] ဆေး = medicine · ဆေးဆိုင် = pharmacy
+[228] Ah, no... I'm hungry.
+[229] ဆာ (hungry) ↔ နာ (painful) — one-letter difference
+[230] Haha, "sa" and "na." I'll order two bowls of mohinga.
+[231] ပွဲ = bowl (counter) · မှာ = to order
+[232] Is it for me? Great~
+[233] Power cut the moment the goal went in
+[234] Night teahouse, everyone gathered to watch football — the power goes out at 90 minutes
+[235] ဘယ် which · ကြိုက် like · ဝင် enter · မီး ပြတ် power outage
+[236] Which team are you cheering for?
+[237] အားပေး = to cheer for
+[238] Red. What about Koko?
+[239] အနီ = red (pronounced "a-ni")
+[240] I don't like any teams. I'll only eat snacks.
+[241] Hey, the goal's going in. Look!
+[242] ဂိုး = goal · ~စမ်း = please do ~ a bit
+[243] 90 minutes are up!
+[244] Uh-oh, the power went out... I can't see anything.
+[245] မီး ပြတ် = power outage
+[246] Oh, the whole teahouse is shouting.
+[247] အော် = to shout · တစ်~လုံး = the whole ~
+[248] On my phone, the goal went in. Uh, my snacks are gone.
+[249] It's supposed to be a selfie, but more and more people keep joining.
+[250] Evening, lakeside park, the two of them taking a photo — an uncle offers to take it
+[251] take a photo ဓာတ်ပုံ ရိုက် · close နီးနီး · numbers 1–3 · come in ဝင်လာ
+[252] Okay, let's take a photo. Come closer.
+[253] ဓာတ်ပုံ ရိုက် = to take a photo · နီးနီး = close
+[254] That uncle says he'll take it for you.
+[255] ~တဲ့ = reported speech (they say ~)
+[256] form: numbers
+[257] Wow, thank you. One, two, three.
+[258] Oh, the uncle himself ended up in it.
+[259] ကိုယ်တိုင် = in person, oneself
+[260] Just the uncle's face, enlarged. We're not in it.
+[261] One more... oh no, the uncle's whole family came too.
+[262] The situation is getting bigger · မိသားစု = family
+[263] Okay, everyone smile together. Done!
+[264] အားလုံး = everyone
+[265] Is this our photo? There are seven people.
+[266] ယောက် = counter for people
+[267] form: numeral classifiers
+[268] Bought an umbrella, but apparently it's a lottery ticket
+[269] A rainy afternoon: lost the borrowed umbrella and bought a new one — ထီး (umbrella) and ထီ (lottery ticket) differ only in tone
+[270] return ပြန်ပေး · lose ပျောက် · apologize တောင်းပန် · umbrella ထီး / lottery ticket ထီ
+[271] Hey, give me back my umbrella. It's going to rain.
+[272] ထီး = umbrella · မိုး ရွာ = it rains
+[273] Ah... I lost it. Sorry.
+[274] စိတ်မကောင်းဘူး = sorry / feel bad about it
+[275] Hey, that's my mom's umbrella.
+[276] အမေ့ = mom's
+[277] It's okay. I bought a new lottery ticket.
+[278] ဘာမှ မဖြစ်ဘူး = it's okay · ထီ = lottery ticket (said by mistake, meaning umbrella)
+[279] Huh? A lottery ticket? If it wins, share it with me.
+[280] ထီး (umbrella, high tone) ↔ ထီ (lottery ticket) · ထီ ပေါက် = to win the lottery
+[281] No, not a lottery ticket. Umbrella... umbrella.
+[282] Same sound, different tone
+[283] Hehe, the sounds are similar. Okay, show me.
+[284] အသံ = sound · တူ = same · ပြ = show
+[285] Here... oh, this is a kid's umbrella.
+[286] The surprise party failed three times
+[287] Su Su's house, surprise birthday party for Koko — lights off and hiding, but then the cake, candles and milk tea too...
+[288] turn off the light မီး ပိတ် · quietly တိတ်တိတ် · fall ကျ · birthday မွေးနေ့
+[289] Turn off the light. Koko is about to arrive.
+[290] မီး ပိတ် = to turn off the light
+[291] Turned it off. Where's the cake?
+[292] ကိတ် = cake
+[293] Shh... don't make a sound. He's here.
+[294] အသံ မထွက်နဲ့ = don't make a sound
+[295] Another power cut? I can't see anything.
+[296] ပြန် = again · ဘာမှ မ~ဘူး = not ... anything
+[297] Koko, birthday... uh-oh, the cake fell!
+[298] မွေးနေ့ = birthday · ကျ = to fall
+[299] Oh no, the candle fell and the floor caught fire!

@@ -1,0 +1,100 @@
+[0] တယ် is used for both present and past — tell "eat / ate" apart by the words around it.
+[1] If there is a question word (ဘာ what · ဘယ် where · ဘာလို့ why), it ends with လဲ; without one, with လား.
+[2] Sentence endings at a glance
+[3] ~တယ်  ~ do / did
+[4] Statement. Present and past.
+[5] ~မယ်  will ~ / I'll ~
+[6] Things to do next, or what you've decided. Questions use ~မလဲ · ~မလား.
+[7] ~ပြီ  already ~ / now ~
+[8] Something that is finished or has just changed.
+[9] မ~ဘူး  not ~
+[10] Negation is a pair: မ in front + ဘူး at the end (L5).
+[11] ~လား  ~? (yes/no)
+[12] A question that is answered with "yes" or "no."
+[13] ~လဲ  ~? (what / where / why)
+[14] Used with question words.
+[15] Learning foreign words
+[16] Learning foreign words (English → Burmese script)
+[17] You can recognize words borrowed from English just by hearing them. Colored letters are the words from English.
+[18] phone · mobile phone
+[19] internet
+[20] data
+[21] Wi-Fi
+[22] video
+[23] English final consonants are closed with the ် sign (internet → အင်တာနက်).
+[24] The f sound is written with ဖ, and the v sound with ဗ (phone → ဖုန်း, video → ဗီဒီယို).
+[25] English words starting with a vowel begin with အ (internet → အင်…).
+[26] Open the foreign-word learning menu
+[27] Learning polite and casual speech
+[28] Polite and casual speech (ပါ · ခင်ဗျာ · နော်)
+[29] Speak briefly with friends, and add ပါ when talking to shop staff. Both styles mix in the same situation.
+[30] polite (polite endings)
+[31] Polite ending used by men (women use ရှင်)
+[32] ~, right? · softening ending
+[33] Particle
+[34] ပါ goes right after the verb — casual ယူမယ် (I'll take it) → polite ယူပါမယ် (I'll take it, polite).
+[35] A command also gets softer with just ပါ — ပေး (give) → ပေးပါ (please give).
+[36] A casual command is just the verb alone — သောက် (drink), ခေါက် (knock).
+[37] Polite speech at a glance
+[38] ~ပါ  polite ~ (please ~)
+[39] Put it after a verb to make it polite. Request ~ပေးပါ = please do ~.
+[40] ခင်ဗျာ · ရှင်  yes · polite ending
+[41] A polite word added at the end of a sentence. Men use ခင်ဗျာ (ဗျ), women use ရှင်.
+[42] နော်  ~, right? · ~, okay?
+[43] Used to confirm or soften.
+[44] Thank you / sorry — common polite expressions.
+[45] Learning negation
+[46] Negation (မ~ဘူး · မ~နဲ့)
+[47] Negation adds မ at the front and ဘူး at the end together. "Don't do" is မ~နဲ့.
+[48] negative prefix (not ~)
+[49] negative ending (not ~)
+[50] don't ~ (မ~နဲ့)
+[51] without ~ing (မ~ဘဲ)
+[52] if not ~ (မ~ရင် = if you don't ~)
+[53] မ goes right before the verb, and ဘူး at the very end. As in မဟုတ်ပါဘူး (it isn't so), ပါ comes between them.
+[54] For "don't ~," use နဲ့ instead of ဘူး — မပြောနဲ့ (don't say it).
+[55] မ~ဘူး works for both now and past — "don't do / didn't do" is told apart by the words around it.
+[56] Negation at a glance
+[57] မ before the verb + ဘူး at the end.
+[58] မ~ပါဘူး  not ~ (polite)
+[59] For politeness, put ပါ in between.
+[60] မ~နဲ့  don't ~
+[61] When stopping someone or forbidding something.
+[62] မ~သေးဘူး  not yet ~
+[63] သေး = still / yet (L9).
+[64] Learning numbers & counters
+[65] Numbers & counters (တစ် လုံး · ဆယ် လုံး)
+[66] After a number, add the counter for what you're counting, like "one piece," "three cups," or "two people" in English.
+[67] numbers
+[68] counters (item / cup / person…)
+[69] hundred · thousand · ten thousand
+[70] The order is "item + number + counter" — ကြက်ဥ တစ် လုံး (one egg).
+[71] လုံး = round things · items, ခွက် = cup, ယောက် = people, ခု = general items, ကောင် = animals.
+[72] Money is ကျပ် (kyat). Since သောင်း (ten thousand) is its own word, you can count in ten-thousand units as you would in Korean.
+[73] Numbers & counters at a glance
+[74] ~ လုံး  ~ piece (round things)
+[75] Round or lumpy things like eggs, fruit, or bottles.
+[76] ~ ခွက်  ~ cup / glass
+[77] Tea, coffee, water.
+[78] ~ ယောက်  ~ people
+[79] People.
+[80] ~ ခု  ~ item
+[81] General items — if unsure, use ခု.
+[82] ရာ · ထောင် · သောင်း  hundred · thousand · ten thousand
+[83] Add the place word after the number — နှစ် ထောင် (two thousand), ငါး သောင်း (fifty thousand).
+[84] Want to / know how to / must
+[85] Helper words after verbs (ချင် · တတ် · နိုင် · ရ)
+[86] Attach a short word after a verb to make "want to ~," "know how to ~," or "must ~."
+[87] know how to ~
+[88] can ~
+[89] must ~ · may ~ / it's okay to ~
+[90] The helper word goes right after the verb, before the ending (တယ်, မယ်) — သွား + ချင် + တယ် = I want to go.
+[91] ရ has two uses — after a verb it means "must ~" (ပေးရပါမယ်), and alone it means "it's fine / okay" (ရပါတယ်).
+[92] တတ် is something you can do because you learned it; နိုင် is something you can do because the strength or situation allows it.
+[93] Helper words after verbs at a glance
+[94] ~ချင်  want to ~
+[95] A wish. Question form ~ချင်လား (do you want to ~?).
+[96] ~တတ်  know how to ~
+[97] A skill learned through practice. It can also mean "tends to ~" (a habit).
+[98] ~နိုင်  can ~
+[99] Strength or situation. မ~နိုင်ဘူး = can't ~.

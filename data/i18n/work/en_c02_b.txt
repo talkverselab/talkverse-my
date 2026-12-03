@@ -1,0 +1,100 @@
+[100] ပေါက် = to have a hole
+[101] The water isn't coming out
+[102] 7 a.m., water cut off mid-shower: covered in suds, went next door to borrow water
+[103] negative မ~ဘူး · obligation ~ရမယ် · time expressions
+[104] Koko, the water's cut off. My hair is covered in shampoo.
+[105] ဆပ်ပြာ = soap / shampoo
+[106] The water tank is empty. Water will only come at lunchtime.
+[107] ရေကန် = water tank · ~ကျမှ = not until ~
+[108] Lunchtime... it's 7 a.m. now.
+[109] Go and borrow water from the neighbors.
+[110] ချေး = to borrow
+[111] Like this? Covered in suds?
+[112] Okay, knock on the door. Just a little water.
+[113] I knocked... the aunt, and her daughter too, all came out.
+[114] ~ရော ~ရော = both ~ and ~
+[115] Right. I finished my shower at 5 a.m.
+[116] ရေချိုး = to bathe
+[117] The power went out
+[118] Yangon house, power cut in the evening. Koko and the learner.
+[119] Oh no, the power went out.
+[120] How long will it last?
+[121] I don't know. Do we still have candles?
+[122] No. Only the phone flashlight.
+[123] Oh, the ice cream is all melting.
+[124] How many tubs are left?
+[125] Five tubs. Okay, let's eat them all now.
+[126] Oh, the power's back... my stomach is frozen solid.
+[127] Ten thousand and one hundred thousand are ten times apart.
+[128] Start of the month, the landlady came to collect the rent
+[129] landlord (landlady)
+[130] large numbers သောင်း · သိန်း · ~ရမှာ obligation · ~ဟုတ်လား asking back
+[131] It's time to pay this month's rent, okay?
+[132] အိမ်လခ = rent
+[133] Yes. Koko, take some money out for me.
+[134] Mine's here. What about yours?
+[135] Here. 50,000.
+[136] သောင်း = ten thousand
+[137] 50,000? You have to pay 500,000.
+[138] သိန်း = 100,000 (a slip of the tongue)
+[139] Ten thousand and a hundred thousand... they're the same thing, right?
+[140] They're ten times apart. That's ten months of my snack money.
+[141] ဆ = times (倍)
+[142] Okay, I'll take the rest out of Koko's snack money.
+[143] Ten trays of eggs
+[144] Morning market: asking the egg price and haggling. Koko took on the bargaining.
+[145] vendor
+[146] asking the price ဘယ်လောက်လဲ · also လည်း · condition ~ရင်
+[147] How much is one egg?
+[148] လုံး = counter for round things
+[149] 300. Yesterday it was 200.
+[150] Huh? Why did it go up?
+[151] တက် = to rise
+[152] Because the cooking oil price went up. If it's ten, I'll give you a discount.
+[153] လျှော့ = to discount
+[154] I'll buy them. I'm good at haggling.
+[155] ဈေးဆစ် = to haggle
+[156] Okay. Only ten.
+[157] Auntie, give me ten trays. Please give a discount~
+[158] ကဒ် = tray (30 eggs), used instead of the counter လုံး
+[159] Huh, 300 eggs... how do we carry them?
+[160] သယ် = to carry
+[161] Ten became thirty
+[162] Evening street skewer stall: Koko keeps ordering more.
+[163] skewer uncle
+[164] order ~ပေးပါ · counter ချောင်း · ~လိုက်တာ exclamation
+[165] Okay, let's eat some skewers. It's 200 per skewer.
+[166] I'll eat. Uncle, give me ten skewers.
+[167] Ten skewers, got it. I'll grill them right away.
+[168] ချက်ချင်း = right away
+[169] Ten for me too. Just a taste.
+[170] အစမ်း = trial, sample
+[171] Oh, it's delicious. Ten more.
+[172] Altogether thirty skewers. 6,000.
+[173] ပေါင်း = to add up
+[174] What? 6,000... I only ordered ten.
+[175] Doesn't your stomach hurt? I know a pharmacy.
+[176] ဆေးဆိုင် = pharmacy
+[177] Mohinga video all night long
+[178] Night: the data bought yesterday vanished in a day
+[179] ~ပြီလား = completion check · သိပ် မ~ဘူး = not much · ~တာ = explanation
+[180] The internet on my phone isn't working.
+[181] Did you use up all the data?
+[182] ဒေတာ = data
+[183] I only bought it yesterday. I didn't use much.
+[184] Huh, that's strange...
+[185] Did you connect to my Wi-Fi?
+[186] ဝိုင်ဖိုင် = Wi-Fi (hotspot) · ချိတ် = to connect
+[187] Just a little. I watched some video last night.
+[188] What did you watch? For how long?
+[189] How to cook mohinga. All night long.
+[190] ချက်နည်း = cooking method
+[191] Koko's longest sentence
+[192] On a stomachache evening, Koko, who speaks little, brought porridge.
+[193] ~ပြီလား = checking on someone · ~တတ် = know how to · condition ~ရင်
+[194] How's your stomach? Are you feeling better?
+[195] A bit better. I took some medicine.
+[196] Here. Porridge.
+[197] ထမင်းပြုတ် = rice porridge
+[198] Did you buy it at a shop? Or did you make it yourself?
+[199] I cooked it.

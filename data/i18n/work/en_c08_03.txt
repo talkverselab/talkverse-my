@@ -1,0 +1,100 @@
+[200] Please sit here.
+[201] What is it?
+[202] What is this?
+[203] Why?
+[204] What happened?
+[205] What's wrong? Is something the matter?
+[206] Nothing at all.
+[207] What are you doing?
+[208] What are you doing?
+[209] What are you doing now?
+[210] What are you going to do?
+[211] What did that person say?
+[212] Where is it?
+[213] Who is it?
+[214] When is it?
+[215] How is it?
+[216] How much is it?
+[217] What is this?
+[218] What is that?
+[219] Who is that person?
+[220] And you?
+[221] What are you going to do today?
+[222] Where do you come from?
+[223] I live here.
+[224] Is this yours?
+[225] This is my friend.
+[226] Where is the restroom?
+[227] Can you speak English?
+[228] I'm doing it.
+[229] I'll do it.
+[230] I have to do it.
+[231] You must not do it.
+[232] Don't do it.
+[233] It's finished.
+[234] Is it finished?
+[235] I've done everything.
+[236] I already said it.
+[237] Just leave it. It's fine.
+[238] I'm busy.
+[239] Do it like this.
+[240] I'm not doing anything.
+[241] Do it quickly.
+[242] Please be careful.
+[243] Please look at it.
+[244] Please give it to me.
+[245] Please give me this.
+[246] Please give it to me.
+[247] Please do it for me.
+[248] Please say it.
+[249] Please tell me.
+[250] I'll say it.
+[251] Don't say it.
+[252] Don't go.
+[253] What shall I do for you?
+[254] Please say it again.
+[255] Please speak slowly.
+[256] Please wait a moment.
+[257] Just a moment, please.
+[258] Please tell me.
+[259] Please tell that person.
+[260] Please ask that person.
+[261] Can you help me?
+[262] Please say it one more time.
+[263] Hello.
+[264] How are you?
+[265] I'm doing well.
+[266] Have you eaten?
+[267] I've eaten.
+[268] What's your name?
+[269] Nice to meet you.
+[270] See you later.
+[271] Take care of yourself.
+[272] Sleep well.
+[273] Thank you.
+[274] Thanks.
+[275] I'm sorry.
+[276] Sorry.
+[277] Don't worry.
+[278] Good.
+[279] Not good.
+[280] Very good.
+[281] I like it. I like it.
+[282] I don't like it.
+[283] I want to have it.
+[284] I don't need it.
+[285] I want to eat.
+[286] I want to go.
+[287] I'm hungry.
+[288] I'm thirsty.
+[289] I'm tired.
+[290] I'm sleepy.
+[291] I love you.
+[292] I miss you.
+[293] I love you.
+[294] I miss you.
+[295] I'll buy this.
+[296] That's all.
+[297] It's delicious.
+[298] It's expensive.
+[299] Please give me a discount.

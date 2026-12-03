@@ -34,6 +34,7 @@ for d in sorted(glob.glob(str(GIT / 'data/i18n/content_tr/*/'))):
     for f in sorted(glob.glob(d + '/c*.json')):
         for k, v in json.load(open(f, encoding='utf-8')).items():
             if k not in SRC or not v or v == k: continue
+            if 'tools/' in k or re.fullmatch(r'\S*_\S*', k): continue   # 도구 메모·식별자(「회화_survival」) — 화면 글이 아니다
             if HAN.search(v): bad['한글'] += 1; continue
             if sorted(PH.findall(k)) != sorted(PH.findall(v)): bad['자리표'] += 1; continue
             if sorted(MY.findall(k)) != sorted(MY.findall(v)): bad['미얀마 글자'] += 1; continue

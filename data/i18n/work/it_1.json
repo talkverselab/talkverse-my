@@ -1,0 +1,442 @@
+[
+[
+0,
+"Livello {0} · {1} secondi per frase"
+],
+[
+1,
+"Burmese Universe"
+],
+[
+3,
+"Scogliere — il criterio con cui l'app divide le parole"
+],
+[
+4,
+"Nei sottotitoli le parole più frequenti sono pochissime. Le prime 47 parole coprono il 55%, 122 parole arrivano al 70%. Oltre, memorizzare altre parole fa salire di poco la comprensione — questa ripida discesa la chiamiamo «scogliera» e in quel punto dividiamo i livelli."
+],
+[
+5,
+"1. Criterio delle parole"
+],
+[
+6,
+"2. Metodo di calcolo"
+],
+[
+7,
+"Corpus — 2.345 sottotitoli pubblici, 16,67 milioni di token — soprattutto sottotitoli tradotti di film stranieri."
+],
+[
+8,
+"Frequenza — numero di volte in cui compare ogni parola, dopo aver separato le parole in radice e suffissi grammaticali."
+],
+[
+9,
+"Livelli — accumulando per frequenza, il punto in cui si raggiunge per la prima volta il 60% e il 70% segna la fine di L0 e L1."
+],
+[
+10,
+"3. Dove si usa nell'app"
+],
+[
+11,
+"Parole della scogliera — 20 parole per unità, in ordine L0→L1 e poi di completamento. Con «Includi parole dei dialoghi» le parole dei dialoghi oltre le prime 1.500 si aggiungono in fondo come livello «Dialoghi»."
+],
+[
+12,
+"Dialoghi — gli episodi sono divisi nei livelli L1–L3. Toccando una parola nella frase puoi vedere il suo livello nella finestra delle parole."
+],
+[
+13,
+"Completamento"
+],
+[
+14,
+"{0} parole"
+],
+[
+15,
+"Totale {0}"
+],
+[
+16,
+"Ricerca di frasi"
+],
+[
+17,
+"Cerca per parola, frase o significato in coreano"
+],
+[
+18,
+"Cancella"
+],
+[
+19,
+"Cerca tra {0} frasi"
+],
+[
+20,
+"Nessuna frase trovata"
+],
+[
+21,
+"Non c'è ancora nessuna frase da cercare"
+],
+[
+22,
+"Parole più frequenti"
+],
+[
+23,
+"{0} frasi"
+],
+[
+30,
+"OK"
+],
+[
+33,
+"Scegli il livello del dialogo"
+],
+[
+35,
+"{0} episodi · superati {1}"
+],
+[
+53,
+"Ultimo test {0} punti"
+],
+[
+64,
+"Superato"
+],
+[
+65,
+"Nascondi significato"
+],
+[
+66,
+"Mostra significato"
+],
+[
+68,
+"Ascolta tutto"
+],
+[
+69,
+"Ferma"
+],
+[
+74,
+"Quale parola completa lo spazio vuoto?"
+],
+[
+78,
+"Esercitati sui dialoghi del livello · sopra il {0}% passi al corso successivo"
+],
+[
+79,
+"Fine della sessione di oggi · 🔥 {0} giorni di fila"
+],
+[
+92,
+"Es.: arrivo tardi alla locanda termale e faccio il check-in"
+],
+[
+106,
+"{0} turni"
+],
+[
+109,
+"Ripassa le carte sbagliate"
+],
+[
+110,
+"Fatto! Corrette {0} / {1}"
+],
+[
+111,
+"Sbagliato"
+],
+[
+112,
+"Corretto"
+],
+[
+113,
+"Dillo in birmano"
+],
+[
+114,
+"Tocca per verificare"
+],
+[
+116,
+"Inizia la lettura"
+],
+[
+117,
+"Turno"
+],
+[
+118,
+"Carte con immagini (senza testo)"
+],
+[
+120,
+"Esercitati con le carte delle frasi"
+],
+[
+121,
+"Mostra/nascondi traduzione coreana"
+],
+[
+128,
+"Parole straniere"
+],
+[
+129,
+"Parola di origine inglese · livello {0} · {1} parole"
+],
+[
+130,
+"📝 Ripasso del quiz"
+],
+[
+131,
+"📏 Regole in breve"
+],
+[
+132,
+"Es. {0}"
+],
+[
+133,
+"Questo livello non ha parole. Prova a passare al livello successivo."
+],
+[
+134,
+"Grammatica {0}"
+],
+[
+135,
+"Grammatica"
+],
+[
+136,
+"Non ci sono ancora lezioni di grammatica."
+],
+[
+137,
+"Schema {0} · esempi {1}"
+],
+[
+138,
+"Test"
+],
+[
+139,
+"{0} · Test"
+],
+[
+140,
+"Non ci sono abbastanza esempi per creare il test."
+],
+[
+141,
+"Risposte giuste {0}"
+],
+[
+142,
+"Schema · {0}"
+],
+[
+143,
+"Pronuncia della risposta · {0}"
+],
+[
+144,
+"Hai risposto a tutto!"
+],
+[
+145,
+"Riguarda le domande sbagliate"
+],
+[
+146,
+"{0}\nLa tua risposta: {1}"
+],
+[
+147,
+"Riprova"
+],
+[
+148,
+"Ci sei quasi. Stai andando davvero bene!"
+],
+[
+149,
+"Hai superato la metà. Continua così!"
+],
+[
+150,
+"Le frasi cominciano a venirti naturali."
+],
+[
+151,
+"Va bene una frase alla volta. Hai iniziato bene!"
+],
+[
+153,
+"Sono le frasi che i birmani usano più spesso. Impara un gruppo alla volta: parole nuove → una pagina di grammatica → frasi → carte → parlare. Il gruppo successivo riparte dalle frasi già viste."
+],
+[
+154,
+"{0}/{1} frasi imparate · frasi già note nel ripasso {2}"
+],
+[
+155,
+"{0} gruppi · {1} frasi"
+],
+[
+156,
+"{0} frasi"
+],
+[
+157,
+"Ripasso di {0} frasi precedenti → frasi nuove"
+],
+[
+160,
+"Parole nuove"
+],
+[
+161,
+"Una pagina di grammatica"
+],
+[
+162,
+"Questo dispositivo non ha la voce birmana, quindi non può riprodurre l'audio."
+],
+[
+165,
+"Avanti: carte"
+],
+[
+167,
+"Ho visto tutto"
+],
+[
+168,
+"Riproduzione audio automatica"
+],
+[
+170,
+"Avanti: una pagina di grammatica"
+],
+[
+171,
+"Non serve memorizzare. Basta notare che esiste e, ripetendo le frasi, lo imparerai da solo."
+],
+[
+173,
+"Su questo dispositivo non è disponibile il riconoscimento vocale del birmano. Ripeti ad alta voce."
+],
+[
+174,
+"Torna indietro"
+],
+[
+175,
+"Hai detto {1} frasi su {0}"
+],
+[
+176,
+"Vedi il birmano"
+],
+[
+177,
+"Bravo!"
+],
+[
+178,
+"Va bene. Puoi anche riprovare."
+],
+[
+179,
+"Ho detto tutto"
+],
+[
+180,
+"Ripeti"
+],
+[
+181,
+"Parla"
+],
+[
+182,
+"Frase successiva"
+],
+[
+183,
+"Ti sono venute in mente {1} frasi su {0}"
+],
+[
+184,
+"Vedi frasi nuove"
+],
+[
+185,
+"Riprova più tardi"
+],
+[
+187,
+"Consonanti"
+],
+[
+188,
+"Segni vocalici"
+],
+[
+189,
+"Finali"
+],
+[
+190,
+"Toni"
+],
+[
+191,
+"Semivocali"
+],
+[
+193,
+"Tocca per i dettagli su pronuncia e IPA"
+],
+[
+194,
+"Traslitterazione"
+],
+[
+195,
+"Marcatori grammaticali"
+],
+[
+196,
+"Le prime 10 voci della tabella di frequenza sono marcatori grammaticali che si mettono dopo le parole — caso, cortesia, domanda — e svolgono queste funzioni. Impara a memoria la riga in alto ad alta voce."
+],
+[
+197,
+"La stessa lettera compare anche dentro le parole"
+],
+[
+198,
+"※ Le lettere dentro una parola non sono marcatori grammaticali — anche quelle che differiscono solo per il segno tonale (့ း) le consideriamo la stessa lettera."
+],
+[
+199,
+"Accedendo accetti i termini di servizio e acconsenti alla raccolta dei dati (e-mail, nome, ID account) secondo l'informativa sulla privacy."
+]
+]

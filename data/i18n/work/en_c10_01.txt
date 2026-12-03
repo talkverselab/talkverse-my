@@ -1,0 +1,225 @@
+[0] When "s" comes at the end
+[1] Add စ်
+[2] English word + Burmese word
+[3] A word giving the meaning is added after it.
+[4] ဘတ်စ်ကား = bus + ကား (car) · ကိတ်မုန့် = cake + မုန့် (snack)
+[5] Closing a final consonant
+[6] The final consonant of an English word is closed with the ် sign. Read the final consonant with a short, clipped sound.
+[7] mobile phone · phone
+[8] internet
+[9] Wi-Fi
+[10] passport
+[11] Final "l" is written with ယ်
+[12] minute
+[13] game
+[14] bank
+[15] second
+[16] reservation
+[17] college · university
+[18] goal (soccer)
+[19] The final "l" is not pronounced.
+[20] -er · -or is ာ
+[21] English words ending in -er, -or, -ar, or -a end with ာ (a sound).
+[22] data
+[23] dollar
+[24] computer
+[25] doctor · Dr.
+[26] camera
+[27] Mr. (~)
+[28] partner
+[29] sticker
+[30] meter
+[31] Vowel endings kept as they are
+[32] If an English word ends in a vowel, write it with a similar vowel sign as it is (ီ = ee · ို = o).
+[33] coffee
+[34] "f" is ဖ
+[35] video
+[36] "v" is ဗ
+[37] kilo
+[38] taxi
+[39] battery
+[40] radio
+[41] television
+[42] pizza
+[43] beer
+[44] sofa
+[45] karaoke
+[46] Words that came from English through Japanese
+[47] penalty
+[48] Vowel start is အ
+[49] If an English word starts with a vowel, write အ at the very front.
+[50] OK · okay
+[51] account
+[52] air conditioner
+[53] Speech habits · greetings
+[54] English greetings that are mixed in as they are when speaking.
+[55] Hello · hi
+[56] When answering the phone
+[57] sorry
+[58] bye (when parting)
+[59] A Burmese word giving the meaning is added after an English word. The r sound is hardly pronounced (car → ကား).
+[60] car · bus
+[61] "r" is not pronounced
+[62] bus
+[63] bus + ကား (car)
+[64] cake + မုန့် (snack)
+[65] card
+[66] ball · soccer
+[67] ball + လုံး (round thing)
+[68] phone number
+[69] bus terminal
+[70] Burmese dialogue expressions — turns from the lesson files (dialogues/R*/) by topic · tools/content_my.py
+[71] Dialogue · survival
+[72] Dialogue · survival
+[73] R1 First order at a tea shop
+[74] Yes, yes.
+[75] Then I'll bring both cups.
+[76] Oh, what are these snacks?
+[77] You only pay for what you eat.
+[78] Dialogue · friends
+[79] Dialogue · friends
+[80] R1 I only called her Coco
+[81] This is Coco. My friend.
+[82] Hello, Coco.
+[83] Hey, are you calling her like a lover?
+[84] Huh? Isn't that her name?
+[85] It's her name. Lovers call each other that too.
+[86] It's fine. From today she's my lover.
+[87] Don't. What should I call her, then?
+[88] Dialogue · love
+[89] Dialogue · love
+[90] R1 Burmese lesson
+[91] Can you give me your phone number?
+[92] Why? What are you going to do?
+[93] Thanks. When do we start?
+[94] Right now. Try repeating "I love you."
+[95] Okay. Say it one more time.
+[96] Is this really a lesson?
+[97] Dialogue · daily life
+[98] Dialogue · daily life
+[99] R1 The power went out
+[100] The power's out.
+[101] How long will it take?
+[102] I don't know. Do you have candles?
+[103] No. I only have the phone light.
+[104] The ice cream is going to melt completely.
+[105] How many tubs are there?
+[106] Five tubs. We have to eat them all now.
+[107] Oh, the power's back… my stomach hurts.
+[108] Dialogue · travel
+[109] Dialogue · travel
+[110] R1 Barefoot at Shwedagon
+[111] We've arrived at Shwedagon.
+[112] Did you take your shoes off?
+[113] I did. My feet are hot.
+[114] Why did you go at midday?
+[115] I'm hopping along as I walk.
+[116] Are people watching?
+[117] The kids are running along after me.
+[118] Please send me a video.
+[119] Dialogue · culture
+[120] Dialogue · culture
+[121] R1 I'll put thanaka on you
+[122] Turn your face this way.
+[123] What are you going to do?
+[124] It's cool. Nice.
+[125] All done. Pretty.
+[126] Give me a mirror. I want to look.
+[127] I drew a cat. Cute, right?
+[128] I have to go to work like this.
+[129] Travel · Burmese words by topic
+[130] Greetings · basics
+[131] Hello
+[132] Thank you
+[133] Yes
+[134] No
+[135] It's fine / okay
+[136] I'm sorry
+[137] I (male)
+[138] I (female)
+[139] you (said by a male speaker)
+[140] you (said by a female speaker)
+[141] Korea
+[142] Myanmar
+[143] Bye (when parting)
+[144] kyat (currency)
+[145] Food · drinks
+[146] Side dishes · soup
+[147] mohinga (fish noodles)
+[148] drinking water (bottled)
+[149] flat bread
+[150] chicken
+[151] pork
+[152] fish
+[153] vegetables
+[154] spicy
+[155] sweet
+[156] salty
+[157] delicious
+[158] Transport · travel
+[159] train
+[160] airport
+[161] station
+[162] get off
+[163] get on · ride
+[164] left
+[165] right
+[166] straight ahead
+[167] stop
+[168] Places
+[169] market
+[170] shop
+[171] restaurant
+[172] tea shop
+[173] pagoda · temple
+[174] school
+[175] office
+[176] restroom
+[177] here
+[178] there
+[179] time
+[180] morning
+[181] lunch (daytime)
+[182] evening
+[183] night
+[184] yesterday
+[185] hour · time
+[186] minute
+[187] day
+[188] week
+[189] month
+[190] year
+[191] Shopping · bargaining
+[192] expensive
+[193] cheap
+[194] to bargain
+[195] please give me
+[196] I'll buy it (I'll take it)
+[197] I'll look
+[198] change (coins)
+[199] receipt
+[200] envelope · bag
+[201] Words from the dialogues
+[202] longyi (traditional Burmese skirt)
+[203] more · again
+[204] paratha (oil bread)
+[205] lightly · mild
+[206] festival · event
+[207] Shwedagon (pagoda)
+[208] Oh! (exclamation)
+[209] if ~
+[210] quite · considerably
+[211] trouble · inconvenience
+[212] no (colloquial)
+[213] movie
+[214] free of charge
+[215] matter · business
+[216] people · family
+[217] father
+[218] older brother
+[219] older sister
+[220] younger brother (said by a male speaker)
+[221] younger brother (said by a female speaker)
+[222] younger sister
+[223] teacher (male)
+[224] teacher (female)

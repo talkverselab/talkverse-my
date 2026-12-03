@@ -1,0 +1,100 @@
+200|This is my aunt's house. Take your shoes off.
+201|ချွတ် = to take off
+202|Oh, Susu is here? Who is this?
+203|Hello. I'm Susu's friend.
+204|A friend? Sit, sit. Let's eat.
+205|Auntie, why do you keep staring?
+206|It's nothing. … Have more side dishes, dear.
+207|Thank you. The side dishes are really delicious.
+208|So… when is the wedding?
+209|Auntie, seriously… he can't speak Burmese yet. Later.
+210|…I understood "later."
+211|Okay, okay, he speaks Burmese now. He can get married, then.
+212|Just housework.
+213|Neighborhood karaoke: the three of them compete in singing, and the loser buys the milk tea
+214|competition ပြိုင် (compete) · attributive ~တဲ့ သူ (the person who ~) · quotation ~တဲ့ (they say ~)
+215|Okay, today we're having a singing contest. Whoever loses buys the milk tea.
+216|ပြိုင် = to compete · ရှုံး = to lose
+217|Koko, you sing first.
+218|Huh, that's a children's song.
+219|Children's songs can't go wrong. You sing.
+220|I'll sing a song from my country. If you don't understand, just feel it.
+221|ခံစား = to feel
+222|I have no idea what it's saying. But I'm about to cry.
+223|Okay, my turn. I'll sing a love song.
+224|Hey, why are you singing while looking at Alex?
+225|I'm singing the lyrics as written. "Only you"… it says.
+226|စာသား = lyrics · ~တဲ့ = (reported) ~, they say
+227|…I don't know who lost. I'll buy the milk tea.
+228|I lost. Look, I'm the only one here.
+229|တစ် ယောက် တည်း = alone
+230|The last samosa
+231|Tea shop: Susu and Koko fight over the last samosa
+232|negation/rebuttal ငါ မစားဘူး (I didn't eat) · ~ဆို ဒီလို မလုပ်ဘူး (a friend wouldn't do this) · apology ဆောရီး (sorry)
+233|Hey, who ate the last samosa?
+234|စမူဆာ = samosa (fried dumpling)
+235|I didn't eat it. You ate it.
+236|I only had three. You ate four.
+237|Were you counting? A friend wouldn't do that.
+238|ရေတွက် = to count
+239|Wait, both of you. Stop it.
+240|ခဏ နေဦး = wait a moment
+241|From today on, I'm not talking to Susu.
+242|Me neither. … But who's paying for the milk tea?
+243|~ဖိုး = the cost of ~
+244|…You. I didn't bring any money.
+245|That samosa… I ate it. Sorry.
+246|What? It was you?
+247|Okay, we've made up. You buy the milk tea.
+248|ပြန် ကောင်း = to make up
+249|That's not the photo
+250|Group chat at night: a photo of Koko sleeping was posted by mistake
+251|တင် (post) · ဖျက် (delete) · သိမ်း (save)
+252|Hey, post one photo from today, will you?
+253|Wait. … Posted.
+254|Huh… this is the photo of Koko sleeping.
+255|Oh, I posted it by mistake. I'll delete it right away.
+256|Too late. I already saved it.
+257|~ပြီးသား = already ~ed
+258|What photo? I haven't seen anything yet.
+259|A photo of him sleeping with his mouth open. I already made it into a sticker.
+260|ဟ = to open (the mouth) · စတစ်ကာ = sticker
+261|Susu. Delete it. Now.
+262|I already sent it to the aunties' group chat too.
+263|အုပ်စု = group (group chat) · things escalate
+264|Koko, sorry. I'll buy the milk tea tomorrow.
+265|I don't need milk tea. I only need Susu's phone.
+266|Six votes for fried rice
+267|Group chat, 10 p.m.: late-night snack vote; Susu read it and hasn't replied
+268|choice ~လား၊ ~လား (A or B?) · vote မဲ (vote) · guess ~ထင်တယ် (I think ~)
+269|I'm so hungry I could die. What should we eat?
+270|It's past ten o'clock, you know.
+271|ကျော် = to pass
+272|Let's vote. Mohinga, or fried rice?
+273|မဲ = vote · ထမင်းကြော် = fried rice
+274|Fried rice side.
+275|Mohinga. But I'm not going.
+276|Fried rice 5 votes, mohinga 1 vote.
+277|Five votes? There are only three of us.
+278|I put it in four times. That counts, right?
+279|~ခါ = ~ times
+280|Then where should we meet?
+281|10:30, in front of the tea shop. Susu, are you coming too?
+282|I think Susu has fallen asleep. Koko, let's just go the two of us.
+283|Then Susu's vote is void. Six votes for fried rice.
+284|ပျက် = to become void
+285|The third repairman
+286|Study room, 40 degrees. The air-conditioning repairman has come for the third time
+287|repairman
+288|completion ~ပြီးပြီလား (is it finished?) · promise ~ပါမယ် (I will ~) · condition ~ရင် (if ~)
+289|Hey, this room is so hot. Did you fix the air conditioner?
+290|အဲကွန်း = air conditioner
+291|It's still not finished. The repairman has come three times already.
+292|ဆရာ = technician / master
+293|Hello. This time I'll fix it properly for sure.
+294|ဒီ တစ် ခါ = this time
+295|The first time it was the wiring, the second time it was water. What is it this time?
+296|It's this switch. Okay, turn it on.
+297|ခလုတ် = switch / button
+298|Oh, air is coming out. But… it's hot. Hot air.
+299|Wait, if I pull this wire… oh, the power went out.

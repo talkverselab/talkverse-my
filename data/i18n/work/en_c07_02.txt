@@ -1,0 +1,100 @@
+[100] I'll tell you if you ask later.
+[101] Night bus instead of a plane
+[102] Yangon domestic airport, evening. After the notice that the Bagan flight is cancelled, they run to the bus terminal.
+[103] Airline staff
+[104] ~မယ့် attributive · ~ရင် condition · ~တဲ့ hearsay · ~ပါ့မလား question
+[105] The flight to Bagan has been cancelled.
+[106] Oh, can I switch to another flight?
+[107] If you want to change, say so here. It's possible.
+[108] Let's just go by bus.
+[109] How do I get a ticket?
+[110] We have to run quickly to the bus gate.
+[111] How far is it from here?
+[112] If you take a taxi, it's only ten minutes.
+[113] Really? Then let's run.
+[114] Okay, run.
+[115] What do we do with the bags?
+[116] I'll carry them. You run.
+[117] Okay, okay, I'll run.
+[118] Excuse me, a passenger left a bag behind.
+[119] What happened, sir or ma'am?
+[120] Oh, that's my bag. Do I have to run back again?
+[121] Don't look at the road, look at the sun
+[122] Bagan, dirt road between temples. At sunset, the learner and Jo have gotten lost.
+[123] ~ဖူး experience · ~ရင် condition · ~လို့ reason · ~သလို like / as if
+[124] Hey, where does this road go?
+[125] I don't know. All the roads look the same.
+[126] I think we're lost.
+[127] If there's a map, I'll check. Is it on your phone?
+[128] No. The battery died, so I turned it off.
+[129] Okay, let's go this way and look.
+[130] The sun is about to set. It's getting dark.
+[131] Yes. We need to find it quickly.
+[132] Have you ever gotten lost among temples like these?
+[133] Never once.
+[134] Now we're lost. What should we do?
+[135] Calm down. This way seems closer.
+[136] Be quiet for a moment. Do you hear any sound? Listen.
+[137] I like getting lost like this with you more.
+[138] What? Why are you suddenly saying that?
+[139] Don't say anything. It's nice to walk like this.
+[140] Don't believe the claim that it's the final price
+[141] Border town market, hat shop. Jo teaches the bargaining, and the learner tries it in practice.
+[142] Numbers ထောင်·သောင်း · ~တိုင်း every time · ~သလို pretending to ~ · ~ပဲ only
+[143] Please look at these hats. These ones are good.
+[144] How much is this one?
+[145] This one is 8,000 won.
+[146] That's expensive. Give me a discount.
+[147] I'll say it as if I'm the one bargaining myself.
+[148] Say it's expensive and then bargain.
+[149] Please give me a discount.
+[150] The price can only be this much.
+[151] Say it again. Ask whether it's possible.
+[152] Can you do 5,000 won?
+[153] Yes. Take it for 5,000 won.
+[154] I'll only give you 10,000 won.
+[155] Okay. That price is fine.
+[156] Huh? 10,000? Why?
+[157] Take it. It's good.
+[158] Yes. I'll take it.
+[159] Keep your passport in your hand
+[160] Yangon International Airport check-in line, departure day. The passport was left in the hotel safe.
+[161] Female hotel staff member
+[162] ~ခဲ့ past perfect · ~ထား state · ~တဲ့ hearsay · ~လည်း…~လည်း both…and
+[163] Oh, did you bring the passport? I need it right now.
+[164] I think I put it in the big bag.
+[165] Huh, open it. Which bag is it in?
+[166] Oh my! I left it in the hotel safe.
+[167] You're only telling me now? How did this happen?
+[168] I kept it separately. I put it aside to keep it safe.
+[169] I have to call a taxi. I have to go back to the hotel.
+[170] Hello, this is the hotel. How can I help you?
+[171] I left it in the hotel safe. I meant to bring it, but I forgot.
+[172] Please wait a moment. I'll check right away.
+[173] Yes, thank you. Just a moment.
+[174] Hey! Wait. Do you remember that this morning I put your passport in my bag? It's here!
+[175] Huh?! Really? I completely forgot.
+[176] When they went to check, they said there was nothing in the safe.
+[177] So there's no passport, and no. Oh my. It's not in my bag either.
+[178] I brought it here. Don't worry. I was the one who kept it.
+[179] If I tell you, you'll laugh
+[180] Mandalay hilltop, sunset. Jo confides why she knows this city so well.
+[181] ~တုန်းက at the time of · ~ခဲ့ past · ~ရင် condition · ~သေး still · ~ဘဲ without
+[182] The sunset view is so beautiful from this mountaintop.
+[183] Huh, how do you know this place in such detail?
+[184] I used to come here a lot when I was little.
+[185] You explain the other places in this city so well too.
+[186] Yes, I went up almost every day.
+[187] Really? Why did you come so often?
+[188] I won't tell you the reason yet. I'll tell you later.
+[189] Tell me. I want to know.
+[190] If I tell you, you'll be surprised. I won't say it yet.
+[191] What? Tell me.
+[192] Let's not say anything now and just watch the sunset.
+[193] Hey, tell me now. I can't wait any longer.
+[194] When I was a novice monk, I lived on this mountain. That's why I know it this well.
+[195] Oh! Really? You were a novice monk?
+[196] Yes. Now I'm just smiling and watching this spot.
+[197] So that's why you love this spot so much. You're smiling.
+[198] Say your name, then smile
+[199] First morning at the Yangon office, meeting room. Self-introduction, corrected three times.

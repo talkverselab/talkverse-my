@@ -1,0 +1,406 @@
+[
+[
+380,
+"Punteggio di riferimento {0}"
+],
+[
+381,
+"Curva piena = obiettivo · linea = tua voce (in base alla tua altezza abituale) · larghezza = durata\nIl punteggio considera solo la forma dell'altezza. Non misura la tensione né l'interruzione della voce."
+],
+[
+382,
+"Curva piena = audio di riferimento · linea = tua voce — per le frasi si mostra solo la sovrapposizione"
+],
+[
+384,
+"Termina"
+],
+[
+386,
+"Birmano del viaggio · {0} voci"
+],
+[
+387,
+"{0} episodi · {1} voci"
+],
+[
+389,
+"Nascondi birmano"
+],
+[
+390,
+"Nascondi significato"
+],
+[
+391,
+"{0} voci · memorizzate {1}"
+],
+[
+392,
+"Modalità memorizzazione: {0} (tocca per cambiare)"
+],
+[
+393,
+"Annulla memorizzato"
+],
+[
+394,
+"Memorizzato"
+],
+[
+404,
+"Gli aggiornamenti sono APK firmati e caricati da GitHub Actions a ogni push.\n\n"
+],
+[
+405,
+"Alla prima installazione serve una volta il permesso «Installa app sconosciute».\n"
+],
+[
+411,
+"Versione {0} · build {1}"
+],
+[
+417,
+"Verbi · ကြိယာ"
+],
+[
+418,
+"Irregolari"
+],
+[
+419,
+"Rimuovi verbo conosciuto"
+],
+[
+420,
+"Verbo conosciuto"
+],
+[
+421,
+"Mostra anche le parole memorizzate"
+],
+[
+422,
+"Escludi le parole memorizzate"
+],
+[
+423,
+"Non ci sono ancora parole."
+],
+[
+424,
+"Memorizzate {0} / {1}"
+],
+[
+425,
+"Tocca per la risposta"
+],
+[
+426,
+"Le rivedo"
+],
+[
+427,
+"Fine del gruppo!"
+],
+[
+428,
+"Ricomincia mescolando"
+],
+[
+429,
+"Unità di {0} parole · tocca per la pronuncia"
+],
+[
+432,
+"Unità {0}"
+],
+[
+433,
+"volte"
+],
+[
+434,
+"Primo gruppo L0"
+],
+[
+435,
+"Completa un gruppo di frasi più usate"
+],
+[
+437,
+"Completa metà dei gruppi di frasi più usate"
+],
+[
+439,
+"Vedi fino in fondo le frasi più usate"
+],
+[
+441,
+"100 frasi che ti vengono subito in mente nel ripasso"
+],
+[
+445,
+"Leggi tutta la sensibilità linguistica"
+],
+[
+447,
+"Ascolta fino in fondo un episodio di dialogo"
+],
+[
+449,
+"Ascolta fino in fondo 10 episodi di dialogo"
+],
+[
+451,
+"Ascolta fino in fondo 50 episodi di dialogo"
+],
+[
+453,
+"Ascolta tutti i dialoghi L1"
+],
+[
+455,
+"Ascolta tutti i dialoghi"
+],
+[
+456,
+"Primo parlato"
+],
+[
+457,
+"Supera una frase nel parlato"
+],
+[
+458,
+"30 frasi parlate"
+],
+[
+459,
+"Supera 30 frasi nel parlato"
+],
+[
+460,
+"100 frasi parlate"
+],
+[
+461,
+"Supera 100 frasi nel parlato"
+],
+[
+462,
+"10 lettere"
+],
+[
+463,
+"Vedi 10 lettere nel montaggio delle lettere"
+],
+[
+464,
+"50 lettere"
+],
+[
+465,
+"Vedi 50 lettere nel montaggio delle lettere"
+],
+[
+472,
+"Burmese Universe"
+],
+[
+474,
+"Dialogo · {0}"
+],
+[
+475,
+"Grammatica · {0}"
+],
+[
+476,
+"Nascondi la pronuncia in coreano"
+],
+[
+477,
+"Mostra la pronuncia in coreano"
+],
+[
+478,
+"KO"
+],
+[
+483,
+"Conto: episodi completati · carte con immagini corrette · lettere viste / Non conto: apertura dell'app · serie · punti · classifica"
+],
+[
+484,
+"Questa settimana è ancora tranquilla. Ascolta un episodio fino in fondo."
+],
+[
+485,
+"Questa settimana hai letto di più l'argomento {0}"
+],
+[
+486,
+"Anche questa settimana stai andando avanti un passo alla volta"
+],
+[
+487,
+"Riepilogo della settimana"
+],
+[
+488,
+"Episodi completati {0} · carte con immagini corrette {1}"
+],
+[
+489,
+"Lettere viste {0}"
+],
+[
+490,
+"Riflessione della settimana"
+],
+[
+491,
+"Espressioni chiave ricordate {0}/{1}"
+],
+[
+492,
+"Verifica le espressioni con le carte con immagini"
+],
+[
+493,
+"Hai completato una scena"
+],
+[
+494,
+"{0} · {1} primo completamento"
+],
+[
+495,
+"Hai riascoltato — le espressioni chiave si fissano meglio"
+],
+[
+496,
+"Carte con immagini ricordate {0}/{1}"
+],
+[
+497,
+"Con le carte con immagini"
+],
+[
+498,
+"Distintivi {0}/{1} · {2} giorni di fila"
+],
+[
+500,
+"Tocca un distintivo per vedere come ottenerlo."
+],
+[
+511,
+"Breve, strozzato"
+],
+[
+512,
+"Questo dispositivo non ha la sintesi vocale (TTS) del birmano, quindi per le battute senza registrazione compare solo il testo, senza audio. Installa il birmano in Impostazioni → Sintesi vocale."
+],
+[
+518,
+"Significato delle parole"
+],
+[
+521,
+"Vocali"
+],
+[
+522,
+"Così com'è"
+],
+[
+523,
+"Composizione delle lettere"
+],
+[
+524,
+"Lentamente"
+],
+[
+525,
+"Lettere viste +{0} (registrate nella scheda Io)"
+],
+[
+527,
+"Viene inserito al posto di «io» nelle battute. Puoi cambiarlo in qualsiasi momento dalla scheda «Io»."
+],
+[
+528,
+"Nome (es.: Minjun, Mina)"
+],
+[
+531,
+"Genere = voce e immagini di «io»"
+],
+[
+532,
+"Parola non presente nel vocabolario"
+],
+[
+533,
+"Approssimazione in hangul: {0}"
+],
+[
+534,
+"Se non si sente l'audio, installa la voce birmana nelle impostazioni TTS del dispositivo."
+],
+[
+535,
+"👄 Dove si pronuncia"
+],
+[
+536,
+"👄 Come si pronuncia"
+],
+[
+537,
+"📍 Posizione della vocale"
+],
+[
+538,
+"🎵 Toni"
+],
+[
+539,
+"🇰🇷 Per chi parla coreano"
+],
+[
+540,
+"Suono simile: {0}\nDifferenza: {1}"
+],
+[
+541,
+"Dentale (punta della lingua sui denti superiori)"
+],
+[
+542,
+"Alveolare (gengiva)"
+],
+[
+543,
+"Palatale (palato duro)"
+],
+[
+544,
+"Velare (palato molle)"
+],
+[
+545,
+"Glottale (corde vocali)"
+],
+[
+549,
+"Nascondi la pronuncia"
+],
+[
+550,
+"Mostra la pronuncia"
+]
+]

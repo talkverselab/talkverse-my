@@ -1,0 +1,100 @@
+0|Hold onto the tickets. Our seats are 12 and 13.
+1|လက်မှတ် = ticket · ခုံ = seat
+2|Yeah. I brought the popcorn too.
+3|ပေါက်ပေါက် = popcorn
+4|You go in and sit down first. I'll go get some water.
+5|ဝင် ထိုင် = go in and sit
+6|Twelve… found it. Hey, the lights went off, come now.
+7|I'm here. Seat 12. … Where are you?
+8|There's only one uncle sitting here.
+9|I'm in 12 too. … Then who's the uncle next to me?
+10|Friend, this is Hall 2. Check your ticket again.
+11|ရုံ = cinema hall
+12|Ha, we're in Hall 3. Run over here with the popcorn.
+13|The movie hasn't even started, and I've become the movie.
+14|Grandma's compatibility reading
+15|Grandma Susu reads compatibility based on the day of the week you were born.
+16|Susu's grandmother
+17|ဘယ် နေ့ (which day) · ~တတ် (know how to ~) · ~ဖို့ (in order to ~)
+18|This is my grandma. She knows how to read fortunes.
+19|ဗေဒင် = fortune-telling
+20|What day were you born? Sit here.
+21|I don't know the day. I only remember the date.
+22|မှတ်မိ = to remember
+23|That's fine. I'll look it up on my phone.
+24|Grandma, do you know how to use a phone?
+25|Better than Susu. … Thursday. Rat.
+26|ကြာသပတေး = Thursday — Thursday-born is Rat
+27|I'm Saturday. Dragon.
+28|စနေ = Saturday — Saturday-born is Naga (dragon)
+29|Rat and Dragon match well. You could get married, right?
+30|လိုက်ဖက် = to suit each other · လက်ထပ် = to marry
+31|Grandma! I didn't bring her here to ask that.
+32|You called and asked me yourself yesterday, didn't you?
+33|The Saturday-born's face turned red.
+34|Offer the plate to elders first
+35|Susu's family dinner: learning the etiquette of offering the plate to elders first
+36|အရင် (first) · ~ပေး (do ~ for someone) · ~အတွက် ထားတာ (set aside for ~)
+37|Come over to my place for dinner tonight. Mom made something.
+38|How do you eat at your house? What should I do first?
+39|Hand the plate to the elder first. Then eat.
+40|ပန်းကန် = plate · လှမ်းပေး = hand over
+41|Auntie, here you go. Please eat first.
+42|အန်တီ = how to address a friend's mother (auntie)
+43|Oh, how polite. Try this side dish.
+44|ယဉ်ကျေး = polite
+45|Thank you. … Oh, the plate is going to overflow.
+46|Have more. You're so thin.
+47|ပိန် = thin
+48|I saved the biggest piece of meat. … For you.
+49|သိမ်း = to save aside
+50|Oh, you didn't even give that to your mom.
+51|Then I'll hand it back. You eat first.
+52|Hey, handing things over is only for elders. Not for me…
+53|Well, the two of you kept passing plates back and forth, and the side dishes went cold.
+54|Behind, my mom
+55|Messenger — I sent a Thingyan photo, and Susu's whole family is in the background
+56|~ထားတဲ့ (having been ~) · ~နေတာ (is ~ing) · ~ခိုင်းတယ် (tell someone to ~)
+57|Hey, I sent a Thingyan photo. Look.
+58|Ha, you're soaked. Your face has vanished.
+59|Next photo. This one came out better.
+60|Oh, wait. The auntie standing in the back… is my mom.
+61|Huh? The one spraying with the hose?
+62|ရေပိုက် = hose
+63|Yes. She's only spraying you.
+64|This photo?
+65|Oh no, my dad is filming right beside us. You're all in it.
+66|Where am I? Is this in front of your house?
+67|Yes. Mom said to come back after you eat.
+68|~ခိုင်း = tell someone to ~
+69|Only to you
+70|Messenger — I sent a New Year's greeting to the whole group, and Susu found out
+71|~ပါစေ (may you ~) · ~ဆီ (to ~) · ~ပဲ (only ~)
+72|May you be healthy and prosperous in the New Year.
+73|~ပါစေ = may ~ (a wish) — standard New Year's greeting
+74|Thanks. Did you send it to everyone like this?
+75|… Yes. How did you know?
+76|My name isn't there. The same message went to Koko too.
+77|ဒီ အတိုင်း = as is, the same way
+78|Sorry. I'll write it again. Wait.
+79|Susu. Because you were here, Yangon felt like home this year.
+80|Did you send this to Koko too?
+81|Didn't send it. Only to you.
+82|တစ် ယောက် တည်း = just one person
+83|Okay. … Next year too, it's going to be like this, right?
+84|What's "like this"?
+85|I don't know. I'm going to sleep.
+86|Power outage during extra time
+87|Koko's living room, 3 a.m. final — the neighbor uncle joins in too
+88|Time: ~နာရီ ထိုးပြီ (it's ~ o'clock) · ~တိုင်း (every ~) · guess ~ထင်တယ် (I think ~)
+89|It's three o'clock. You're still up?
+90|~နာရီ ထိုးပြီ = it's now ~ o'clock
+91|How could I sleep? It's one-all.
+92|ဂိုး = goal · ~စီ = each
+93|Hey, the uncle next door has come over too.
+94|~ပါ = even ~ (included)
+95|Which team does the uncle like better?
+96|အသင်း = team
+97|He likes both. He yells every time a goal goes in.
+98|~တိုင်း = every time ~
+99|Extra time is starting. Koko, don't go to sleep yet.
