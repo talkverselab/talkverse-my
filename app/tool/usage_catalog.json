@@ -858,57 +858,117 @@
   {
    "page": "l0/day1",
    "tier": "free",
-   "title": "자주 쓰는 문장 1일차"
+   "title": "자주 쓰는 문장 1 대답·맞장구 1"
   },
   {
    "page": "l0/day2",
    "tier": "free",
-   "title": "자주 쓰는 문장 2일차"
+   "title": "자주 쓰는 문장 2 대답·맞장구 2"
   },
   {
    "page": "l0/day3",
    "tier": "free",
-   "title": "자주 쓰는 문장 3일차"
+   "title": "자주 쓰는 문장 3 알다·모르다 1"
   },
   {
    "page": "l0/day4",
    "tier": "free",
-   "title": "자주 쓰는 문장 4일차"
+   "title": "자주 쓰는 문장 4 알다·모르다 2"
   },
   {
    "page": "l0/day5",
    "tier": "free",
-   "title": "자주 쓰는 문장 5일차"
+   "title": "자주 쓰는 문장 5 되다·안 되다"
   },
   {
    "page": "l0/day6",
    "tier": "free",
-   "title": "자주 쓰는 문장 6일차"
+   "title": "자주 쓰는 문장 6 있다·없다 1"
   },
   {
    "page": "l0/day7",
    "tier": "free",
-   "title": "자주 쓰는 문장 7일차"
+   "title": "자주 쓰는 문장 7 있다·없다 2"
   },
   {
    "page": "l0/day8",
    "tier": "free",
-   "title": "자주 쓰는 문장 8일차"
+   "title": "자주 쓰는 문장 8 가다·오다 1"
   },
   {
    "page": "l0/day9",
    "tier": "free",
-   "title": "자주 쓰는 문장 9일차"
+   "title": "자주 쓰는 문장 9 가다·오다 2"
   },
   {
    "page": "l0/day10",
    "tier": "free",
-   "title": "자주 쓰는 문장 10일차"
+   "title": "자주 쓰는 문장 10 가다·오다 3"
   },
   {
    "page": "l0/day11",
    "tier": "free",
-   "title": "자주 쓰는 문장 11일차"
+   "title": "자주 쓰는 문장 11 묻기 1"
+  },
+  {
+   "page": "l0/day12",
+   "tier": "free",
+   "title": "자주 쓰는 문장 12 묻기 2"
+  },
+  {
+   "page": "l0/day13",
+   "tier": "free",
+   "title": "자주 쓰는 문장 13 묻기 3"
+  },
+  {
+   "page": "l0/day14",
+   "tier": "free",
+   "title": "자주 쓰는 문장 14 하다·끝나다 1"
+  },
+  {
+   "page": "l0/day15",
+   "tier": "free",
+   "title": "자주 쓰는 문장 15 하다·끝나다 2"
+  },
+  {
+   "page": "l0/day16",
+   "tier": "free",
+   "title": "자주 쓰는 문장 16 부탁 1"
+  },
+  {
+   "page": "l0/day17",
+   "tier": "free",
+   "title": "자주 쓰는 문장 17 부탁 2"
+  },
+  {
+   "page": "l0/day18",
+   "tier": "free",
+   "title": "자주 쓰는 문장 18 인사"
+  },
+  {
+   "page": "l0/day19",
+   "tier": "free",
+   "title": "자주 쓰는 문장 19 고마움·미안함"
+  },
+  {
+   "page": "l0/day20",
+   "tier": "free",
+   "title": "자주 쓰는 문장 20 좋다·싫다·느낌 1"
+  },
+  {
+   "page": "l0/day21",
+   "tier": "free",
+   "title": "자주 쓰는 문장 21 좋다·싫다·느낌 2"
+  },
+  {
+   "page": "l0/day22",
+   "tier": "free",
+   "title": "자주 쓰는 문장 22 가게·식당 1"
+  },
+  {
+   "page": "l0/day23",
+   "tier": "free",
+   "title": "자주 쓰는 문장 23 가게·식당 2"
   }
  ]
 }
