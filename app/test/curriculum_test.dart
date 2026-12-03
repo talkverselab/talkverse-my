@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:burmese_universe/data/entitlement.dart';
 import 'package:burmese_universe/core/theme.dart';
 import 'package:burmese_universe/screens/curriculum_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,12 +36,26 @@ void main() {
 
     testWidgets('앱에 없는 편 id 는 건너뛰고, 편 0개 단계는 숨김', (t) async {
       await load(t);
+      Entitlement.testPremium = true; // 단계 읽기 시험 — 잠금은 아래 시험에서
+      addTearDown(() => Entitlement.testPremium = null);
       final real = DialogueService.instance.all.take(3).map((d) => d.id).toList();
       svc.content = content(1, [real, ['없는편_x'], [real.last]]);
       expect(svc.levels, ['1', '3']);
       expect(svc.levelList('1').map((d) => d.id), real);
       expect(svc.nextLevel('1'), '3');
       expect(svc.levelTitle('3'), '3단계');
+    });
+
+    testWidgets('이용권이 없으면 단계의 편 = 열 수 있는 편만(잠긴 편은 건너뜀)', (t) async {
+      await load(t);
+      final r1 = DialogueService.instance.list(region: 'R1');
+      final free = r1.firstWhere((d) => d.free).id, locked = r1.firstWhere((d) => !d.free).id;
+      svc.content = content(1, [[free, locked]]);
+      Entitlement.testPremium = false;
+      addTearDown(() => Entitlement.testPremium = null);
+      expect(svc.levelList('1').map((d) => d.id), [free]);
+      Entitlement.testPremium = true;
+      expect(svc.levelList('1').map((d) => d.id), [free, locked]);
     });
 
     testWidgets('JSON 이 없거나 쓸 단계가 없으면 옛 회화 레벨', (t) async {

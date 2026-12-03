@@ -10,6 +10,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../core/embed_env.dart';
 import '../core/prefs.dart';
+import '../data/entitlement.dart';
 import 'dialogue_service.dart';
 
 /// 토크버스 커리큘럼 — 전 언어 공통 기준(`~/talkverse/CURRICULUM_SPEC.md`, 2026-11-22).
@@ -323,7 +324,8 @@ class CurriculumService {
     final out = <String, List<String>>{};
     for (final st in (c['stages'] as List? ?? const [])) {
       if (st is! Map) continue;
-      final ids = [for (final id in (st['dialogueIds'] as List? ?? const [])) if (ds.byId('$id') != null) '$id'];
+      // 잠긴 편은 건너뛴다 — 이용권이 없으면 열 수 있는 편만으로 코스 고르기·추천·연습·시험(사용자 12-03, 베트남어 기준). 이용권을 사면 전편이 들어온다.
+      final ids = [for (final id in (st['dialogueIds'] as List? ?? const [])) if (ds.byId('$id') != null && Entitlement.dialogueOpen(ds.byId('$id')!)) '$id'];
       if (ids.isNotEmpty) out['${st['n']}'] = ids;
     }
     return out;
