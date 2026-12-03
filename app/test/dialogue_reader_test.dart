@@ -119,6 +119,10 @@ void main() {
       expect(d, isNotNull, reason: '$path 턴 없음');
       expect(d!.id, path.split('/').last.replaceAll('.json', ''), reason: '$path 파일 이름 ≠ id');
       expect(path, contains('/${d.region}/${d.island}/'), reason: '$path 폴더 ≠ region/island');
+      if (d.gender == 'f') {
+        expect(ids, isNot(contains(d.id)), reason: '$path 여자 학습자판은 기본(남자) 프로필에서 안 보여야 함');
+        continue;
+      }
       expect(ids, contains(d.id), reason: '$path 가 로더 목록에 없음');
     }
     expect(ids.toSet().length, ids.length, reason: '편 id 중복');
