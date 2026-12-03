@@ -4,7 +4,7 @@
 
 ## ⏸ 12-04 추가 작업 중지(uk 전달 사용자 「지금 에이전트만 마무리하고 추가 작업은 중지.... 토큰 없음」) — 다시 시작은 사용자 말이 있을 때
 - **끝**: uk 화면 문구 번역표 반영(`tools/i18n/apply_menu_table.py`, 고친 판·vi 채움까지, `MENU_DONE.tsv`) · 요일 띠 언어별 표(`achievement_desk.dart` weekdayNames) · 뜻풀이 다시 뽑기 5,636개(`extract_content.py` 가 한글 독음·식별자 뺌) · 번호로 읽고 합치는 `tools/i18n/content_io.py` · **영어 뜻풀이 끝**(5,631/5,636).
-- **마무리 중**: 일본어·번체 중국어 뜻풀이 Sonnet 에이전트 2개(출력 `data/i18n/content_tr/{ja,zh-Hant}/`).
+- **일본어·번체 중국어 뜻풀이도 끝**(`data/i18n/content_tr/{ja,zh-Hant}/`, 원어민 검수 없음) — 돌던 에이전트 없음. 확인 거리: c12 에 개발 메모(「문법 스텝 틀…」)가 뜻풀이로 뽑힘 · 「form:숫자」「form:수량사」 태그 · c10 일부 원문이 어색 · 「팔천 원」 원문.
 - **남음(시작하지 않음)**: 뜻풀이 17개 언어(es th vi id ms fil km lo hi uz kk mn pt de fr it nl) → `pack_content.py` → `script_publish.py --publish`(고친 메뉴 번역·뜻풀이가 아직 서버 원고에 없음) → 빌드 20(Android+iOS) → `TR_DONE.tsv` · uk 한 줄 · 진행 페이지. 빌드 전에 `~/talkverse/_shared/menu/README.md` 「고친 기록」 다시 확인.
 
 ## ⏸ 12-03 밤 멈춤(uk 전달 사용자 「언어세션에 지금 하던 작업 다 멈추고」) — 다음 지시가 올 때까지 새 작업·빌드·올리기 시작하지 않음
