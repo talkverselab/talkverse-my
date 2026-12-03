@@ -89,11 +89,10 @@ class AppLangPrefs {
   static Future<void> reload() => _loadBundle(lang.value);
 
   static Future<void> _loadBundle(AppLang l) async {
-    final had = _content.isNotEmpty;
     _content = const {};
     if (l.code == 'ko') {
       _bundle = const {};
-      if (had) _fire();
+      _fire();
       return;
     }
     try {
@@ -103,10 +102,16 @@ class AppLangPrefs {
       _bundle = const {}; // 묶음이 아직 없는 언어 — 앱 안 사전이나 한국어로
     }
     try {
-      final j = json.decode(await ScriptSync.instance.load('i18n/content_${l.code}.json')) as Map<String, dynamic>;
-      _content = {for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String};
+      // 뜻풀이 묶음이 아직 없는 언어는 영어 뜻풀이로(베트남어 앱 기준)
+      for (final c in {l.code, 'en'}) {
+        try {
+          final j = json.decode(await ScriptSync.instance.load('i18n/content_$c.json')) as Map<String, dynamic>;
+          _content = {for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String};
+          if (_content.isNotEmpty) break;
+        } catch (_) {}
+      }
     } catch (_) {}
-    if (had || _content.isNotEmpty) _fire();
+    _fire(); // 뜻풀이·독음 표시가 화면 언어를 따라가므로 언어가 바뀌면 늘 다시 읽게 한다
   }
 
   static void _fire() {
@@ -137,9 +142,14 @@ String trc(String ko) => AppLangPrefs._content[ko] ?? ko;
 const _glossSkip = {'id', 'key', 'file', 'asset', 'rd', 'reading', 'my', 'text', 'word', 'w', 'tl', 'es', 'audio', 'img', 'lemmas', '_meta', 'domain', 'island', 'kind', 'region'};
 
 /// 읽어 온 원고(JSON)의 한국어 뜻풀이 값을 화면 언어로 바꾼다(그 자리에서 고쳐 돌려준다). 식별자·미얀마어·독음 칸은 건드리지 않는다.
+const _rdKeys = {'rd', 'reading', 'rdm', 'rdf'};
+
+/// 한글 독음을 보여 줄 화면 언어인가 — 한국어일 때만(번역 언어에서는 숨긴다, 베트남어 앱 기준).
+bool get showHangulReading => AppLangPrefs.isKo;
+
 T gloss<T>(T j) {
   final c = AppLangPrefs._content;
-  if (c.isEmpty) return j;
+  if (AppLangPrefs.isKo) return j;
   dynamic walk(dynamic o) {
     if (o is String) return c[o] ?? o;
     if (o is List) {
@@ -148,7 +158,11 @@ T gloss<T>(T j) {
       }
     } else if (o is Map) {
       for (final k in o.keys.toList()) {
-        if (!_glossSkip.contains(k)) o[k] = walk(o[k]);
+        if (_rdKeys.contains(k) && o[k] is String) {
+          o[k] = ''; // 한글 독음은 번역 언어에서 숨김
+        } else if (!_glossSkip.contains(k)) {
+          o[k] = walk(o[k]);
+        }
       }
     }
     return o;

@@ -32,7 +32,7 @@ void main() {
     expect(g['title'], 'Greetings');
     final l = g['lines'] as List;
     expect((l[0] as Map)['ko'], 'Hello');
-    expect((l[0] as Map)['rd'], '밍글라바');
+    expect((l[0] as Map)['rd'], ''); // 번역 언어에서는 한글 독음 숨김
     expect((l[0] as Map)['my'], 'မင်္ဂလာပါ');
     expect((l[1] as Map)['ko'], '번역 없는 줄');
     expect(trc('안녕하세요'), 'Hello');

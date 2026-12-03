@@ -26,6 +26,7 @@ class ReadingToggleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!showHangulReading) return const SizedBox.shrink(); // 번역 언어에서는 한글 독음을 쓰지 않는다
     final base = IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
     return ValueListenableBuilder<bool>(
       valueListenable: LearnerPrefs.readingAid,
@@ -54,6 +55,6 @@ class ReadingAidText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: LearnerPrefs.readingAid,
-        builder: (context, on, _) => on ? Text(text, style: style) : const SizedBox.shrink(),
+        builder: (context, on, _) => on && showHangulReading && text.isNotEmpty ? Text(text, style: style) : const SizedBox.shrink(),
       );
 }
