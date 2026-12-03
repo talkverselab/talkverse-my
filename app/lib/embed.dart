@@ -56,6 +56,7 @@ Future<void> embedInit({bool embedded = false}) async {
   });
   await AppLangPrefs.load();
   await LearnerPrefs.load();
+  LearnerPrefs.gender.addListener(() => DialogueService.instance.reloadGloss()); // 알렉스판 ↔ 스텔라판 다시 고름
   await AchievementService.instance.load();
   Achieve.touch(); // 공부한 날(연속 일수)
   Account.load(); // 저장된 로그인 표시 + 뒤에서 토큰 갱신(기다리지 않음)

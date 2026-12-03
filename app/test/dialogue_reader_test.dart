@@ -48,8 +48,8 @@ void main() {
       expect(d.turns.length, greaterThanOrEqualTo(6));
       expect(d.turns.every((t) => t.tl.isNotEmpty && t.ko.isNotEmpty && t.rd.isNotEmpty), isTrue, reason: d.id);
       expect(d.turns.every((t) => d.speakers.containsKey(t.speaker)), isTrue, reason: '${d.id} 화자표에 없는 화자');
-      expect(d.turns.where((t) => t.isNew).length, greaterThanOrEqualTo(1), reason: '${d.id} 반전 턴 없음');
-      expect(d.speakers['A'], DialogueService.learnerNameMy); // 고정 이름 အဲလက်စ်(2026-11-07)
+      if (d.gender.isEmpty) expect(d.turns.where((t) => t.isNew).length, greaterThanOrEqualTo(1), reason: '${d.id} 반전 턴 없음'); // 새 회화(알렉스판·스텔라판)는 반전 턴 규칙 없음
+      expect(d.speakers['A'], d.gender == 'f' ? 'စတယ်လာ' : DialogueService.learnerNameMy); // 고정 이름 အဲလက်စ်(2026-11-07)
       expect(d.speakerName('A'), '알렉스'); // 화면에는 한글 고정 이름
       expect(RegExp(r'(?<![A-Za-z])A(?![A-Za-z])').hasMatch(d.sceneShown), isFalse, reason: '${d.id} 장면 설명에 A 남음');
       expect(d.turns.every((t) => !t.tl.contains('{name}') && !t.rd.contains('{name}') && !t.ko.contains('{name}')), isTrue, reason: '${d.id} {name} 자리표시 남음');

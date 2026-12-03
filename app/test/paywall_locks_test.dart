@@ -36,7 +36,7 @@ void main() {
     expect(Entitlement.senseLevelOpen(6), isFalse);
     // 무료 = 편 파일의 free: L1 절반(35/70) · L2·L3 다섯 편씩(사용자 12-03)
     int free(String r) => DialogueService.instance.list(region: r).where(Entitlement.dialogueOpen).length;
-    expect([free('R1'), free('R2'), free('R3')], [35, 5, 5]);
+    expect([free('R1'), free('R2'), free('R3')], [45, 5, 5]); // L1 = 옛 35 + 새 회화 앞 절반 10
     final r2 = DialogueService.instance.list(region: 'R2').firstWhere((d) => !d.free);
     expect(Entitlement.dialogueOpen(r2), isFalse);
     Entitlement.testPremium = true;

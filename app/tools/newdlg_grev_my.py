@@ -9,6 +9,12 @@ PLAN = {e['id']: (lv[:2], e) for lv, es in json.load(open(f'{ND}/plan.json', enc
 T = open(f'{APP}/tools/prompts/newdlg_gemini_review.md', encoding='utf-8').read()
 
 
+def who(i):
+    """상대 소개 — 여자판(_f)의 L2 연애 편은 상대가 코코(남)"""
+    w = PLAN[i[:5]][1]['who']
+    return (w.replace('메(မေ, 20대 여)', '코코(ကိုကို, 20대 남 — ကျွန်တော်·ခင်ဗျာ 를 씀)').replace('메(မေ)', '코코(ကိုကို, 20대 남 — ကျွန်တော်·ခင်ဗျာ 를 씀)') if i.endswith('_f') and i.startswith('n2') else w)
+
+
 def final(i):
     title, turns, expr = '', [], []
     for l in open(f'{ND}/final/{i}.md', encoding='utf-8'):
@@ -26,7 +32,7 @@ if sys.argv[1] == 'prompts':
         if os.path.exists(f'{ND}/graw/{i}.md'): continue
         title, turns, expr = final(i)
         body = '\n'.join(f"{t['num']} | {t['speaker']} | {t['my']} | {t['ko']}" for t in turns) + '\n' + '\n'.join(f"표현 {k + 1} | {e['my']} | {e['ko']}" for k, e in enumerate(expr))
-        open(f'{ND}/gprompts/{i}.txt', 'w', encoding='utf-8').write(T.replace('__ID__', i).replace('__WHO__', PLAN[i][1]['who']).replace('__BODY__', body))
+        open(f'{ND}/gprompts/{i}.txt', 'w', encoding='utf-8').write((T.replace('A = 알렉스(미얀마어를 배우는 외국인 남자)', 'A = 스텔라(미얀마어를 배우는 외국인 여자 — ကျွန်မ·ရှင် 을 씀)') if i.endswith('_f') else T).replace('__ID__', i).replace('__WHO__', who(i)).replace('__BODY__', body))
         lst.append(f'../data/review/newdlg/gprompts/{i}.txt\t../data/review/newdlg/graw/{i}.md')
     open(f'{ND}/list_grev.tsv', 'w').write('\n'.join(lst) + ('\n' if lst else '')); print('검수 보낼 편', len(lst))
 else:
@@ -48,7 +54,7 @@ else:
                 if c[2] == e['my'] or (i, f'e{k}') in REJ: same += 1; notes.append(dict(expr=k, new=c[2], why=c[3], applied=False)); continue
                 notes.append(dict(expr=k, old=e['my'], new=c[2], why=c[3], applied=True)); e['my'] = c[2]
         if not ok and not notes: print(i, '답을 읽지 못함 — graw 확인'); continue
-        lv, e = PLAN[i]
+        lv, e = PLAN[i[:5]]; e = dict(e, who=who(i))
         json.dump(dict(id=i, level=lv, title=title, situation=e['situation'], who=e['who'], turns=turns, expr=expr, gemini=notes, status='saved'),
                   open(f'{ND}/saved/{i}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         n += 1; fx += sum(x['applied'] for x in notes)

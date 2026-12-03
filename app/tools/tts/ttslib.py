@@ -70,7 +70,7 @@ def turns(ep):
             X = T.get(g) or {}; F = fills(P, g)
             segs = [(s[0], fill(s[-1], F, 'my').strip()) for s in (X.get('segs') or T['segs'])]
             segs = [s for s in segs if SIL.sub('', s[1])]
-            row[g] = {'voice': ('am' if g == 'm' else 'af') if t['speaker'] == 'A' else P['cast'][t['speaker']],
+            row[g] = {'voice': ({'m': 'am', 'f': 'af'}.get(d.get('gender')) or ('am' if g == 'm' else 'af')) if t['speaker'] == 'A' else P['cast'][t['speaker']],   # 학습자판이 나뉜 편(gender m·f)은 그 판의 목소리 하나
                       'text': fill(X.get('my') or t['my'], F, 'my'), 'reading': '',
                       'rd': fill(X.get('rd') or t.get('rd', ''), F, 'rd'), 'ko': fill(X.get('ko') or t['ko'], F, 'ko'), 'segs': segs}
         if not row['m']['segs'] or not row['f']['segs']:

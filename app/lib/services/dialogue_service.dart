@@ -120,6 +120,7 @@ class Dialogue {
   final String twistType; // chaos · slip · reveal · emotion · ignore
   final List<String> flags;
   final String status; // draft → 검수 뒤 바뀜
+  final String gender; // 학습자판: '' = 남녀 공용(옛 편) · 'm' = 알렉스판 · 'f' = 스텔라판(새 회화, 사용자 12-02·12-03)
   final bool free; // 이용권 없이 열리는 편(편 파일 `free` — L1 절반 · L2·L3 여행 다섯 편씩, 사용자 12-03)
   const Dialogue({
     required this.id,
@@ -139,6 +140,7 @@ class Dialogue {
     this.flags = const [],
     this.status = 'draft',
     this.free = false,
+    this.gender = '',
   });
 
   /// 편 파일 하나. 턴이 없으면 null.
@@ -172,23 +174,27 @@ class Dialogue {
       flags: _strings(m['flags']),
       status: m['status'] as String? ?? 'draft',
       free: m['free'] == true,
+      gender: m['gender'] == 'f' ? 'f' : (m['gender'] == 'm' ? 'm' : ''),
     );
   }
 
   /// 화면에 보일 장면 설명 — 원고의 「A」(학습자 표시)를 이름 「알렉스」로(일본어앱 b9685e1, 2026-11-19).
-  String get sceneShown => scene.replaceAll(RegExp(r'(?<![A-Za-z])A(?![A-Za-z])'), DialogueService.learnerNameKo);
+  String get sceneShown => scene.replaceAll(RegExp(r'(?<![A-Za-z])A(?![A-Za-z])'), learnerKo);
+
+  /// 학습자 이름(화면) — 스텔라판이면 스텔라.
+  String get learnerKo => gender == 'f' ? DialogueService.learnerNameKoF : DialogueService.learnerNameKo;
 
   /// 화자 표시 이름. A(학습자)는 고정 이름 「알렉스」(데이터 အဲလက်စ် 를 화면에서는 한글로), 옛 `{name}` 자리표시가 남아 있어도 같다.
   String speakerName(String sp) {
     final raw = speakers[sp] ?? sp;
-    if (sp == 'A' || raw.contains('{name}')) return DialogueService.learnerNameKo;
+    if (sp == 'A' || raw.contains('{name}')) return learnerKo;
     return raw.replaceAll(RegExp(r'[{}]'), '');
   }
 
   /// 목소리 성별 — A(학습자)는 지금 남자 목소리 고정(사용자 승인 기본값 2026-11-03: 데이터 A 줄이 남성 말투 ကျွန်တော်·ခင်ဗျာ 라서),
   /// 그 밖(B·C)은 화자 이름표(`DialogueService.nameGender`).
   /// TODO: 성별판(여성 말투) 데이터가 생기면 A 는 프로필 성별(`LearnerPrefs.gender.value`)로 되돌린다.
-  String voiceGender(String sp) => sp == 'A' ? 'male' : (genders[sp] ?? LearnerPrefs.voiceGender(sp));
+  String voiceGender(String sp) => sp == 'A' ? (gender == 'f' ? 'female' : 'male') : (genders[sp] ?? LearnerPrefs.voiceGender(sp));
 }
 
 class DialogueService {
@@ -199,6 +205,7 @@ class DialogueService {
   /// 학습자 A 의 고정 이름 — 데이터(미얀마어 표기)·화면(한글). tools/check_dialogues.py `LEARNER_NAME`, tools/rd_my.py 예외 사전과 같은 값.
   static const learnerNameMy = 'အဲလက်စ်';
   static const learnerNameKo = '알렉스';
+  static const learnerNameKoF = '스텔라';
   static const regionOrder = ['R1', 'R2', 'R3'];
   static const defaultRegion = 'R1';
 
@@ -279,7 +286,7 @@ class DialogueService {
     });
   }
 
-  /// 화면 언어가 바뀌어 뜻풀이를 다시 읽는다.
+  /// 화면 언어가 바뀌어 뜻풀이를 다시 읽는다. 학습자 성별이 바뀌어 판을 다시 고를 때도 쓴다.
   Future<void> reloadGloss() async {
     if (!_loaded) return;
     await _readAll();
@@ -303,7 +310,8 @@ class DialogueService {
       try {
         final j = gloss(json.decode(await sync.load(rel)) as Map<String, dynamic>);
         final d = Dialogue.fromJson(j, fallbackId: rel.split('/').last.replaceAll('.json', ''));
-        if (d != null) loaded.add(d);
+        // 학습자판이 나뉜 편은 프로필 성별에 맞는 판만(알렉스판 / 스텔라판)
+        if (d != null && (d.gender.isEmpty || d.gender == (LearnerPrefs.isFemale ? 'f' : 'm'))) loaded.add(d);
       } catch (_) {
         // 깨진 편 하나가 전체를 막지 않게 — 작성 중인 파일은 건너뛴다(tools/check_dialogues.py 가 잡는다)
       }
