@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:burmese_universe/core/l10n.dart';
 import 'package:burmese_universe/data/db/app_database.dart';
+import 'package:burmese_universe/data/entitlement.dart';
+import 'package:burmese_universe/data/purchase.dart';
 import 'package:burmese_universe/data/db/seed_loader.dart';
 import 'package:burmese_universe/main.dart';
 import 'package:burmese_universe/screens/curriculum_screen.dart';
@@ -106,6 +108,7 @@ void main() {
     await LearnerPrefs.load();
     await LearnerPrefs.setGender('male');
     await AchievementService.instance.load();
+    await Purchase.configure(Entitlement.lang, Entitlement.plans); // 앱과 같게 — 시뮬레이터에서는 상품을 못 불러와 실패 안내가 뜬다
     await t.pumpWidget(const BurmeseUniverseApp());
     await wait(t, 3000);
     await DialogueService.instance.ensureLoaded();
@@ -175,7 +178,12 @@ void main() {
       await page(t, '19_locked_episode_${locked.id}_$L', DialogueScreen(dialogue: locked));
       await step('20_paywall_$L', () async {
         PaywallScreen.show(t.element(find.byType(Scaffold).first));
-        await wait(t, 4000);
+        await wait(t, 2000);
+        // 상품 불러오기가 끝난 상태(돌림표 없음)에서 찍는다 — 시뮬레이터에서는 「스토어에 연결하지 못했습니다 · 다시 시도 / 닫기」
+        for (var i = 0; i < 25 && Purchase.productsState.value == 'loading'; i++) {
+          await wait(t, 1000);
+        }
+        await wait(t, 1000);
         await shot(t, '20_paywall_$L');
         await t.drag(find.byType(SingleChildScrollView).last, const Offset(0, -1500));
         await shot(t, '20b_paywall_bottom_$L');

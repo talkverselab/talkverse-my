@@ -86,7 +86,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        tr('초급 · L1'),
+                        tr('초급'),
                         style: TextStyle(
                           color: AppColors.gualdaBright,
                           fontSize: 13,

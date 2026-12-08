@@ -507,7 +507,7 @@ class _MenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_MenuItem>[
-      _MenuItem(label: tr('언어감각 익히기'), sub: tr('1~10단계 · 대화 외우기'), badge: '感', color: AppColors.ai,
+      _MenuItem(label: tr('언어감각 익히기'), sub: tr('1~10단계 · 대화 외우기'), badge: 'LS', color: AppColors.ai,
         builder: (_) => const SenseCourseScreen()),
       _MenuItem(label: tr('자주 쓰는 문장'), sub: tr('하루 20문장'), badge: 'L0', color: AppColors.lusa,
         builder: (_) => const L0CourseScreen()),

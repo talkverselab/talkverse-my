@@ -9,6 +9,8 @@ import '../data/account.dart';
 import '../data/purchase.dart';
 import '../widgets/legal_links.dart';
 import 'login_screen.dart';
+import 'grammar_lesson_screen.dart' show GrammarLesson;
+import '../services/curriculum_service.dart';
 
 /// 이용권 시트 — 상품 고르기 + 인앱 결제(새 가격표 2026-11-09, 일본어앱 6ed3774 방식).
 /// 스토어 규정: 가격·기간·자동 갱신·해지 방법을 구매 버튼 가까이, 평생은 「서비스 운영 기간 동안」, 구매 복원,
@@ -35,6 +37,15 @@ class PaywallScreen extends StatefulWidget {
 
 class _PaywallScreenState extends State<PaywallScreen> {
   String? _sel; // 미리 고르지 않는다
+  bool _paidGrammar = false; // 무료 한도 위에 문법 강의가 실제로 있을 때만 혜택 줄에 적는다
+
+  @override
+  void initState() {
+    super.initState();
+    GrammarLesson.loadAll().then((l) {
+      if (mounted && l.any((x) => x.number > CurriculumService.instance.freeSteps)) setState(() => _paidGrammar = true);
+    }).catchError((_) {});
+  }
 
   String _title(Plan p) => switch ((p.bundle, p.months)) {
         (false, 1) => tr('1개월'),
@@ -74,11 +85,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
                   _row(Icons.check_circle, tr('토크버스 커리큘럼 2단계 이상')),
                   _row(Icons.check_circle, tr('회화 2단계 이상 편(중급·고급)')),
-                  _row(Icons.check_circle, tr('문법 3단계부터')),
+                  if (_paidGrammar) _row(Icons.check_circle, tr('문법 3단계부터')),
                   _row(Icons.check_circle, tr('언어감각 익히기 6단계부터')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 휴대폰·태블릿 어디서나')),
-                  _row(Icons.check_circle_outline, tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2단계, 언어감각 1~5단계는 무료'), muted: true),
+                  _row(Icons.check_circle_outline, _paidGrammar ? tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2단계, 언어감각 1~5단계는 무료') : tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법, 언어감각 1~5단계는 무료'), muted: true),
                   ValueListenableBuilder<String>(
                     valueListenable: Purchase.productsState,
                     builder: (c, ps, _) => ps != 'fail'

@@ -65,7 +65,8 @@ class _SyncScreenState extends State<SyncScreen> {
                     child: LinearProgressIndicator(value: p.total == 0 ? null : p.ratio, minHeight: 10, backgroundColor: AppColors.washiDeep, color: AppColors.beni),
                   ),
                   const SizedBox(height: 10),
-                  Text('${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  if (p.total > 0)
+                    Text('${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 28),
                   OutlinedButton(
                     onPressed: _go,
