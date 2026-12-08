@@ -131,7 +131,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
           if (!_loading && _st.level != null && !_levelPick)
             TextButton(
               onPressed: () => setState(() => _levelPick = true),
-              child: Text(_svc.usesStages ? tr(_svc.levelTitle(_st.level!)) : '${DialogueService.stageLabel(_st.level!)} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
+              child: Text(_svc.usesStages ? tr(_svc.levelTitle(_st.level!)) : '${DialogueService.stageLabel(_st.level!)} ${DialogueService.levelName(_st.level!)}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
             ),
         ],
       ),
@@ -298,7 +298,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.sumi)),
-                Text('${tr(DialogueService.islandKo[d.island] ?? d.island)} · ${trf('{0}줄', [d.turns.length])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${DialogueService.islandName(d.island)} · ${trf('{0}줄', [d.turns.length])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             if (c.practiced.contains(d.id)) const Icon(Icons.check_circle, color: AppColors.matcha) else _pill(tr('연습'), AppColors.beni),
@@ -394,7 +394,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.sumi)),
-                Text('${tr(DialogueService.islandKo[d.island] ?? d.island)} · ${trf('{0}줄', [d.turns.length])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${DialogueService.islandName(d.island)} · ${trf('{0}줄', [d.turns.length])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             if (passed.contains(d.id)) _pill(tr('통과'), AppColors.matcha),

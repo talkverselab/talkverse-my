@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show debugPrint;
+import '../core/l10n.dart';
 import '../core/prefs.dart';
 
 import '../data/account.dart';
@@ -102,16 +103,16 @@ class CustomScriptService {
   static const levels = ['R0', 'R1', 'R2', 'R3'];
 
   /// 추천 상황(도메인별, 칩으로 보임). 자유 입력이 우선.
-  static const suggestions = {
-    'survival': ['길을 잃어서 역을 물어봄', '지갑을 잃어버림', '약국에서 두통약 사기', '전철을 잘못 탐'],
-    'friends': ['친구 생일 깜짝 파티 준비', '늦게 온 친구 놀리기', '같이 볼 영화 고르기', '첫 룸메이트와 규칙 정하기'],
-    'love': ['첫 데이트 장소 정하기', '고백할까 말까 상담', '기념일을 깜빡함', '비 오는 날 우산 하나'],
-    'life': ['이웃에게 이사 인사', '세탁기가 고장 남', '편의점 알바 첫날', '병원 예약 전화'],
-    'travel': ['온천 여관 체크인', '길거리 음식 추천받기', '막차를 놓침', '렌터카 반납'],
-    'culture': ['축제에서 유카타 입기', '신사 참배 예절 배우기', '노래방에서 선곡', '벚꽃놀이 자리 잡기'],
-    'work': ['회의에 지각해서 사과', '상사에게 휴가 신청', '거래처 첫 전화', '회식에서 자기소개'],
-    'study': ['시험 전날 밤샘 공부', '교수님께 과제 연장 부탁', '동아리 신입 환영회', '유학생 친구와 과제 분담'],
-  };
+  /// 상황 예시 — 미얀마 배경(uk 공지 12-08 22:50: 일본 배경 예시가 남아 있었다). 문구 뽑기 도구가 잡도록 tr('…') 로 적는다.
+  static Map<String, List<String>> get suggestions => {
+        'survival': [tr('길을 잃어서 버스 정류장을 물어봄'), tr('지갑을 잃어버림'), tr('약국에서 두통약 사기')],
+        'friends': [tr('친구 생일 깜짝 파티 준비'), tr('늦게 온 친구 놀리기'), tr('같이 볼 영화 고르기')],
+        'love': [tr('첫 데이트 장소 정하기'), tr('고백할까 말까 상담'), tr('비 오는 날 우산 하나')],
+        'life': [tr('이웃에게 이사 인사'), tr('에어컨이 고장 남'), tr('병원 예약 전화')],
+        'travel': [tr('게스트하우스 체크인'), tr('길거리 음식 추천받기'), tr('막차 버스를 놓침')],
+        'culture': [tr('물 축제에서 물 맞기'), tr('파고다 참배 예절 배우기'), tr('찻집에서 차 주문')],
+        'work': [tr('회의에 지각해서 사과'), tr('상사에게 휴가 신청'), tr('거래처 첫 전화')],
+      };
 
   final List<CustomScriptItem> _items = [];
   List<CustomScriptItem> get items => List.unmodifiable(_items);

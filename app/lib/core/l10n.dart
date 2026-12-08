@@ -197,8 +197,12 @@ String trf(String template, List<Object?> args) {
   for (var i = 0; i < args.length; i++) {
     s = s.replaceAll('{$i}', '${args[i]}');
   }
+  // 영어 화면: 「1 episodes」「1 items」 → 단수(uk 리뷰 12-08). 번역 틀은 복수형 하나뿐이라 여기서 맞춘다.
+  if (AppLangPrefs.lang.value.code == 'en' && args.any((a) => a == 1)) s = s.replaceAllMapped(_enOne, (m) => '${m[1]}1 ${m[2]}');
   return s;
 }
+
+final _enOne = RegExp(r'(^|[^\d.,])1 (episode|item|turn|line|sentence|day|word|card|session|pattern|example|point)s\b');
 
 /// 한국어/영어 두 갈래 문구 — Talkverse ID 로그인·결제 화면(한자 앱에서 옮김, 2026-11-02).
 /// 한국어가 아니면 영어(ja·zh 표시 언어도 영어로 보인다 — 계정·결제 문구는 스토어 심사 기준 한/영만 둔다).

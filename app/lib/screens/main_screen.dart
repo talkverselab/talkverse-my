@@ -206,22 +206,22 @@ class LearnScreen extends StatelessWidget {
         (tr('성조연습'), tr('성조 조합 16 · 낱말 2 → 3 → 4개 → 문장 · 따라 말하기'), Icons.graphic_eq, AppColors.mar, (_) => const ToneDrillHubScreen()),
       ]),
       (tr('문법'), [
-        (tr('문법'), 'သဒ္ဒါ', Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
+        (tr('문법'), tr('회화 속 표현 포인트'), Icons.account_tree_outlined, AppColors.rojoDeep, (_) => const GrammarHubScreen()),
       ]),
       (tr('회화'), [
-        (tr('자주 쓰는 문장'), tr('L0 · 가장 많이 쓰는 문장 · 12문장씩 묶음'), Icons.chat_bubble_outline, AppColors.lusa, (_) => const L0CourseScreen()),
+        (tr('자주 쓰는 문장'), tr('가장 많이 쓰는 문장 · 12문장씩 묶음'), Icons.chat_bubble_outline, AppColors.lusa, (_) => const L0CourseScreen()),
         (tr('토크버스 커리큘럼'), tr('레벨에서 회화를 골라 연습 · 복습 · 코스 시험'), Icons.school_outlined, AppColors.beni, (_) => const CurriculumScreen()),
         (tr('회화'), tr('만화책 읽기 · 장면 컷 + 대화 스크립트 · 그림 카드'), Icons.auto_stories_outlined, AppColors.beni, (_) => const DialogueHomeScreen()),
         // AI 회화 작성(일본어앱 맞춤 회화와 같은 화면, CURRICULUM_SPEC §11) — 사용자 결정 11-29 로 보임(kCustomScriptLive=true).
         if (kCustomScriptLive)
           (tr('맞춤 회화 만들기'), tr('주제·상황·레벨 → 나만의 1편 · 첫 편 무료'), Icons.auto_awesome, AppColors.kinDeep, (_) => const CustomScriptScreen()),
         (tr('문장 말하기'), tr('한글 보고 미얀마어로'), Icons.mic_none, AppColors.rojo, (_) => const SpeakingPracticeScreen()),
-        (tr('문장 카드'), 'ဝါကျ', Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
+        (tr('문장 카드'), tr('카드로 외우기'), Icons.style_outlined, AppColors.tinta, (_) => const SentenceFlashcardScreen()),
       ]),
       (tr('단어'), [
-        (tr('절벽 단어'), 'L0~L1', Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
-        (tr('주제별 단어'), 'ဝေါဟာရ', Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
-        (tr('단어 카드'), 'ကတ်', Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
+        (tr('절벽 단어'), tr('가장 자주 나오는 낱말'), Icons.format_list_numbered, AppColors.lusa, (_) => const WordFreqScreen()),
+        (tr('주제별 단어'), tr('여행에서 쓰는 낱말'), Icons.grid_view, AppColors.oliva, (_) => const TopicVocabScreen()),
+        (tr('단어 카드'), tr('카드로 외우기'), Icons.flip_outlined, AppColors.gualdaDeep, (_) => const WordFlashcardScreen()),
       ]),
     ];
     return Scaffold(
@@ -393,6 +393,14 @@ class _TodayMissionState extends State<_TodayMission> {
   void initState() {
     super.initState();
     _load();
+    // 화면 언어를 바꾸면 회화 원고가 뒤늦게 새 언어로 다시 읽힌다 — 그때 카드 제목도 다시 읽는다(영어 화면에 한국어 제목이 남던 것)
+    DialogueService.instance.revision.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    DialogueService.instance.revision.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -451,7 +459,7 @@ class _TodayMissionState extends State<_TodayMission> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              tr(DialogueService.levelKo[meta.level] ?? meta.level),
+              DialogueService.levelName(meta.level),
               style: const TextStyle(
                 color: AppColors.gualdaBright,
                 fontSize: 11,
@@ -461,7 +469,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 6),
             Text(
-              '${meta.level} · ${meta.title}',
+              meta.title,
               style: const TextStyle(
                 color: AppColors.cal,
                 fontSize: 19,
@@ -470,7 +478,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 2),
             Text(
-              '${tr(DialogueService.islandKo[meta.island] ?? meta.island)} ${meta.emoji}',
+              '${DialogueService.islandName(meta.island)} ${meta.emoji}',
               style: TextStyle(color: AppColors.cal.withValues(alpha: 0.85), fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -485,7 +493,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 6),
             Text(
-              trf('{0} / {1}턴', [_learned, _total]),
+              trf('{0} / {1}줄', [_learned, _total]),
               style: const TextStyle(color: AppColors.cal, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
@@ -501,31 +509,31 @@ class _MenuGrid extends StatelessWidget {
     final items = <_MenuItem>[
       _MenuItem(label: tr('언어감각 익히기'), sub: tr('1~10단계 · 대화 외우기'), badge: '感', color: AppColors.ai,
         builder: (_) => const SenseCourseScreen()),
-      _MenuItem(label: tr('자주 쓰는 문장'), sub: tr('L0 · 하루 20문장'), badge: 'L0', color: AppColors.lusa,
+      _MenuItem(label: tr('자주 쓰는 문장'), sub: tr('하루 20문장'), badge: 'L0', color: AppColors.lusa,
         builder: (_) => const L0CourseScreen()),
-      _MenuItem(label: tr('회화'), sub: 'စကားပြော', badge: 'Ch', color: AppColors.beni,
+      _MenuItem(label: tr('회화'), sub: tr('만화책 읽기'), badge: 'Ch', color: AppColors.beni,
         builder: (_) => const DialogueHomeScreen()),
       _MenuItem(label: tr('문장 말하기'), sub: tr('한글 보고 미얀마어로'), badge: '🎙', color: AppColors.rojo,
         builder: (_) => const SpeakingPracticeScreen()),
-      _MenuItem(label: tr('문법'), sub: 'သဒ္ဒါ', badge: 'G', color: AppColors.rojoDeep,
+      _MenuItem(label: tr('문법'), sub: tr('회화 속 표현 포인트'), badge: 'G', color: AppColors.rojoDeep,
         builder: (_) => const GrammarHubScreen()),
-      _MenuItem(label: tr('문장 카드'), sub: 'ဝါကျ', badge: 'S', color: AppColors.tinta,
+      _MenuItem(label: tr('문장 카드'), sub: tr('카드로 외우기'), badge: 'S', color: AppColors.tinta,
         builder: (_) => const SentenceFlashcardScreen()),
-      _MenuItem(label: tr('청크 검색'), sub: 'ရှာဖွေ', badge: '🔍', color: AppColors.gualdaDeep,
+      _MenuItem(label: tr('청크 검색'), sub: tr('문장 찾기'), badge: '🔍', color: AppColors.gualdaDeep,
         builder: (_) => const ChunkSearchScreen()),
-      _MenuItem(label: tr('단어'), sub: 'ဝေါဟာရ', badge: 'W', color: AppColors.oliva,
+      _MenuItem(label: tr('단어'), sub: tr('여행에서 쓰는 낱말'), badge: 'W', color: AppColors.oliva,
         builder: (_) => const TopicVocabScreen()),
-      _MenuItem(label: tr('표현'), sub: 'အသုံးအနှုန်း', badge: 'E', color: AppColors.rojoLight,
+      _MenuItem(label: tr('표현'), sub: tr('여행에서 쓰는 말'), badge: 'E', color: AppColors.rojoLight,
         builder: (_) => TopicVocabScreen(
             title: tr('주제별 표현'),
             asset: 'assets/data/vocab/travel_expressions.json')),
-      _MenuItem(label: tr('절벽 단어'), sub: 'L0~L1', badge: 'F', color: AppColors.lusa,
+      _MenuItem(label: tr('절벽 단어'), sub: tr('가장 자주 나오는 낱말'), badge: 'F', color: AppColors.lusa,
         builder: (_) => const WordFreqScreen()),
       _MenuItem(label: tr('외국어 단어'), sub: tr('영어에서 온 말 · 퀴즈'), badge: 'En', color: AppColors.mar,
         builder: (_) => const GairaigoScreen()),
       _MenuItem(label: tr('글자와 발음'), sub: 'က ခ ဂ', badge: 'ါး', color: AppColors.er,
         builder: (_) => const LetterChartScreen()),
-      _MenuItem(label: tr('단어 카드'), sub: 'ကတ်', badge: 'R', color: AppColors.gualdaDeep,
+      _MenuItem(label: tr('단어 카드'), sub: tr('카드로 외우기'), badge: 'R', color: AppColors.gualdaDeep,
         builder: (_) => const WordFlashcardScreen()),
     ];
 

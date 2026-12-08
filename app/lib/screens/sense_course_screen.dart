@@ -22,7 +22,7 @@ const _kDoneKey = 'sense_course_done';
 const _kRel = 'grammar/sense_course.json';
 
 
-/// 화면 이름: 언어감각 급은 S1~S10(S = 세션) — 커리큘럼 L 단계와 헷갈리지 않게(사용자 11-29, ~/talkverse/VI_STANDARD.md §2). 내부 id·영상 주소는 `L<n>` 그대로.
+/// 화면 이름: 언어감각 급은 「1단계~10단계」(uk 리뷰 12-08 — S1 같은 약자를 화면에 내지 않는다). 내부 id·영상 주소는 `L<n>` 그대로.
 String senseLabel(String id) => id.replaceFirst(RegExp(r'^L'), 'S');
 
 /// 화면에 보이는 세션 번호 = 원고에 놓인 차례(1부터, 내용 있는 급만). 서버 원고에서 차례를 바꾸거나 새 세션을 끼워도 번호가 차례대로 붙는다.
@@ -136,7 +136,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
         child: Row(children: [
-          Expanded(child: Text('S${sensePos(all, lv)}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
+          Expanded(child: Text('${trf('{0}단계', [sensePos(all, lv)])}  ${lv['title']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
           if (!Entitlement.senseLevelOpen(SenseCourse.levelNo(d, lv))) const Icon(Icons.lock_outline, size: 18, color: AppColors.muted),
         ]),
       ));
@@ -179,9 +179,16 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(children: [
                   SizedBox(
-                    width: 44,
-                    child: Text(isRef(ls) ? tr('참고') : trf('{0}회', [n]),
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ai)),
+                    width: AppLangPrefs.isKo ? 44 : 78, // 번역된 「Session 1」「Reference」가 두 줄로 깨지지 않게
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(isRef(ls) ? tr('참고') : trf('{0}회', [n]),
+                            maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ai)),
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Text(ls['title'] as String,
@@ -266,7 +273,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('S${sensePos(all, lv)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('${trf('{0}단계', [sensePos(all, lv)])} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
         actions: const [ReadingToggleAction()],
       ),
       body: ListView(

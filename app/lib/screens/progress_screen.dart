@@ -55,7 +55,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
-        title: Text(tr('달성률 · တိုးတက်မှု')),
+        title: Text(tr('달성률')),
         actions: [
           IconButton(tooltip: tr('새로 고침'), icon: const Icon(Icons.refresh), onPressed: _load),
         ],
@@ -71,7 +71,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 const AchievementDesk(),
                 const SizedBox(height: 16),
                 _StatCard(
-                  label: tr('회화 턴'),
+                  label: tr('회화 줄'),
                   badge: 'Ch',
                   done: _turnsLearned,
                   total: _turnsTotal,

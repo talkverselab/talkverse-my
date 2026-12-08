@@ -179,7 +179,7 @@ class _Form extends StatelessWidget {
         children: [
           for (final isl in DialogueService.islands)
             ChoiceChip(
-              label: Text('${DialogueService.islandEmoji[isl]} ${tr(DialogueService.islandKo[isl]!)}'),
+              label: Text('${DialogueService.islandEmoji[isl]} ${DialogueService.islandName(isl)}'),
               selected: domain == isl,
               onSelected: (_) => onDomain(isl),
               selectedColor: AppColors.beni.withValues(alpha: 0.14),
@@ -195,7 +195,7 @@ class _Form extends StatelessWidget {
         maxLines: 2,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.sumi),
         decoration: InputDecoration(
-          hintText: tr('예: 온천 여관에 늦게 도착해서 체크인'),
+          hintText: tr('예: 게스트하우스에 늦게 도착해서 체크인'),
           hintStyle: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
           filled: true,
           fillColor: Colors.white,
@@ -212,8 +212,8 @@ class _Form extends StatelessWidget {
           children: [
             for (final s in sugg)
               ActionChip(
-                label: Text(tr(s), style: const TextStyle(fontSize: 11.5, color: AppColors.ai, fontWeight: FontWeight.w700)),
-                onPressed: () => onSuggest(tr(s)),
+                label: Text(s, style: const TextStyle(fontSize: 11.5, color: AppColors.ai, fontWeight: FontWeight.w700)),
+                onPressed: () => onSuggest(s),
                 side: BorderSide(color: AppColors.ai.withValues(alpha: 0.4)),
                 backgroundColor: AppColors.ai.withValues(alpha: 0.06),
                 visualDensity: VisualDensity.compact,
@@ -225,7 +225,7 @@ class _Form extends StatelessWidget {
       SegmentedButton<String>(
         showSelectedIcon: false,
         style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact, textStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
-        segments: [for (final lv in CustomScriptService.levels) ButtonSegment(value: lv, label: Text(tr(DialogueService.levelKo[lv] ?? DialogueService.stageLabel(lv))))],
+        segments: [for (final lv in CustomScriptService.levels) ButtonSegment(value: lv, label: Text(DialogueService.levelName(lv)))],
         selected: {level},
         onSelectionChanged: (s) => onLevel(s.first),
       ),
@@ -341,8 +341,8 @@ class _Row extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                '${tr(DialogueService.levelKo[item.level] ?? item.level)} · ${tr(DialogueService.islandKo[item.domain] ?? item.domain)}'
-                '${d != null ? ' · ${trf('{0}턴', [d.turns.length])}' : ''}'
+                '${DialogueService.levelName(item.level)} · ${DialogueService.islandName(item.domain)}'
+                '${d != null ? ' · ${trf('{0}줄', [d.turns.length])}' : ''}'
                 '${item.status == 'failed' && item.error != null ? ' · ${item.error}' : ''}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

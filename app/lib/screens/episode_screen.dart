@@ -42,7 +42,7 @@ class EpisodeCatalog {
 
   static List<String> get levels => DialogueService.instance.regions;
 
-  static Map<String, String> get levelLabels => {for (final r in levels) r: '${DialogueService.stageLabel(r)} ${tr(DialogueService.levelKo[r] ?? r)}'};
+  static Map<String, String> get levelLabels => {for (final r in levels) r: '${DialogueService.stageLabel(r)} ${DialogueService.levelName(r)}'};
 
   static EpisodeMeta _meta(Dialogue d) => EpisodeMeta(d.region, d.id, d.title, d.emoji, island: d.island);
 

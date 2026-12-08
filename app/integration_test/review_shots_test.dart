@@ -25,6 +25,10 @@ import 'package:burmese_universe/services/achievement_service.dart';
 import 'package:burmese_universe/services/dialogue_service.dart';
 import 'package:burmese_universe/services/ko_reading.dart';
 import 'package:burmese_universe/services/learner_prefs.dart';
+import 'package:burmese_universe/services/pitch_coach.dart';
+import 'package:burmese_universe/services/word_book.dart';
+import 'package:burmese_universe/services/word_service.dart';
+import 'package:burmese_universe/widgets/word_sheet.dart';
 import 'package:integration_test/integration_test.dart';
 
 void main() {
@@ -43,7 +47,7 @@ void main() {
     await wait(t, 2500);
     // ignore: avoid_print
     print('SHOT:$name');
-    await wait(t, 2500);
+    await wait(t, 5000); // 호스트가 SHOT 줄을 늦게 받는 일이 있어(12-08 1차: 07·08 이 다음 화면으로 찍힘) 넉넉히 둔다
   }
 
   Finder rail(String label) {
@@ -87,6 +91,15 @@ void main() {
     appDb = AppDatabase();
     await SeedLoader(appDb).seedIfNeeded();
     await KoReadingPrefs.load();
+    // 앱(embed.dart)과 같게 — 화면 언어가 바뀌면 읽어 둔 원고를 버리고 새 언어로 다시 읽는다
+    AppLangPrefs.onContentChange.add(() {
+      SenseCourse.clear();
+      L0Data.clear();
+      PitchCoach.instance.clearData();
+      WordBook.clear();
+      DialogueService.instance.reloadGloss();
+    });
+    WordBook.introEnabled = false; // 편을 열면 본문이 바로 보이게(새 단어 화면은 따로 한 장)
     await AppLangPrefs.load();
     await AppLangPrefs.set(AppLang.of('ko'));
     await LearnerPrefs.load();
@@ -101,11 +114,11 @@ void main() {
         // 첫 실행 두 화면(내려받기 → 화면 언어 고르기) — 앱이 쓰는 화면 그대로
         await step('00a_first_download_$L', () async {
           final nav = Navigator.of(t.element(find.byType(Scaffold).first), rootNavigator: true);
+          SyncScreen.hold = true;
           nav.push(MaterialPageRoute(builder: (_) => const SyncScreen(next: Scaffold())));
-          await wait(t, 300);
-          // ignore: avoid_print
-          print('SHOT:00a_first_download_$L');
-          await wait(t, 2500);
+          await wait(t, 1500);
+          await shot(t, '00a_first_download_$L');
+          SyncScreen.hold = false;
           nav.popUntil((r) => r.isFirst);
           await wait(t, 1200);
         });
@@ -131,11 +144,23 @@ void main() {
       await page(t, '09_new_episode_n1_01_$L', DialogueScreen(dialogue: ep('n1_01')));
       await page(t, '10_cliff_words_$L', const WordFreqScreen());
       await page(t, '11_word_card_$L', const WordFlashcardScreen());
-      await page(t, '11b_word_sheet_$L', const WordFreqScreen(), then: () async {
-        // 낱말 한 칸을 눌러 낱말 카드(뜻·품사)를 연다
-        await t.tap(find.byType(InkWell).at(6), warnIfMissed: false);
+      // 낱말 풀이 창 — 회화 편에서 낱말 칩을 누르면 뜨는 창 그대로
+      await step('11b_word_sheet_$L', () async {
+        final d = ep('r1_survival_s1');
+        final bases = [for (final tn in d.turns) for (final l in tn.lemmas) l.base];
+        final found = await WordService.instance.byLemmas(bases);
+        final base = bases.firstWhere(found.containsKey);
+        final ctx = t.element(find.byType(Scaffold).first);
+        showWordSheet(ctx, found[base]!);
+        await wait(t, 1500);
         await shot(t, '11b_word_sheet_$L');
+        Navigator.of(t.element(find.byType(Scaffold).last), rootNavigator: true).popUntil((r) => r.isFirst);
+        await wait(t, 1200);
       });
+      // 편 앞 「새 단어」 한 장
+      WordBook.introEnabled = true;
+      await page(t, '09b_new_words_$L', DialogueScreen(dialogue: ep('n1_02')));
+      WordBook.introEnabled = false;
       await page(t, '12_topic_words_$L', const TopicVocabScreen());
       await page(t, '14_language_sense_$L', const SenseCourseScreen());
       await page(t, '15_grammar_$L', const GrammarHubScreen());
@@ -161,7 +186,7 @@ void main() {
 
     await core('ko');
     await AppLangPrefs.set(AppLang.of('en'));
-    await wait(t, 3000);
+    await wait(t, 8000); // 회화·낱말 원고를 영어 뜻풀이로 다시 읽을 때까지
     await core('en', full: false);
     await AppLangPrefs.set(AppLang.of('ko'));
   });

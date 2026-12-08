@@ -11,6 +11,10 @@ class SyncScreen extends StatefulWidget {
   final Widget next;
   const SyncScreen({super.key, required this.next});
 
+  /// 화면 찍기 시험용 — true 면 내려받기가 끝나도 넘어가지 않는다(받을 것이 없는 시험 기기에서 이 화면을 찍으려고).
+  @visibleForTesting
+  static bool hold = false;
+
   @override
   State<SyncScreen> createState() => _SyncScreenState();
 }
@@ -22,7 +26,7 @@ class _SyncScreenState extends State<SyncScreen> {
   void initState() {
     super.initState();
     ContentSync.instance.download().then((_) {
-      if (mounted && !_left) _go();
+      if (mounted && !_left && !SyncScreen.hold) _go();
     });
   }
 

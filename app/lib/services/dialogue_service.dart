@@ -231,6 +231,26 @@ class DialogueService {
   };
   static const levelKo = {'R0': '왕초보', 'R1': '초급', 'R2': '중급', 'R3': '고급'};
 
+  /// 화면에 내는 급·주제 이름 — 문구 뽑기 도구(tools/i18n/extract_ui.py)가 잡도록 tr('…') 글자 그대로 적는다(uk 리뷰 12-08: 영어 화면에 「초급」「서바이벌」이 남음).
+  static String levelName(String r) => switch (r) {
+        'R0' => tr('왕초보'),
+        'R1' => tr('초급'),
+        'R2' => tr('중급'),
+        'R3' => tr('고급'),
+        _ => stageLabel(r),
+      };
+  static String islandName(String i) => switch (i) {
+        'survival' => tr('서바이벌'),
+        'friends' => tr('친구'),
+        'love' => tr('사랑'),
+        'life' => tr('생활'),
+        'travel' => tr('여행'),
+        'culture' => tr('문화'),
+        'work' => tr('일터'),
+        'study' => tr('공부'),
+        _ => i,
+      };
+
   /// 화면 이름(사용자 11-29 「Level 약자로 통일」, ~/talkverse/VI_STANDARD.md §1): 회화 단계는 번호 그대로 R1→L1. 내부 키 R1·r1_·R1/ 는 그대로.
   static String stageLabel(String r) => RegExp(r'^R\d+$').hasMatch(r) ? 'L${r.substring(1)}' : r;
 

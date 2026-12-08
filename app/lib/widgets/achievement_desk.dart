@@ -77,7 +77,7 @@ class _WeekLine extends StatelessWidget {
     final island = a.weekSentence();
     final line = e == 0 && c == 0
         ? tr('이번 주는 아직 조용해요. 편 하나를 끝까지 들어 보세요.')
-        : (island.isNotEmpty ? trf('이번 주엔 {0} 주제를 가장 많이 읽었어요', [tr(DialogueService.islandKo[island] ?? island)]) : tr('이번 주도 한 걸음씩 가고 있어요'));
+        : (island.isNotEmpty ? trf('이번 주엔 {0} 주제를 가장 많이 읽었어요', [DialogueService.islandName(island)]) : tr('이번 주도 한 걸음씩 가고 있어요'));
     return _card(
       border: AppColors.beni.withValues(alpha: 0.5),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -152,7 +152,7 @@ class _IslandGrid extends StatelessWidget {
           rows.add(Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(children: [
-              SizedBox(width: 38, child: Text(tr(DialogueService.levelKo[r] ?? r), style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.muted))),
+              SizedBox(width: 38, child: Text(DialogueService.levelName(r), style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.muted))),
               Expanded(
                 child: Stack(children: [
                   Container(height: 7, decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(4))),
@@ -166,7 +166,7 @@ class _IslandGrid extends StatelessWidget {
         }
         return _card(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${DialogueService.islandEmoji[isl]} ${tr(DialogueService.islandKo[isl] ?? isl)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+            Text('${DialogueService.islandEmoji[isl]} ${DialogueService.islandName(isl)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.sumi)),
             const SizedBox(height: 8),
             ...rows,
             const Spacer(),
@@ -234,7 +234,7 @@ class _EpisodeDoneOverlayState extends State<EpisodeDoneOverlay> with SingleTick
                   Text('${d.emoji} ${d.title}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
                   const SizedBox(height: 4),
                   Text(
-                    widget.firstTime ? trf('{0} · {1} 첫 완주', [tr(DialogueService.islandKo[d.island] ?? d.island), tr(DialogueService.levelKo[d.region] ?? d.region)]) : tr('다시 들었어요 — 핵심 표현이 더 또렷해져요'),
+                    widget.firstTime ? trf('{0} · {1} 첫 완주', [DialogueService.islandName(d.island), DialogueService.levelName(d.region)]) : tr('다시 들었어요 — 핵심 표현이 더 또렷해져요'),
                     style: const TextStyle(fontSize: 12, color: AppColors.sumiLight, height: 1.4),
                   ),
                   if (cards != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(trf('그림 카드 {0}/{1} 기억', [cards[0], cards[1]]), style: const TextStyle(fontSize: 12, color: AppColors.ai, fontWeight: FontWeight.w700))),
