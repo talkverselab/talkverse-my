@@ -143,7 +143,12 @@ class ContentSync {
 
   /// 모자란 파일을 내려받는다(여러 번 불러도 한 번만 돈다). 끝나면 버전을 저장.
   Future<void>? _running;
-  Future<void> download() => _running ??= _download().whenComplete(() => _running = null);
+  /// 이번 실행에서 첫 내려받기를 마쳤는지 — 언어를 바꿔 앱 루트가 다시 그려져도 내려받기 화면을 또 띄우지 않게.
+  bool downloaded = false;
+  Future<void> download() => _running ??= _download().whenComplete(() {
+        _running = null;
+        downloaded = true;
+      });
 
   Future<void> _download() async {
     _cancel = false;

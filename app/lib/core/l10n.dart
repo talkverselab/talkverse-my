@@ -72,9 +72,16 @@ class AppLangPrefs {
     final p = await Prefs.getInstance();
     final v = p.getString(_key);
     chosen = v != null;
-    final l = AppLang.of(v);
+    final l = v != null ? AppLang.of(v) : deviceDefault(); // 처음 켤 때 = 기기 언어를 미리 골라 둔다(uk 12-08 첫 실행 통일)
     await _loadBundle(l);
     lang.value = l;
+  }
+
+  /// 기기 언어에 맞는 화면 언어 — 목록에 없으면 영어, 한국어 기기는 한국어. 중국어는 번체 하나뿐이라 번체로.
+  static AppLang deviceDefault() {
+    final c = PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    final code = switch (c) { 'zh' => 'zh-Hant', 'tl' => 'fil', 'in' => 'id', 'nb' || 'no' => 'en', _ => c };
+    return AppLang.values.firstWhere((l) => l.code == code, orElse: () => AppLang.of('en'));
   }
 
   static Future<void> set(AppLang l) async {

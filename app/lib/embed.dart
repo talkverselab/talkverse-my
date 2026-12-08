@@ -17,6 +17,7 @@ import 'data/entitlement.dart';
 import 'data/purchase.dart';
 import 'screens/main_screen.dart';
 import 'screens/sync_screen.dart';
+import 'screens/ui_lang_select_screen.dart';
 import 'services/achievement_service.dart';
 import 'services/content_sync.dart';
 import 'services/ko_reading.dart';
@@ -111,7 +112,11 @@ class BurmeseUniverseApp extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           );
         },
-        home: syncFirst ? const SyncScreen(next: MainScreen()) : const MainScreen(),
+        // 처음 켤 때: 내려받기 → 화면 언어 고르기 → 홈(uk 12-08). 통합 앱 안에서는 언어를 고르지 않는다.
+        home: Builder(builder: (_) {
+          final main = embedded ? const MainScreen() : const FirstLangGate(next: MainScreen());
+          return syncFirst && !ContentSync.instance.downloaded ? SyncScreen(next: main) : main;
+        }),
       ),
     );
   }
