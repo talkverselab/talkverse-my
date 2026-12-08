@@ -17,6 +17,7 @@ import 'data/entitlement.dart';
 import 'data/purchase.dart';
 import 'screens/main_screen.dart';
 import 'screens/sync_screen.dart';
+import 'screens/topic_vocab_screen.dart' show VocabCatalog;
 import 'screens/ui_lang_select_screen.dart';
 import 'services/achievement_service.dart';
 import 'services/content_sync.dart';
@@ -53,6 +54,7 @@ Future<void> embedInit({bool embedded = false}) async {
     L0Data.clear();
     PitchCoach.instance.clearData();
     WordBook.clear();
+    VocabCatalog.instance.clear();
     DialogueService.instance.reloadGloss();
   });
   await AppLangPrefs.load();

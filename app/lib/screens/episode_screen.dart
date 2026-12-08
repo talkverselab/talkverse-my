@@ -54,7 +54,7 @@ class EpisodeCatalog {
   SpeakerMeta speaker(String level, String key, {String? episodeId}) {
     final d = episodeId == null ? null : DialogueService.instance.byId(episodeId);
     if (d != null) return SpeakerMeta(d.speakerName(key), d.voiceGender(key));
-    if (key == 'A') return SpeakerMeta(DialogueService.learnerNameKo, 'male');
+    if (key == 'A') return SpeakerMeta(tr('알렉스'), 'male');
     return SpeakerMeta(key, 'female');
   }
 

@@ -97,6 +97,7 @@ void main() {
       L0Data.clear();
       PitchCoach.instance.clearData();
       WordBook.clear();
+      VocabCatalog.instance.clear();
       DialogueService.instance.reloadGloss();
     });
     WordBook.introEnabled = false; // 편을 열면 본문이 바로 보이게(새 단어 화면은 따로 한 장)

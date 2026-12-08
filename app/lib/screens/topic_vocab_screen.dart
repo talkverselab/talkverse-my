@@ -44,6 +44,9 @@ class VocabCatalog {
 
   List<VocabTheme> themesFor(String asset) => _byAsset[asset] ?? const [];
 
+  /// 화면 언어가 바뀌면 뜻풀이를 다시 읽는다.
+  void clear() => _byAsset.clear();
+
   Future<void> ensureLoaded(String asset) async {
     if (_byAsset.containsKey(asset)) return;
     final raw = await rootBundle.loadString(assetPath(asset));

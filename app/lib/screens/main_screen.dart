@@ -531,7 +531,7 @@ class _MenuGrid extends StatelessWidget {
         builder: (_) => const WordFreqScreen()),
       _MenuItem(label: tr('외국어 단어'), sub: tr('영어에서 온 말 · 퀴즈'), badge: 'En', color: AppColors.mar,
         builder: (_) => const GairaigoScreen()),
-      _MenuItem(label: tr('글자와 발음'), sub: 'က ခ ဂ', badge: 'ါး', color: AppColors.er,
+      _MenuItem(label: tr('글자와 발음'), sub: tr('자음·모음·성조'), badge: 'ါး', color: AppColors.er,
         builder: (_) => const LetterChartScreen()),
       _MenuItem(label: tr('단어 카드'), sub: tr('카드로 외우기'), badge: 'R', color: AppColors.gualdaDeep,
         builder: (_) => const WordFlashcardScreen()),
