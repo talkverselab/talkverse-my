@@ -52,10 +52,10 @@ class WordSheet extends StatelessWidget {
               Wrap(spacing: 6, runSpacing: 6, children: [
                 _chip('#${w.rank}', AppColors.beni),
                 if ((w.region ?? '').isNotEmpty) _chip(DialogueService.cliffLabel(w.region!), AppColors.ai),
-                if ((w.pos ?? '').isNotEmpty) _chip(w.pos!, AppColors.muted),
+                if (_pos(w.pos) != null) _chip(_pos(w.pos)!, AppColors.muted),
               ]),
               const SizedBox(height: 12),
-              Text((w.meaningKo ?? '').isEmpty ? '—' : w.meaningKo!, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.sumi, height: 1.35)),
+              Text((w.meaningKo ?? '').isEmpty ? '—' : trw(w.meaningKo!), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.sumi, height: 1.35)),
               const SizedBox(height: 6),
               Text(tr('단어'), style: const TextStyle(fontSize: 10, color: AppColors.muted, letterSpacing: 2)),
             ]),
@@ -63,6 +63,18 @@ class WordSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static const _posKo = {
+    'noun': '명사', 'n': '명사', 'verb': '동사', 'adj': '형용사', 'particle': '조사', 'adv': '부사', 'phrase': '표현', 'expr': '표현',
+    'pron': '대명사', 'interj': '감탄사', 'num': '수사', 'det': '지시어', 'aux': '보조동사', 'conj': '접속사', 'clf': '분류사', 'prefix': '접두사',
+  };
+
+  /// 품사 칩 — 원본은 영어 약어(noun·verb…). 한국어 화면은 한국어로, 영어 화면은 그대로, 그 밖의 화면 언어는 번역이 없어 숨긴다.
+  static String? _pos(String? pos) {
+    if (pos == null || pos.isEmpty) return null;
+    if (AppLangPrefs.isKo) return _posKo[pos];
+    return AppLangPrefs.lang.value.code == 'en' && _posKo.containsKey(pos) ? pos : null;
   }
 
   static Widget _chip(String t, Color c) => Container(

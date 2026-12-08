@@ -60,6 +60,7 @@ class AppLangPrefs {
   /// 사용자가 한 번이라도 골랐는가(처음 로그인 때 고르기 화면을 띄울지).
   static bool chosen = false;
   static Map<String, String> _bundle = const {};
+  static Map<String, String> _words = const {}; // 낱말 뜻(절벽 단어 목록) — 뜻풀이 묶음의 `__w` 칸. 독음과 글자가 같은 뜻(「때」「신」)이 섞이지 않게 따로 둔다
   static Map<String, String> _content = const {}; // 학습 자료 뜻풀이(한국어 → 그 언어) — `i18n/content_<코드>.json`, 없으면 한국어 그대로
 
   /// 화면 언어가 바뀌었을 때 뜻풀이를 다시 읽어야 하는 곳(회화·L0·언어감각…)이 걸어 둔다.
@@ -97,6 +98,7 @@ class AppLangPrefs {
 
   static Future<void> _loadBundle(AppLang l) async {
     _content = const {};
+    _words = const {};
     if (l.code == 'ko') {
       _bundle = const {};
       _fire();
@@ -114,6 +116,7 @@ class AppLangPrefs {
         try {
           final j = json.decode(await ScriptSync.instance.load('i18n/content_$c.json')) as Map<String, dynamic>;
           _content = {for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String};
+          _words = {for (final e in ((j['__w'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) e.key as String: e.value as String};
           if (_content.isNotEmpty) break;
         } catch (_) {}
       }
@@ -129,9 +132,10 @@ class AppLangPrefs {
 
   /// 시험용 — 묶음을 직접 넣는다.
   @visibleForTesting
-  static void debugSet(AppLang l, Map<String, String> bundle, {Map<String, String> content = const {}}) {
+  static void debugSet(AppLang l, Map<String, String> bundle, {Map<String, String> content = const {}, Map<String, String> words = const {}}) {
     _bundle = bundle;
     _content = content;
+    _words = words;
     lang.value = l;
   }
 }
@@ -145,6 +149,9 @@ Map<String, String>? _dictFor(AppLang l) => switch (l.code) {
 
 /// 학습 자료 뜻풀이 한 줄 — 번역이 있으면 그것, 없으면 한국어 그대로.
 String trc(String ko) => AppLangPrefs._content[ko] ?? ko;
+
+/// 낱말 뜻 한 줄(절벽 단어 목록·낱말 카드·낱말 칩) — 낱말 뜻 묶음 → 뜻풀이 묶음 → 한국어 그대로.
+String trw(String ko) => AppLangPrefs.isKo ? ko : (AppLangPrefs._words[ko] ?? AppLangPrefs._content[ko] ?? ko);
 
 const _glossSkip = {'id', 'key', 'file', 'asset', 'rd', 'reading', 'my', 'text', 'word', 'w', 'tl', 'es', 'audio', 'img', 'lemmas', '_meta', 'domain', 'island', 'kind', 'region', 'tags', '_note'};
 

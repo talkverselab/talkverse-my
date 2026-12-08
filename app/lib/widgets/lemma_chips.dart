@@ -32,7 +32,7 @@ class LemmaChips extends StatelessWidget {
             for (final l in lemmas)
               LemmaChip(
                 label: l.base,
-                gloss: found[l.base]?.meaningKo,
+                gloss: found[l.base]?.meaningKo == null ? null : trw(found[l.base]!.meaningKo!),
                 compact: compact,
                 onTap: found[l.base] == null ? null : () => showWordSheet(context, found[l.base]!, reading: l.reading),
               ),

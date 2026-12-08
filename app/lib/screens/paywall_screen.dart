@@ -74,11 +74,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
                   _row(Icons.check_circle, tr('토크버스 커리큘럼 2단계 이상')),
                   _row(Icons.check_circle, tr('회화 2단계 이상 편(중급·고급)')),
-                  _row(Icons.check_circle, tr('문법 3스텝 이후')),
-                  _row(Icons.check_circle, tr('언어감각 익히기 S6 이상')),
+                  _row(Icons.check_circle, tr('문법 3단계부터')),
+                  _row(Icons.check_circle, tr('언어감각 익히기 6단계부터')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 휴대폰·태블릿 어디서나')),
-                  _row(Icons.check_circle_outline, tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2스텝, 언어감각 S1~S5는 무료'), muted: true),
+                  _row(Icons.check_circle_outline, tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2단계, 언어감각 1~5단계는 무료'), muted: true),
                   ValueListenableBuilder<String>(
                     valueListenable: Purchase.productsState,
                     builder: (c, ps, _) => ps != 'fail'

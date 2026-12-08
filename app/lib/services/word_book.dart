@@ -28,7 +28,7 @@ class WordBook {
       for (final w in (j['words'] as List).cast<List>()) {
         r++;
         if ('${w[2]}'.isEmpty) continue;
-        m['${w[0]}'] = (r, L0Word('${w[0]}', showHangulReading ? '${w[1]}' : '', '${w[2]}'));
+        m['${w[0]}'] = (r, L0Word('${w[0]}', showHangulReading ? '${w[1]}' : '', trw('${w[2]}')));
       }
     } catch (_) {}
     return _m = m;

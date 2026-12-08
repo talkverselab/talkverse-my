@@ -86,7 +86,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
     });
     final entries = <WordEntry>[
       for (var i = 0; i < list.length; i++)
-        WordEntry(no: i + 1, word: list[i].word, region: list[i].region ?? 'EXT', reading: readings[list[i].word] ?? '', ko: list[i].meaningKo ?? ''),
+        WordEntry(no: i + 1, word: list[i].word, region: list[i].region ?? 'EXT', reading: readings[list[i].word] ?? '', ko: trw(list[i].meaningKo ?? '')),
     ];
     final conv = <WordEntry>[];
     try {

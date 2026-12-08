@@ -30,6 +30,9 @@ for f in glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True):
     elif f.endswith('/data/words_my.json'): RD.update(w[1] for w in j['words'])
     else: _rd(j)
 SRC -= RD
+import csv
+WORDS = list(dict.fromkeys(r['ko'] for r in csv.DictReader((APP / 'assets/data/freq/lang_es_top.csv').open(encoding='utf-8')) if r['ko']))
+WORDS += [w[2] for w in json.load(open(APP / 'assets/data/words_my.json', encoding='utf-8'))['words'] if w[2] and w[2] not in WORDS]
 for d in sorted(glob.glob(str(GIT / 'data/i18n/content_tr/*/'))):
     code = Path(d).name; ok = {}; bad = {'한글': 0, '자리표': 0, '미얀마 글자': 0}
     for f in sorted(glob.glob(d + '/c*.json') + glob.glob(d + '/n*.json')):
@@ -40,5 +43,17 @@ for d in sorted(glob.glob(str(GIT / 'data/i18n/content_tr/*/'))):
             if sorted(PH.findall(k)) != sorted(PH.findall(v)): bad['자리표'] += 1; continue
             if sorted(MY.findall(k)) != sorted(MY.findall(v)): bad['미얀마 글자'] += 1; continue
             ok[k] = v
-    (APP / 'assets/data/i18n' / f'content_{code}.json').write_text(json.dumps(ok, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    print(f'{code}: {len(ok)}/{len(SRC)} · 뺌 {bad} · 독음이라 뺀 원문 {len(RD)}개 가운데 해당분은 원본에서 제외')
+    # 낱말 뜻(절벽 단어 목록 csv) — 독음과 글자가 같은 뜻(「때」「신」)도 있어 `__w` 칸에 따로 싣는다. 앱은 trw() 로 이 칸을 먼저 본다
+    alltr = {}
+    for f in sorted(glob.glob(d + '/*.json')):
+        alltr.update({k: v for k, v in json.load(open(f, encoding='utf-8')).items() if isinstance(v, str)})
+    w = {}
+    for k in WORDS:
+        v = alltr.get(k)
+        if k in ok or not v or v == k or HAN.search(v) or sorted(MY.findall(k)) != sorted(MY.findall(v)): continue
+        w[k] = v
+    out = dict(ok)
+    if w: out['__w'] = w
+    (APP / 'assets/data/i18n' / f'content_{code}.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    nw = sum(1 for k in WORDS if k in ok or k in w)
+    print(f'{code}: {len(ok)}/{len(SRC)} · 낱말 뜻 {nw}/{len(WORDS)} · 뺌 {bad} · 독음이라 뺀 원문 {len(RD)}개 가운데 해당분은 원본에서 제외')

@@ -297,7 +297,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            tr('한국 학습자, 오늘도 시작해요'),
+                            tr('오늘도 시작해요'),
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.tintaLight,
@@ -499,7 +499,7 @@ class _MenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_MenuItem>[
-      _MenuItem(label: tr('언어감각 익히기'), sub: tr('S1~S10 · 대화 외우기'), badge: '感', color: AppColors.ai,
+      _MenuItem(label: tr('언어감각 익히기'), sub: tr('1~10단계 · 대화 외우기'), badge: '感', color: AppColors.ai,
         builder: (_) => const SenseCourseScreen()),
       _MenuItem(label: tr('자주 쓰는 문장'), sub: tr('L0 · 하루 20문장'), badge: 'L0', color: AppColors.lusa,
         builder: (_) => const L0CourseScreen()),
