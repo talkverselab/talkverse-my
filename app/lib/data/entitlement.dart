@@ -22,7 +22,7 @@ class Entitlement {
     Plan('lang_my_1m', 1, 3900, regular: 5500),
     Plan('lang_my_3m', 3, 9000, regular: 12900),
     Plan('lang_my_1y', 12, 19900, regular: 28500),
-    Plan('lang_my_life', 0, 49000, regular: 69900),
+    Plan('lang_my_life', 0, 65000, regular: 92900),
     Plan('all_1y', 12, 79000, regular: 112900, bundle: true),
     Plan('all_life', 0, 329000, bundle: true), // 할인 없음 — 가격 하나만
   ];

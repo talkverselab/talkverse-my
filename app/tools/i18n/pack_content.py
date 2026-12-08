@@ -9,10 +9,15 @@ HAN = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]'); PH = re.compile(r'\{[^}]*\}'); MY =
 SRC = {x['ko'] for f in glob.glob(str(GIT / 'data/i18n/content_chunks/c*.json')) for x in json.load(open(f, encoding='utf-8'))}
 # 한글 독음으로 쓰이는 문자열(턴 lemmas 의 셋째 칸·rd·reading·낱말 독음표)은 뜻풀이가 아니다 — 번역이 와도 넣지 않는다
 RD = set()
+def _all(o):
+    if isinstance(o, str): RD.add(o)
+    elif isinstance(o, dict): [_all(v) for v in o.values()]
+    elif isinstance(o, list): [_all(v) for v in o]
 def _rd(o, key=''):
     if isinstance(o, dict):
         for k, v in o.items():
             if k in ('rd', 'reading', 'rdm', 'rdf') and isinstance(v, str): RD.add(v)
+            elif k == 'tags' or k.startswith('_'): _all(v)   # 작가용 태그·개발 메모 — 화면 글이 아니다(uk 판정 12-08)
             elif k == 'lemmas': RD.update(x[2] for t in [v] for x in (t or []) if isinstance(x, list) and len(x) > 2)
             else: _rd(v, k)
     elif isinstance(o, list):
@@ -21,10 +26,6 @@ for f in glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True):
     if '/i18n/' in f: continue
     j = json.load(open(f, encoding='utf-8'))
     if f.endswith('word_readings_my.json'):
-        def _all(o):
-            if isinstance(o, str): RD.add(o)
-            elif isinstance(o, dict): [_all(v) for v in o.values()]
-            elif isinstance(o, list): [_all(v) for v in o]
         _all(j)
     elif f.endswith('/data/words_my.json'): RD.update(w[1] for w in j['words'])
     else: _rd(j)

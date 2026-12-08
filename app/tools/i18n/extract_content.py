@@ -18,7 +18,7 @@ def walk(o, my=None):
     elif isinstance(o, dict):
         m = next((o[k] for k in ('my', 'text', 'word', 'w') if isinstance(o.get(k), str) and not HAN.search(o[k]) and o[k].strip()), None)
         for k, v in o.items():
-            if k in ('rd', 'reading', 'rdm', 'rdf'): continue   # 한글 독음 — 뜻풀이가 아니다(화면 언어가 한국어가 아닐 때 어떻게 보일지는 따로 정함)
+            if k in ('rd', 'reading', 'rdm', 'rdf', 'tags') or k.startswith('_'): continue   # 독음 · 작가용 태그(expr:·form:…) · 개발 메모(_note) — 화면 글이 아니다   # 한글 독음 — 뜻풀이가 아니다(화면 언어가 한국어가 아닐 때 어떻게 보일지는 따로 정함)
             walk(v, m if k in ('ko', 'meaning', 'gloss') else None)
 def order(f): return (0 if '/dialogues/' in f else 1 if 'l0_' in f else 2 if '/grammar/' in f else 3, f)
 for f in sorted(glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True), key=order):

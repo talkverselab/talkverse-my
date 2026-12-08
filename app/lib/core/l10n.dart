@@ -139,7 +139,7 @@ Map<String, String>? _dictFor(AppLang l) => switch (l.code) {
 /// 학습 자료 뜻풀이 한 줄 — 번역이 있으면 그것, 없으면 한국어 그대로.
 String trc(String ko) => AppLangPrefs._content[ko] ?? ko;
 
-const _glossSkip = {'id', 'key', 'file', 'asset', 'rd', 'reading', 'my', 'text', 'word', 'w', 'tl', 'es', 'audio', 'img', 'lemmas', '_meta', 'domain', 'island', 'kind', 'region'};
+const _glossSkip = {'id', 'key', 'file', 'asset', 'rd', 'reading', 'my', 'text', 'word', 'w', 'tl', 'es', 'audio', 'img', 'lemmas', '_meta', 'domain', 'island', 'kind', 'region', 'tags', '_note'};
 
 /// 읽어 온 원고(JSON)의 한국어 뜻풀이 값을 화면 언어로 바꾼다(그 자리에서 고쳐 돌려준다). 식별자·미얀마어·독음 칸은 건드리지 않는다.
 const _rdKeys = {'rd', 'reading', 'rdm', 'rdf'};

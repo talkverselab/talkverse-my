@@ -210,7 +210,7 @@ class _EpisodeBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final isA = turn.speaker == 'A';
     final color = isA ? AppColors.mar : AppColors.rojo;
-    final tags = turn.tagsJson == null
+    final tags = !_showTags || turn.tagsJson == null
         ? const <String>[]
         : (json.decode(turn.tagsJson!) as List).map((e) => '$e').toList();
 
@@ -305,7 +305,8 @@ class _EpisodeBubble extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (tags.isNotEmpty) ...[
+                    // 턴 태그(expr:·form:·twist·callback)는 작가용 내부 표시 — 학습자 화면에 내지 않는다(uk 판정 12-08).
+                    if (_showTags && tags.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 4,
@@ -337,3 +338,6 @@ class _EpisodeBubble extends StatelessWidget {
     );
   }
 }
+
+/// 턴 태그 칩 — 작가 확인용으로만 켠다(학습자 화면에서는 꺼 둔다).
+const bool _showTags = bool.fromEnvironment('SHOW_TURN_TAGS');

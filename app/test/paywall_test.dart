@@ -20,8 +20,8 @@ void main() {
   test('상품 ID·가격 = PRICING.md (앱 가격), 옛 ID 없음', () {
     final ids = Entitlement.plans.map((p) => p.id).toList();
     expect(ids, ['lang_my_1m', 'lang_my_3m', 'lang_my_1y', 'lang_my_life', 'all_1y', 'all_life']);
-    expect(Entitlement.plans.map((p) => p.krw).toList(), [3900, 9000, 19900, 49000, 79000, 329000]);
-    expect(Entitlement.plans.map((p) => p.regular).toList(), [5500, 12900, 28500, 69900, 112900, null]);
+    expect(Entitlement.plans.map((p) => p.krw).toList(), [3900, 9000, 19900, 65000, 79000, 329000]);
+    expect(Entitlement.plans.map((p) => p.regular).toList(), [5500, 12900, 28500, 92900, 112900, null]);
     expect(ids.any((id) => id.contains('lifetime') || id == 'lang_my'), isFalse);
   });
 
