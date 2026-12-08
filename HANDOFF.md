@@ -1,3 +1,8 @@
+## ▶ 12-08 다시 시작(uk 전달 사용자 「페이블에이전트로 전체언어세션 열어놓을테니까 니가 심사하고 필요한거 있으면 빌드해버려... 20개언어 번역은 Sonnet으로 시행」)
+- 심사 점검표 `~/talkverse/READY/my.md` 냄(세어 쓴 것, 바뀌면 같은 파일 고침) — uk 가 맨 아래 「uk 판정」을 적어 돌려줌. 「고칠 것」에 적힌 것만 한다(그림·음성 새 발주 포함).
+- 뜻풀이: en·ja·zh-Hant 끝 → es·th Sonnet 진행(작업 폴더 scratchpad/ct/<코드>) → 나머지 15개(vi id ms fil km lo hi uz kk mn pt de fr it nl) 2개씩. 다 끝나면 `pack_content.py` → `script_publish.py --publish` → 빌드(세션이 직접) → Zealot → `TR_DONE.tsv`.
+- 옛 `data/i18n/work/` 중간 파일 96개는 지움(a74fac4).
+
 # HANDOFF — talkverse-my (미얀마어유니버스) · 2026-11-09
 
 > 사용자 지시(uk 전달 "완료가 된 애들은 M6에 세션을 닫아달라고")로 이 세션을 닫는다. 다시 열면 이 파일 → `app/CLAUDE.md` → `CHARACTERS.md` → `app/docs/DIALOGUE_WRITER_MY.md`·`DIALOGUE_RULES_MY.md` → `app/docs/DIALOGUE_AUDIO_MY.md` 순서로 읽는다. 공통 절차 = `~/talkverse/LANG_APP_REPLICATE_PROMPT.md`(§5-1·§5-3·§8·§12).
