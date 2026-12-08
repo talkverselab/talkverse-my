@@ -1,3 +1,11 @@
+## ▶ 12-08 밤 — 화면 리뷰 반영 중(이 절이 가장 새것)
+- **뜻풀이 20개 언어 끝**, 절벽 단어 낱말 뜻 530개도 20개 언어(`data/i18n/content_tr/<코드>/w01.json`, 앱은 `trw()`). 검사 `python3 app/tools/i18n/check_gloss.py`.
+- **빌드 28** https://apps.talkverse.uk/JoLGd/1077 → 화면 40장 `~/talkverse/READY/shots/my/`(+README) → uk 리뷰 1차(`REVIEW.md`) → **빌드 29** https://apps.talkverse.uk/JoLGd/1128 (681afc6, 서버 원고 rev 19). 기록 `~/talkverse/BUILD_DONE.tsv`, 진행 `~/talkverse/READY/my.md`.
+- 리뷰 1차에서 고친 것: 메뉴 설명·달성률 제목의 미얀마 글자 뺌 · 홈 카드 R1 뺌 · 회화 목록 R1→L1 · 언어감각 S1→「1단계」 · 턴→줄 · 급/주제 이름은 `DialogueService.levelName/islandName`(문구 뽑기 도구가 잡게 tr 글자 그대로) · 맞춤 회화 예시 미얀마 배경 · 장면 설명 「학습자」→「나」 12곳(20개 언어) · 영어 단수(`trf` 안 `_enOne`).
+- **남음: 2차 화면 찍기** — `~/talkverse/READY/shots/wait_turn.sh my` 를 백그라운드로 걸어 둠. 차례가 오면 `app/` 에서 `python3 tools/pane_shots.py F31F852B-262C-4F8C-9AF6-801243D48582 <출력폴더> integration_test/review_shots_test.dart`(약 8분) → PNG 를 JPG(긴 변 1600 이하)·모아 보기로 바꿔 `READY/shots/my/` 에 덮어씀(PIL 은 `/usr/bin/python3` 에만 있음) → README 고침 → **시뮬레이터 끄기 → `wait_turn.sh my done`** → uk 한 줄. 볼 것: 편 본문(08·09 ko/en)·낱말 풀이 창(11b)·첫 실행(00a·00b·01)·이용권 위아래·영어 홈/회화 목록에 한국어가 안 남는지.
+- 찍기 테스트는 앱(`embed.dart`)과 같게 `AppLangPrefs.onContentChange` 를 걸어야 영어 화면에 원고가 영어로 나온다(1차 컷의 「영어 화면 한국어」는 대부분 이 탓). `SyncScreen.hold` = 찍기용(내려받기 화면에서 안 넘어감).
+- 사용자 지시(12-08, 이 창): 「서브에이전트 이제 멈춰」 — 그 뒤 번역은 이 세션이 직접 함. 「빌드올리기 언제나 허용」.
+
 ## ▶ 12-08 다시 시작(uk 전달 사용자 「페이블에이전트로 전체언어세션 열어놓을테니까 니가 심사하고 필요한거 있으면 빌드해버려... 20개언어 번역은 Sonnet으로 시행」)
 - 심사 점검표 `~/talkverse/READY/my.md` 냄(세어 쓴 것, 바뀌면 같은 파일 고침) — uk 가 맨 아래 「uk 판정」을 적어 돌려줌. 「고칠 것」에 적힌 것만 한다(그림·음성 새 발주 포함).
 - 뜻풀이: en·ja·zh-Hant 끝 → es·th Sonnet 진행(작업 폴더 scratchpad/ct/<코드>) → 나머지 15개(vi id ms fil km lo hi uz kk mn pt de fr it nl) 2개씩. 다 끝나면 `pack_content.py` → `script_publish.py --publish` → 빌드(세션이 직접) → Zealot → `TR_DONE.tsv`.
