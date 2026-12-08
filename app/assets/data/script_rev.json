@@ -263,6 +263,8 @@
 "i18n/content_it.json": "cc6085d240b6",
 "i18n/content_ja.json": "60ea79c79f5c",
 "i18n/content_kk.json": "8e1d0ed1b03e",
+"i18n/content_km.json": "a4feaade87a8",
+"i18n/content_lo.json": "87363531cfa2",
 "i18n/content_mn.json": "ff347d8e2fb2",
 "i18n/content_ms.json": "1055c96c86d6",
 "i18n/content_nl.json": "9a5636063a70",
@@ -294,5 +296,5 @@
 "l0_sentences.json": "a40248f6b813",
 "words_my.json": "1b0f2b3f03ea"
 },
-"rev": 15
+"rev": 16
 }
