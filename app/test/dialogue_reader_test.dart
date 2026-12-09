@@ -55,7 +55,7 @@ void main() {
       expect(d.turns.every((t) => !t.tl.contains('{name}') && !t.rd.contains('{name}') && !t.ko.contains('{name}')), isTrue, reason: '${d.id} {name} 자리표시 남음');
       expect(d.voiceGender('A'), 'male'); // 성별판 데이터 전까지 남자 고정
       for (final sp in d.speakers.keys.where((k) => k != 'A')) {
-        expect(d.speakerName(sp), d.speakers[sp]);
+        expect(d.speakerName(sp), isNot(contains('{'))); // 고정 인물은 화면 언어 이름으로 바뀐다(စုစု → 수수)
         expect(['male', 'female'], contains(d.voiceGender(sp)));
       }
     }
@@ -76,7 +76,7 @@ void main() {
     expect(DialogueService.nameGender('여자 상인'), 'female');
     final sample = DialogueService.instance.byId('r1_friends_a1');
     if (sample != null) {
-      expect(sample.speakerName('B'), 'စုစု');
+      expect(sample.speakerName('B'), '수수'); // 화면 이름(데이터는 စုစု)
       expect(sample.voiceGender('B'), 'female');
       expect(sample.voiceGender('C'), 'male');
       expect(sample.twist, 6);

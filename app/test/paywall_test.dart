@@ -66,7 +66,7 @@ void main() {
       // 혜택 = 유료 목록
       expect(find.text('토크버스 커리큘럼 2단계 이상'), findsOneWidget);
       // 갱신·해지 안내
-      expect(find.text('1개월마다 자동 갱신 · 언제든 해지'), findsOneWidget);
+      expect(find.text('매달 자동 갱신 · 언제든 해지'), findsOneWidget);
       expect(find.text('한 번 결제 · 자동 갱신 없음'), findsNWidgets(2));
       expect(find.textContaining('자동 갱신되며 언제든 해지할 수 있습니다'), findsOneWidget);
       expect(find.textContaining('구독 해지:'), findsOneWidget);

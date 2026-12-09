@@ -190,7 +190,14 @@ class Dialogue {
   String speakerName(String sp) {
     final raw = speakers[sp] ?? sp;
     if (sp == 'A' || raw.contains('{name}')) return learnerKo;
-    return raw.replaceAll(RegExp(r'[{}]'), '');
+    return switch (raw) {
+      // 고정 인물 이름은 데이터에 미얀마 글자로 적혀 있다 — 화면에서는 화면 언어 글자로(알렉스와 같게)
+      'ကိုကို' => tr('코코'),
+      'စုစု' => tr('수수'),
+      'မေ' => tr('메'),
+      'ဇော်' => tr('조'),
+      _ => raw.replaceAll(RegExp(r'[{}]'), ''),
+    };
   }
 
   /// 목소리 성별 — A(학습자)는 지금 남자 목소리 고정(사용자 승인 기본값 2026-11-03: 데이터 A 줄이 남성 말투 ကျွန်တော်·ခင်ဗျာ 라서),
