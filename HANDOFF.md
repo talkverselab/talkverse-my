@@ -5,7 +5,7 @@
 - **2차 화면(빌드 29) 찍어 `READY/shots/my/` 에 덮어씀(42장+모음 5장, README 새로)** → 거기서 찾은 영어 화면 문제 5개(학습자 이름 한글 · 장면 설명 관사 A 가 이름으로 바뀜 · 「이어서 읽기」 · 주제별 단어 주제 이름 · 「글자와 발음」 밑 미얀마 글자)를 고쳐 **빌드 30** https://apps.talkverse.uk/JoLGd/1164 (de6b8d4, 서버 원고 rev 20). uk 에 알림.
 - **uk 리뷰 2차 반영 → 빌드 31** https://apps.talkverse.uk/JoLGd/1165 (a979f02, 서버 원고 rev 21): 이용권 혜택 「문법 3단계부터」는 무료 한도 위 강의가 있을 때만(`_paidGrammar`) · 홈 아이콘 感→LS · 낱말 풀이 창 EXT→보충, 「단어」 글자 뺌 · 프로필/회화 목록 L1 뺌 · 받기 화면 숫자 줄은 total>0 일 때만 · 낱말 뜻 동음이의어 오역 58곳(`data/i18n/content_tr/<코드>/c12~c14.json`, 영어 기준 대조 약 130열쇠만 봄 — 나머지 낱말 뜻은 대조 안 함). 찍기 테스트는 `Purchase.configure` 를 걸어 이용권 창에 실패 안내가 뜬 상태로 찍는다. 내용은 `READY/shots/my/README.md` 끝.
 - **12-09 밤: 빌드 31 확인 컷(3차) → uk 화면 통과(REVIEW.md 3차)**. 이어서 빌드 32(4710522, 언어감각 급 이름 S1~S10 으로 되돌림 — NOTICES 12-09 06:00 정정, 주제 이름 Numbers/Time) · **빌드 33** https://apps.talkverse.uk/JoLGd/1191 (37d001c, 서버 원고 rev 22: 화자 이름표 고정 인물 넷 `DialogueService.speakerName` 에서 화면 언어 이름 `tr('수수')` 등, 1개월 「매달 자동 갱신」, kk·uz 「메 어머니」 소유격).
-- **남음: 빌드 33 확인 컷(09 en·14·20 en·12 en 한 장씩)** — scratchpad `turn_shots.sh`(기다리기·찍기·끄기·`wait_turn.sh my done` 한 묶음, 25분 제한)를 백그라운드로 걸어 둠. 끝나면 네 장만 JPG 로 바꿔 `READY/shots/my/` 덮어쓰고 uk 한 줄. 스크립트가 없어졌으면 같은 순서를 한 명령으로(NOTICES 12-09 22:50).
+- **빌드 33 확인 컷 다섯 장 넣음(12-10 02:00, `READY/shots/my/confirm_b33.jpg`) → uk 에 알림.** 영어 친구 이름은 「Susu」로 통일(서버 원고 rev 23, 42a58ad — 빌드 없이 반영, 다음 빌드에 자연히 들어감). 남은 일: uk 판정 대기. uk 가 `REVIEW.md` 를 다시 쓰면 고침 → 빌드 → 확인 컷(기다리기·찍기·끄기·줄 넘기기 한 스크립트, 25분 제한).
 - 찍기 테스트는 앱(`embed.dart`)과 같게 `AppLangPrefs.onContentChange` 를 걸어야 영어 화면에 원고가 영어로 나온다(1차 컷의 「영어 화면 한국어」는 대부분 이 탓). `SyncScreen.hold` = 찍기용(내려받기 화면에서 안 넘어감).
 - 사용자 지시(12-08, 이 창): 「서브에이전트 이제 멈춰」 — 그 뒤 번역은 이 세션이 직접 함. 「빌드올리기 언제나 허용」.
 
