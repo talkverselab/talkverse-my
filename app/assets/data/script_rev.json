@@ -254,7 +254,7 @@
 "grammar/sense_course.json": "a8f28665322a",
 "grammar/steps.json": "132058d9df86",
 "i18n/content_de.json": "04a4ad1245fa",
-"i18n/content_en.json": "0d80618dca07",
+"i18n/content_en.json": "5e6f5d76b636",
 "i18n/content_es.json": "83289bb416c2",
 "i18n/content_fil.json": "04293b90aac1",
 "i18n/content_fr.json": "7901c5f826cc",
@@ -274,7 +274,7 @@
 "i18n/content_vi.json": "70d1fab1b280",
 "i18n/content_zh-Hant.json": "c297ba9dfc41",
 "i18n/de.json": "d8b33bca5f0b",
-"i18n/en.json": "79b961e7f914",
+"i18n/en.json": "6f5bdb75b7f4",
 "i18n/es.json": "d8ac73a77be4",
 "i18n/fil.json": "a9c4e8943e77",
 "i18n/fr.json": "d34f6b259121",
@@ -296,5 +296,5 @@
 "l0_sentences.json": "a40248f6b813",
 "words_my.json": "1b0f2b3f03ea"
 },
-"rev": 22
+"rev": 23
 }
