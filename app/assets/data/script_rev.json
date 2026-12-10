@@ -254,7 +254,7 @@
 "grammar/sense_course.json": "a8f28665322a",
 "grammar/steps.json": "132058d9df86",
 "i18n/content_de.json": "04a4ad1245fa",
-"i18n/content_en.json": "5e6f5d76b636",
+"i18n/content_en.json": "461922167e40",
 "i18n/content_es.json": "83289bb416c2",
 "i18n/content_fil.json": "04293b90aac1",
 "i18n/content_fr.json": "7901c5f826cc",
@@ -296,5 +296,5 @@
 "l0_sentences.json": "a40248f6b813",
 "words_my.json": "1b0f2b3f03ea"
 },
-"rev": 23
+"rev": 24
 }
