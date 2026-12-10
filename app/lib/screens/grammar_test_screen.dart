@@ -55,7 +55,7 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
       final ans = '${ex['tl']}';
       final others = all.where((s) => s != ans).toList()..shuffle(_rng);
       final choices = [ans, ...others.take(3)]..shuffle(_rng);
-      qs.add(_Q('${ex['ko'] ?? ''}', '${p['key'] ?? ''}', ans, '${ex['rd'] ?? ''}', choices));
+      qs.add(_Q('${ex['ko'] ?? ''}', trc('${p['key'] ?? ''}'), ans, '${ex['rd'] ?? ''}', choices));
     }
     setState(() {
       _qs = qs;

@@ -211,7 +211,7 @@ class _PatternCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(p['key'] as String? ?? '',
+          Text(trc(p['key'] as String? ?? ''), // key 는 식별자라 gloss 가 건너뜀 — 보일 때만 번역
               style: const TextStyle(
                   fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.rojoDeep)),
           if ((p['label'] as String? ?? '').isNotEmpty)

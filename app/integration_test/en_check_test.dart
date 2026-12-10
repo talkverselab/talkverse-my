@@ -149,7 +149,9 @@ void main() {
       await shot(t, 'en1_sense_list');
       await down(t);
       await shot(t, 'en1b_sense_list_down');
-      if (await tapFirst(t, find.text(tr('다음')), 'sense next') || await tapFirst(t, find.textContaining('S1'), 'sense S1')) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, 900), warnIfMissed: false);
+      await wait(t, 800);
+      if (await tapFirst(t, find.textContaining(trf('{0}회', [1])), 'sense session 1')) {
         await shot(t, 'en2_sense_lesson');
         await down(t);
         await shot(t, 'en2b_sense_lesson_down');
