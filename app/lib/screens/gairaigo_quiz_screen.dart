@@ -190,7 +190,7 @@ class _GairaigoQuizScreenState extends State<GairaigoQuizScreen> {
           style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.sumi, height: 1.6),
         ),
         const SizedBox(height: 8),
-        Text(tr(q.spelling ? '미얀마 글자로 바르게 쓴 것을 고르세요.' : '뜻으로 맞는 것을 고르세요.'), style: const TextStyle(fontSize: 14, color: AppColors.sumi)),
+        Text(q.spelling ? tr('미얀마 글자로 바르게 쓴 것을 고르세요.') : tr('뜻으로 맞는 것을 고르세요.'), style: const TextStyle(fontSize: 14, color: AppColors.sumi)),
         if (_picked != null && !q.spelling) ...[
           const SizedBox(height: 4),
           Text(w.en, style: const TextStyle(fontSize: 13, color: AppColors.ai, fontWeight: FontWeight.w700)),

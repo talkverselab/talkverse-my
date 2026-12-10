@@ -93,7 +93,7 @@ class _LetterSoundSheetState extends State<LetterSoundSheet> {
                       const SizedBox(height: 4),
                       Text('IPA [${l.ipa}]', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.sumi)),
                       const SizedBox(height: 2),
-                      Text(trf('한글 근사: {0}', [l.hangul]), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.sumiLight)),
+                      if (showHangulReading) Text(trf('한글 근사: {0}', [l.hangul]), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.sumiLight)),
                     ],
                   ),
                 ),
@@ -113,7 +113,7 @@ class _LetterSoundSheetState extends State<LetterSoundSheet> {
             const SizedBox(height: 14),
             _section(
               l.place != null ? tr('👄 소리나는 곳') : tr('👄 소리 내는 법'),
-              l.place != null ? '${_placeName(l.place!)} · ${l.manner}' : l.manner,
+              l.place != null ? '${_placeName(l.place!)} · ${_manner(l.manner)}' : _manner(l.manner),
               color,
               child: l.place == null
                   ? null
@@ -147,7 +147,8 @@ class _LetterSoundSheetState extends State<LetterSoundSheet> {
               _section(tr('🎵 성조'), null, color, child: ToneContour(tone: l.tone!, color: color)),
             ],
             const SizedBox(height: 14),
-            _section(tr('🇰🇷 한국어 화자에게'), trf('비슷한 소리: {0}\n다른 점: {1}', [l.similar, l.diff]), color),
+            // 한국어 소리와 견준 설명(한글 표기) — 한국어 화면에서만(EN_SCREEN_CHECK 「한국어와 비교」)
+            if (showHangulReading) _section(tr('🇰🇷 한국어 화자에게'), trf('비슷한 소리: {0}\n다른 점: {1}', [l.similar, l.diff]), color),
           ],
         ),
       ),
@@ -186,3 +187,34 @@ class _LetterSoundSheetState extends State<LetterSoundSheet> {
     );
   }
 }
+
+/// 소리 내는 방법 이름(my_letters.dart 의 manner) — 화면 언어로.
+String _manner(String m) => <String, String>{
+      '비음 + y': tr('비음 + y'),
+      '비음': tr('비음'),
+      '비음 모음': tr('비음 모음'),
+      '입술소리 + y': tr('입술소리 + y'),
+      '무성 설측음': tr('무성 설측음'),
+      '유성 마찰음': tr('유성 마찰음'),
+      '유성 파열음(성대 울림)': tr('유성 파열음(성대 울림)'),
+      '낮은 성조': tr('낮은 성조'),
+      '마찰음': tr('마찰음'),
+      '반모음': tr('반모음'),
+      '막힌 받침': tr('막힌 받침'),
+      '짧은 삐걱 성조': tr('짧은 삐걱 성조'),
+      '유기 마찰음(숨 섞임)': tr('유기 마찰음(숨 섞임)'),
+      '치 마찰음': tr('치 마찰음'),
+      '무성 비음': tr('무성 비음'),
+      '높은 성조': tr('높은 성조'),
+      '성문 마찰음': tr('성문 마찰음'),
+      '모음 받침': tr('모음 받침'),
+      '막힌 성조': tr('막힌 성조'),
+      '비음 받침': tr('비음 받침'),
+      '무기 파열음(숨 없음)': tr('무기 파열음(숨 없음)'),
+      '파찰음': tr('파찰음'),
+      '유기 파열음(숨 세게)': tr('유기 파열음(숨 세게)'),
+      '성문 폐쇄음': tr('성문 폐쇄음'),
+      '무기 마찰음(숨 없음)': tr('무기 마찰음(숨 없음)'),
+      '설측음': tr('설측음'),
+    }[m] ??
+    m;

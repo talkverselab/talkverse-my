@@ -159,7 +159,7 @@ class _SyllableCard extends StatelessWidget {
             ],
           ]), style: const TextStyle(fontSize: 14, height: 1.5)),
         ),
-        if (cap.isNotEmpty) ...[
+        if (cap.isNotEmpty && showHangulReading) ...[ // 음절 설명은 한글 소리로 적혀 있어 한국어 화면에서만
           const SizedBox(height: 4),
           Text(tr(cap), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: AppColors.sumiLight, height: 1.3)),
         ],

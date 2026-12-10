@@ -116,8 +116,11 @@ class _GairaigoScreenState extends State<GairaigoScreen> {
                   child: Row(children: [
                     for (final st in const [1, 2, 3])
                       _chip(
-                        trf(st == 1 ? '1단계 핵심 {0}' : (st == 2 ? '2단계 절벽 단어 {0}' : '3단계 전체 {0}'),
-                            [_branches.fold<int>(0, (s, b) => s + b.words.where((w) => w.st <= st).length)]),
+                        (() {
+                          final n = [_branches.fold<int>(0, (s, b) => s + b.words.where((w) => w.st <= st).length)];
+                          // 틀마다 trf 를 따로 불러야 번역 뽑기가 찾는다
+                          return st == 1 ? trf('1단계 핵심 {0}', n) : (st == 2 ? trf('2단계 절벽 단어 {0}', n) : trf('3단계 전체 {0}', n));
+                        })(),
                         _stage == st,
                         AppColors.ai,
                         () => setState(() => _stage = st),
