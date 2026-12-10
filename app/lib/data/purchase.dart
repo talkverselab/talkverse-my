@@ -84,8 +84,19 @@ class Purchase {
     if (!embedded && Platform.isAndroid) unawaited(restore(silent: true));
   }
 
-  /// 스토어 상품 불러오기(10초 안에 못 받으면 fail).
-  static Future<void> loadProducts() async {
+  /// 이용권 창을 열 때 — 상품을 아직 못 받았으면 그때 받기 시작(이미 받는 중이면 겹치지 않음, NOTICES 12-10 04:30).
+  static void ensureProducts() {
+    if (productsState.value == 'ok' || _loading != null) return;
+    if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) return;
+    loadProducts();
+  }
+
+  static Future<void>? _loading;
+
+  /// 스토어 상품 불러오기(10초 안에 못 받으면 fail). 겹쳐 불러도 한 번만 돈다.
+  static Future<void> loadProducts() => _loading ??= _loadProducts().whenComplete(() => _loading = null);
+
+  static Future<void> _loadProducts() async {
     productsState.value = 'loading';
     try {
       if (!await InAppPurchase.instance.isAvailable().timeout(const Duration(seconds: 10))) {

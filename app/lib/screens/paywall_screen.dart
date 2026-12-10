@@ -42,6 +42,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   void initState() {
     super.initState();
+    Purchase.ensureProducts();
     GrammarLesson.loadAll().then((l) {
       if (mounted && l.any((x) => x.number > CurriculumService.instance.freeSteps)) setState(() => _paidGrammar = true);
     }).catchError((_) {});
