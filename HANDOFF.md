@@ -1,3 +1,15 @@
+## ▶ 12-10 세션 닫음 — 화면 리뷰 통과, 심사 낼 수 있는 상태(이 절이 가장 새것)
+- **닫은 까닭**: 사용자 지시(12-10, uk 전달) — 화면 리뷰가 끝난 세션은 일단 닫는다. 다시 열 때 `~/logs/rc/start_my_lab.sh`.
+- **최종 빌드 33** https://apps.talkverse.uk/JoLGd/1191 (코드 37d001c, versionCode 33, 앱 이름 「미얀마어유니버스」). PC 백업 `D:\OneDrive\app project\burmese_universe\burmese_universe-latest.apk`(= b33). 기록 `~/talkverse/BUILD_DONE.tsv`.
+- **서버 원고 rev 23**(42a58ad) — 빌드 33 뒤 영어 친구 이름 「Susu」 통일만 원고로 더 올림(빌드 없이 반영). 다음 빌드에 저절로 들어간다.
+- **화면 리뷰**: uk 1~3차 통과(`~/talkverse/READY/shots/my/REVIEW.md`), 컷 42장(빌드 31) + 빌드 33 확인 컷 다섯 장(`confirm_b33.jpg`) + README. uk 의 빌드 33 확인 컷 판정 회신은 닫기 전까지 따로 없었다(닫기 지시가 판정을 대신한 것으로 봄).
+- **빌드 28→33 에서 바뀐 것(요약)**: 메뉴·제목의 미얀마 글자 뺌, R1·L1·「턴」 표시 정리, 언어감각 급 이름 S1~S10(12-09 06:00 정정), 급·주제·화자 이름(알렉스·스텔라·수수·메·조·코코)을 화면 언어로, 장면 설명 「나」 꼴, 맞춤 회화 예시 미얀마 배경, 이용권 혜택은 실제 있는 것만(문법 강의 1개라 「문법 3단계부터」 숨김 — 무료 한도 위 강의가 생기면 저절로 나옴)·실패 안내·「매달 자동 갱신」, 낱말 풀이 창 「보충」, 홈 아이콘 LS, 낱말 뜻 동음이의어 오역 58곳.
+- **남은 작은 것(급하지 않음)**: ① 낱말 뜻 번역은 동음이의어 후보 약 130열쇠만 영어 기준으로 대조했다 — 나머지는 대조 안 함 ② 이번 창의 번역(화면 문구·장면 설명·이름)은 이 세션이 직접 옮김, 원어민 검수 없음 ③ 영어 화면에서 「Susu」 통일은 아직 화면으로 안 봄(서버 원고 rev 23) ④ 앱 뜻풀이 en 4줄은 미얀마 글자 섞임으로 빠진 채(예전부터) ⑤ M6 디스크 여유 15~17GB(30GB 기준 아래 — 내 산출물은 없음).
+- **다시 열면 할 일**: `~/talkverse/CHANGES.md`·`NOTICES.md` 에서 12-10 뒤 공지 확인 → uk `REVIEW.md` 에 새 지적이 있으면 고침 → 빌드(번호 34부터) → Zealot·PC 백업·`script_publish.py --publish`·BUILD_DONE → 확인 컷. 찍기는 **기다리기·찍기·시뮬레이터 끄기·`wait_turn.sh my done` 을 한 스크립트로 묶고 25분 제한**(NOTICES 12-09 22:50). 찍기 테스트는 `app/integration_test/review_shots_test.dart`(onContentChange·Purchase.configure 를 앱과 같게 건다), 실행 `app/tools/pane_shots.py <기기> <폴더> integration_test/review_shots_test.dart`, 기기 iPhone Duo `F31F852B-262C-4F8C-9AF6-801243D48582`(꺼져 있으면 먼저 boot).
+- 사용자 지시(12-08, 이 창): 「서브에이전트 이제 멈춰」 — 그 뒤 번역은 세션이 직접 함. 「빌드올리기 언제나 허용」(메모리에 있음).
+
+<details><summary>12-08 밤 ~ 12-10 진행 기록</summary>
+
 ## ▶ 12-08 밤 — 화면 리뷰 반영 중(이 절이 가장 새것)
 - **뜻풀이 20개 언어 끝**, 절벽 단어 낱말 뜻 530개도 20개 언어(`data/i18n/content_tr/<코드>/w01.json`, 앱은 `trw()`). 검사 `python3 app/tools/i18n/check_gloss.py`.
 - **빌드 28** https://apps.talkverse.uk/JoLGd/1077 → 화면 40장 `~/talkverse/READY/shots/my/`(+README) → uk 리뷰 1차(`REVIEW.md`) → **빌드 29** https://apps.talkverse.uk/JoLGd/1128 (681afc6, 서버 원고 rev 19). 기록 `~/talkverse/BUILD_DONE.tsv`, 진행 `~/talkverse/READY/my.md`.
@@ -8,6 +20,9 @@
 - **빌드 33 확인 컷 다섯 장 넣음(12-10 02:00, `READY/shots/my/confirm_b33.jpg`) → uk 에 알림.** 영어 친구 이름은 「Susu」로 통일(서버 원고 rev 23, 42a58ad — 빌드 없이 반영, 다음 빌드에 자연히 들어감). 남은 일: uk 판정 대기. uk 가 `REVIEW.md` 를 다시 쓰면 고침 → 빌드 → 확인 컷(기다리기·찍기·끄기·줄 넘기기 한 스크립트, 25분 제한).
 - 찍기 테스트는 앱(`embed.dart`)과 같게 `AppLangPrefs.onContentChange` 를 걸어야 영어 화면에 원고가 영어로 나온다(1차 컷의 「영어 화면 한국어」는 대부분 이 탓). `SyncScreen.hold` = 찍기용(내려받기 화면에서 안 넘어감).
 - 사용자 지시(12-08, 이 창): 「서브에이전트 이제 멈춰」 — 그 뒤 번역은 이 세션이 직접 함. 「빌드올리기 언제나 허용」.
+
+
+</details>
 
 ## ▶ 12-08 다시 시작(uk 전달 사용자 「페이블에이전트로 전체언어세션 열어놓을테니까 니가 심사하고 필요한거 있으면 빌드해버려... 20개언어 번역은 Sonnet으로 시행」)
 - 심사 점검표 `~/talkverse/READY/my.md` 냄(세어 쓴 것, 바뀌면 같은 파일 고침) — uk 가 맨 아래 「uk 판정」을 적어 돌려줌. 「고칠 것」에 적힌 것만 한다(그림·음성 새 발주 포함).
