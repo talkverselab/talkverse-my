@@ -25,6 +25,12 @@ for f in sorted(glob.glob(str(APP / 'assets/data/**/*.json'), recursive=True), k
     if any(s in f for s in SKIP): continue
     try: walk(json.load(open(f, encoding='utf-8')))
     except Exception as e: print('못 읽음', f, e)
+# 커리큘럼 단계 설명·제목(assets/curriculum_my.json, 서버 판과 같은 꼴) — 커리큘럼 화면에 나온다(NOTICES 12-10 10:55)
+for st in json.load(open(APP / 'assets/curriculum_my.json', encoding='utf-8')).get('stages', []):
+    for k in ('title', 'desc'):
+        v = st.get(k)
+        if isinstance(v, str) and HAN.search(v) and not re.fullmatch(r'\d+단계', v) and v not in seen:
+            seen.add(v); items.append({'ko': v})
 RD = set()
 def _rd(o):
     if isinstance(o, dict):

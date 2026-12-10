@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../core/embed_env.dart';
+import '../core/l10n.dart';
 import '../core/prefs.dart';
 import '../data/entitlement.dart';
 import 'dialogue_service.dart';
@@ -342,9 +343,13 @@ class CurriculumService {
   String levelTitle(String lv) {
     if (usesStages) {
       for (final st in (_content?['stages'] as List? ?? const [])) {
-        if (st is Map && '${st['n']}' == lv) return '${st['title'] ?? '$lv단계'}';
+        if (st is Map && '${st['n']}' == lv) {
+          final t = '${st['title'] ?? ''}';
+          // 서버 제목이 「N단계」 그대로면 화면 언어 틀로(NOTICES 12-10 10:55), 그 밖의 제목은 뜻풀이 묶음에서 찾는다
+          return (t.isEmpty || RegExp(r'^\d+단계$').hasMatch(t)) ? trf('{0}단계', [lv]) : trc(t);
+        }
       }
-      return '$lv단계';
+      return trf('{0}단계', [lv]);
     }
     return '${DialogueService.stageLabel(lv)} ${DialogueService.levelKo[lv] ?? ''}'.trim();
   }
@@ -358,7 +363,7 @@ class CurriculumService {
   }
 
   /// 단계 설명(서버 desc, 없으면 빈 글).
-  String levelDesc(String lv) => '${_stageMap(lv)?['desc'] ?? ''}';
+  String levelDesc(String lv) => trc('${_stageMap(lv)?['desc'] ?? ''}');
 
   /// 이용권 없이 열리는 단계인가(PAYWALL_SPEC §2 — 서버 free, 없으면 1단계만). 옛 회화 레벨 동작이면 R0·R1.
   bool stageFree(String lv) {
