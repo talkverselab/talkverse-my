@@ -3,6 +3,8 @@ import 'services/dialogue_service.dart';
 import 'services/pitch_coach.dart';
 import 'services/achievements.dart';
 import 'package:flutter/material.dart';
+import 'core/platform.dart';
+import 'screens/profile_screen.dart' show AppVersion;
 
 import 'screens/sense_course_screen.dart' show SenseCourse;
 import 'screens/l0_course_screen.dart' show L0Data;
@@ -62,6 +64,7 @@ Future<void> embedInit({bool embedded = false}) async {
   LearnerPrefs.gender.addListener(() => DialogueService.instance.reloadGloss()); // 알렉스판 ↔ 스텔라판 다시 고름
   await AchievementService.instance.load();
   Achieve.touch(); // 공부한 날(연속 일수)
+  AppVersion.load().ignore(); // 프로필의 앱 버전 글자
   Account.load(); // 저장된 로그인 표시 + 뒤에서 토큰 갱신(기다리지 않음)
   // 가격·상품 ID = Talkverse 공통(talkverse/PRICING.md). 통합 앱이면 구매 스트림은 공용 결제가 넘겨준다(Purchase.onPurchaseUpdates).
   Purchase.configure(Entitlement.lang, Entitlement.plans);
@@ -78,7 +81,12 @@ Future<void> embedInit({bool embedded = false}) async {
   // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작
   final v = WidgetsBinding.instance.platformDispatcher.views.first;
   final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
-  _syncFirst = await ContentSync.instance.init(large: wide);
+  try {
+    // 느린 망에서 시작 화면에 오래 머물지 않게 10초까지만(외부 리뷰 12-13) — 넘으면 묶인 내용으로 먼저 연다
+    _syncFirst = await ContentSync.instance.init(large: wide).timeout(const Duration(seconds: 10));
+  } catch (_) {
+    _syncFirst = false;
+  }
 }
 
 /// runApp 에 넘기는 위젯(통합 앱은 이 언어 화면으로). [onSwitchLanguage] 가 있으면 설정 맨 위에 「다른 언어 배우기」.
@@ -111,7 +119,8 @@ class BurmeseUniverseApp extends StatelessWidget {
           if (onOrientation != null) WidgetsBinding.instance.addPostFrameCallback((_) => onOrientation!(mq.size.shortestSide));
           return MediaQuery(
             data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)),
-            child: child ?? const SizedBox.shrink(),
+            // 듀오 옆 상태 표시줄 등 좌우 시스템 여백·경첩을 앱 틀 한 곳에서 비킨다(외부 리뷰 12-13, ko 4525dd6)
+            child: Builder(builder: (c) => avoidDisplayFeatures(c, child ?? const SizedBox.shrink())),
           );
         },
         // 처음 켤 때: 내려받기 → 화면 언어 고르기 → 홈(uk 12-08). 통합 앱 안에서는 언어를 고르지 않는다.

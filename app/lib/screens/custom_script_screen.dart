@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/l10n.dart';
 import '../core/pane.dart';
@@ -352,7 +353,18 @@ class _Row extends StatelessWidget {
           ]),
         ),
         trailing: item.isReady
-            ? const Icon(Icons.chevron_right, color: AppColors.muted)
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                // AI 가 쓴 회화에 문제가 있으면 알리기(외부 리뷰 12-13) — 방침 페이지의 연락처로 메일
+                IconButton(
+                  tooltip: tr('문제 신고'),
+                  icon: const Icon(Icons.flag_outlined, size: 18, color: AppColors.muted),
+                  onPressed: () => launchUrl(Uri(scheme: 'mailto', path: 'talkverse.lab@gmail.com', queryParameters: {
+                    'subject': '[my] custom script report ${item.id}',
+                    'body': '${tr('어떤 점이 문제인지 적어 주세요.')}\n\n$title',
+                  })),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.muted),
+              ])
             : item.isWorking
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ai))
                 : IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close, size: 18, color: AppColors.muted), onPressed: onRemove),

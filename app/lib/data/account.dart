@@ -1,4 +1,5 @@
 import '../core/embed_env.dart';
+import '../usage_log.dart';
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:math';
@@ -108,7 +109,7 @@ class Account {
   static Future<void> _token(Map<String, dynamic> body) async {
     final r = await http.post(Uri.parse('$base/token'),
         headers: {'Content-Type': 'application/json', 'X-Device': _device},
-        body: jsonEncode({...body, 'client_id': clientId}));
+        body: jsonEncode({...body, 'client_id': clientId})).timeout(const Duration(seconds: 15)); // 외부 리뷰 12-13
     final j = jsonDecode(r.body) as Map<String, dynamic>;
     if (r.statusCode != 200) throw AccountError(j['error']?.toString() ?? 'http_${r.statusCode}');
     await _save(j);
@@ -163,7 +164,7 @@ class Account {
   static Future<void> deleteAccount() async {
     final at = await accessToken();
     if (at == null) throw AccountError('no_session');
-    final r = await http.delete(Uri.parse('$base/me'), headers: {'Authorization': 'Bearer $at'});
+    final r = await http.delete(Uri.parse('$base/me'), headers: {'Authorization': 'Bearer $at'}).timeout(const Duration(seconds: 15));
     if (r.statusCode != 200 && r.statusCode != 204) throw AccountError('http_${r.statusCode}'); // 서버는 200 {ok:true}, 204 도 허용
     await _clear();
   }
@@ -172,6 +173,7 @@ class Account {
     _access = null;
     user.value = null;
     entitlements.value = const [];
+    await UsageLog.clear(); // 로그아웃·탈퇴 — 보내지 못한 이용 기록도 지운다(외부 리뷰 12-13)
     // 우리 키만 지운다 — 통합 앱에서는 키체인을 다른 언어 패키지와 같이 쓴다(2026-11-09). tv_* 는 Talkverse 계정 공용 키.
     for (final k in const ['tv_refresh', 'tv_user', 'tv_ent']) {
       await _store.delete(key: k);

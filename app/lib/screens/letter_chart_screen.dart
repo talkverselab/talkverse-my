@@ -115,7 +115,7 @@ class _LetterChartScreenState extends State<LetterChartScreen> {
                 children: [
                   Container(
                     width: 36,
-                    height: 68,
+                    height: 76,
                     alignment: Alignment.center,
                     color: color,
                     child: Text(row.name, style: const TextStyle(color: AppColors.washi, fontSize: 13, fontWeight: FontWeight.w800)),
@@ -128,7 +128,7 @@ class _LetterChartScreenState extends State<LetterChartScreen> {
                         return Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: l == null ? const SizedBox(height: 68) : _cell(l, color),
+                            child: l == null ? const SizedBox(height: 76) : _cell(l, color),
                           ),
                         );
                       }),
@@ -147,7 +147,7 @@ class _LetterChartScreenState extends State<LetterChartScreen> {
     return InkWell(
       onTap: () => showLetterSoundSheet(context, letter: l, color: color),
       child: Container(
-        height: 68,
+        height: 76, // 미얀마 글자 줄 높이 1.6 에 맞춰 칸을 키움(외부 리뷰 12-13)
         decoration: BoxDecoration(
           color: AppColors.washi,
           border: Border.all(color: color.withValues(alpha: 0.7)),
@@ -161,7 +161,7 @@ class _LetterChartScreenState extends State<LetterChartScreen> {
                 fit: BoxFit.scaleDown,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Text(l.glyph, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.sumi, height: 1.25)),
+                  child: Text(l.glyph, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.sumi, height: 1.6)),
                 ),
               ),
             ),

@@ -6,6 +6,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../data/account.dart';
 import '../usage_log.dart';
+import 'audio_service.dart';
+import 'dialogue_audio.dart';
+import 'speech_service.dart';
+import 'tts_service.dart';
 
 /// 화면 열람 기록(~/talkverse/_shared/talkverse_usage/USAGE_LOG.md, 2026-11-28 · 베트남어 기준 b333a09) — 학습 화면 한 단위를 열 때 한 줄.
 /// 화면 ID 는 `tools/usage_catalog_my.py` 가 내보내는 목록(tool/usage_catalog.json)과 글자까지 같아야 한다 — 여기를 고치면 그 도구도 함께.
@@ -70,6 +74,13 @@ class Usage {
 class _Flush with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) UsageLog.flush();
+    if (state == AppLifecycleState.paused) {
+      UsageLog.flush();
+      // 앱이 뒤로 가면 재생 중인 소리를 멈춘다(외부 리뷰 12-13 — 이용 기록만 보내고 소리는 계속 나던 것)
+      TtsService.instance.stop();
+      DialogueAudio.instance.stop();
+      AudioService.instance.stop();
+      SpeechService.instance.stop(); // 듣고 있던 마이크도
+    }
   }
 }

@@ -77,22 +77,28 @@ class _PaywallScreenState extends State<PaywallScreen> {
           builder: (c, _, _) {
             final sel = _sel == null ? null : Purchase.plan(_sel!);
             final selPrice = sel == null ? null : Purchase.price(sel.id);
+            // 스토어 가격을 받은 상품만 — 없는 묶음은 제목도 그리지 않는다(외부 리뷰 12-13)
+            final langPlans = Purchase.plans.where((x) => !x.bundle && Purchase.price(x.id) != null).toList();
+            final bundlePlans = Purchase.plans.where((x) => x.bundle && Purchase.price(x.id) != null).toList();
+            final anyPlan = langPlans.isNotEmpty || bundlePlans.isNotEmpty;
             return SafeArea(
               top: false,
-              child: SingleChildScrollView(
+              child: Stack(children: [
+              SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + bottomInset(context)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(t2('미얀마어유니버스', 'Burmese Universe'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.rojo)),
+                  Padding(padding: const EdgeInsets.only(right: 40), child: Text(tr('미얀마어유니버스'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.rojo))),
                   Text(tr('이용권 선택'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.tinta)),
                   const SizedBox(height: 10),
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
                   _row(Icons.check_circle, tr('토크버스 커리큘럼 2단계 이상')),
-                  _row(Icons.check_circle, tr('회화 2단계 이상 편(중급·고급)')),
+                  // 회화 잠금은 편마다 붙은 free 표시를 따른다(1단계 절반·2·3단계 다섯 편씩 무료) — 혜택 줄도 그대로(외부 리뷰 12-13)
+                  _row(Icons.check_circle, tr('회화 전체 — 1단계 나머지 절반과 2·3단계(중급·고급)')),
                   if (_paidGrammar) _row(Icons.check_circle, tr('문법 3단계부터')),
                   _row(Icons.check_circle, tr('언어감각 익히기 S6부터')),
-                  if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
+                  if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기 (로그인 필요)')), // 서버가 계정 이용권으로 확인 — 미리 알린다(외부 리뷰 12-13)
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 휴대폰·태블릿 어디서나')),
-                  _row(Icons.check_circle_outline, _paidGrammar ? tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법 1~2단계, 언어감각 S1~S5는 무료') : tr('커리큘럼·회화 1단계, 글자·발음·단어, 문법, 언어감각 S1~S5는 무료'), muted: true),
+                  _row(Icons.check_circle_outline, _paidGrammar ? tr('커리큘럼 1단계, 회화 1단계 절반과 2·3단계 다섯 편씩, 글자·발음·단어, 문법 1~2단계, 언어감각 S1~S5는 무료') : tr('커리큘럼 1단계, 회화 1단계 절반과 2·3단계 다섯 편씩, 글자·발음·단어, 문법, 언어감각 S1~S5는 무료'), muted: true),
                   ValueListenableBuilder<String>(
                     valueListenable: Purchase.productsState,
                     builder: (c, ps, _) => ps != 'fail'
@@ -111,13 +117,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                   ),
                   const SizedBox(height: 10),
-                  Text(tr('미얀마어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.tintaLight)),
-                  const SizedBox(height: 6),
-                  for (final p in Purchase.plans.where((x) => !x.bundle)) _planTile(p, busy),
-                  const SizedBox(height: 8),
-                  Text(tr('종합 패키지 — Talkverse 모든 언어 앱'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.tintaLight)),
-                  const SizedBox(height: 6),
-                  for (final p in Purchase.plans.where((x) => x.bundle)) _planTile(p, busy),
+                  if (langPlans.isNotEmpty) ...[
+                    Text(tr('미얀마어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.tintaLight)),
+                    const SizedBox(height: 6),
+                    for (final p in langPlans) _planTile(p, busy),
+                  ],
+                  if (bundlePlans.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(tr('종합 패키지 — Talkverse 모든 언어 앱'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.tintaLight)),
+                    const SizedBox(height: 6),
+                    for (final p in bundlePlans) _planTile(p, busy),
+                  ],
                   const SizedBox(height: 10),
                   if (st == 'error') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('결제를 마치지 못했습니다. 다시 시도해 주세요.'), style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700))),
                   if (st == 'nothing') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('복원할 구매가 없습니다.'), style: const TextStyle(color: AppColors.gualdaDeep, fontWeight: FontWeight.w700))),
@@ -133,7 +143,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       style: const TextStyle(fontSize: 12, color: AppColors.tinta, height: 1.45, fontWeight: FontWeight.w600),
                     ),
                   ),
-                  FilledButton(
+                  if (anyPlan) FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: AppColors.rojo, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(54), textStyle: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900)),
                     onPressed: busy || sel == null || selPrice == null ? null : () => Purchase.buy(sel.id),
                     child: busy
@@ -147,7 +157,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 8),
                   Text(
                     isIOS
-                        ? tr('구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소')
+                        ? tr('구독 해지: 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소')
                         : tr('구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → Talkverse → 해지'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11.5, color: AppColors.tintaLight, height: 1.4),
@@ -172,6 +182,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const LegalLinks(),
                 ]),
               ),
+              // 오른쪽 위 닫기 — 스크롤과 상관없이 항상 보인다(외부 리뷰 12-13)
+              Positioned(
+                top: 0,
+                right: 4,
+                child: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close, color: AppColors.tinta), onPressed: () => Navigator.maybePop(c)),
+              ),
+              ]),
             );
           },
         );

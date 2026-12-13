@@ -81,6 +81,9 @@ for g, it in itertools.groupby(S, key=lambda s: s['group']):
             if key == 'ne_proh': ex = [s['id'] for s in part if any(t == 'မ' for t, _ in s['toks']) and any(t == 'နဲ့' for t, _ in s['toks'])]
             if ex: seen_p.add(key); gram.append({'key': key, 'ex': ex[:2]})
         units.append({'n': len(units) + 1, 'title': g + (f' {j + 1}' if k > 1 else ''), 'group': g, 'ids': [s['id'] for s in part], 'words': [w for w in words if w['ko']], 'grammar': gram})
+# 동네 지도 장소(ko map_places.json 의 id — 핀 자리는 모든 나라 지도가 같다, 12-13 L0_MAP_GUIDE). 묶음 제목 → 장소
+PLACE = {'대답·맞장구 1': 'cafe', '대답·맞장구 2': 'cafe', '알다·모르다 1': 'school', '알다·모르다 2': 'school', '되다·안 되다': 'office', '있다·없다 1': 'home', '있다·없다 2': 'home', '가다·오다 1': 'bus', '가다·오다 2': 'subway', '가다·오다 3': 'bus', '묻기 1': 'school', '묻기 2': 'office', '묻기 3': 'hospital', '하다·끝나다 1': 'office', '하다·끝나다 2': 'office', '부탁 1': 'store', '부탁 2': 'hospital', '인사': 'home', '고마움·미안함': 'park', '좋다·싫다·느낌 1': 'park', '좋다·싫다·느낌 2': 'cafe', '가게·식당 1': 'store', '가게·식당 2': 'restaurant'}
+for u in units: u['place'] = PLACE.get(u['title'], '')
 assert sum(len(u['ids']) for u in units) == len(S)
 print('묶음', len(units), [len(u['ids']) for u in units], '새 단어', sum(len(u['words']) for u in units), '문법', len(seen_p), '/', len(POINTS), '안 쓰인 문법', [p[0] for p in POINTS if p[0] not in seen_p])
 json.dump({'_meta': 'L0 자주 쓰는 문장 — tools/build_l0.py 가 만든다(손으로 고치지 말 것). n = 서버 녹음(편 l0)의 턴 번호. units = 12문장 이하 묶음(새 단어·문법 한 장), perDay 는 옛 빌드용.', 'perDay': 20,

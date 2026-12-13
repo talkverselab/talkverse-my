@@ -166,7 +166,7 @@ class _CardText extends StatelessWidget {
                 LemmaSentence(
                   text: LearnerPrefs.fill(t.tl),
                   lemmas: t.lemmas,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.beni, height: 1.3),
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.beni, height: 1.6), // 미얀마 글자 줄 높이(외부 리뷰 12-13)
                   onLongPress: () => GlyphSheet.show(context, d, t),
                 ),
                 if (t.gloss.isNotEmpty) ...[const SizedBox(height: 6), Text(t.gloss, style: const TextStyle(fontSize: 13, color: AppColors.ai, fontWeight: FontWeight.w600))],

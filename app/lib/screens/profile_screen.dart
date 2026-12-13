@@ -20,8 +20,20 @@ import '../data/entitlement.dart';
 import '../data/purchase.dart';
 import '../services/achievement_service.dart';
 import '../services/learner_prefs.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// 프로필 — 계정 · 성과 · 기록 · 학습자 프로필 · 설정 · 정보(2026-11-07, 일본어앱 메뉴 정리).
+/// 앱 버전 글자(「0.1.0 (36)」) — 앱을 켤 때 한 번 읽어 둔다(embed.dart).
+class AppVersion {
+  static String text = '';
+  static Future<void> load() async {
+    try {
+      final i = await PackageInfo.fromPlatform();
+      text = '${i.version} (${i.buildNumber})';
+    } catch (_) {}
+  }
+}
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -149,7 +161,7 @@ class ProfileScreen extends StatelessWidget {
             _SettingItem(icon: Icons.menu_book_outlined, title: tr('앱 소개'), subtitle: tr('절벽구간 — 이 앱이 단어를 나누는 기준'), onTap: () => openPane(context, (_) => const AboutScreen())),
             _SettingItem(icon: Icons.description_outlined, title: tr('이용약관'), subtitle: 'talkverse.uk/terms', onTap: () => Legal.open(Legal.terms)),
             _SettingItem(icon: Icons.privacy_tip_outlined, title: tr('개인정보처리방침'), subtitle: 'talkverse.uk/talkverse/my/privacy', onTap: () => Legal.open(Legal.privacy)),
-            _SettingItem(icon: Icons.info_outline, title: tr('앱 버전'), subtitle: '0.1.0 · alpha'),
+            _SettingItem(icon: Icons.info_outline, title: tr('앱 버전'), subtitle: AppVersion.text), // 실제 버전(외부 리뷰 12-13 — 「0.1.0 · alpha」 고정 글자였음)
             _SettingItem(icon: Icons.copyright, title: tr('저작권'), subtitle: tr('미얀마어유니버스 · 2026')),
           ]),
           const SizedBox(height: 20),
@@ -298,7 +310,8 @@ class _AccountSection extends StatelessWidget {
         title: Text(t2('계정을 삭제할까요?', 'Delete your account?')),
         content: Text(t2(
             'Talkverse 계정과 이름·이메일·로그인 정보가 지워지고 모든 기기에서 로그아웃됩니다. 이 기기의 학습 기록은 그대로 남습니다. 되돌릴 수 없습니다.',
-            'Your Talkverse account, name, email and sign-in methods will be erased and you will be signed out on every device. Study progress on this device stays. This cannot be undone.')),
+            'Your Talkverse account, name, email and sign-in methods will be erased and you will be signed out on every device. Study progress on this device stays. This cannot be undone.') +
+            '\n\n${tr('구독은 계정을 지워도 해지되지 않아요. App Store 나 Google Play 에서 따로 해지해 주세요.')}'), // 외부 리뷰 12-13
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t2('취소', 'Cancel'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t2('삭제', 'Delete'), style: const TextStyle(color: Colors.redAccent))),

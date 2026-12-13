@@ -3,6 +3,7 @@ import 'ui_lang_select_screen.dart';
 import '../widgets/achievement_panel.dart';
 import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
+import '../services/achievements.dart';
 
 import '../core/pane.dart';
 import '../core/platform.dart';
@@ -307,7 +308,14 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const StreakChip(days: 1),
+                    // 실제 연속 공부 일수 — 0 이면 칩을 숨긴다(외부 리뷰 12-13, 늘 1 이던 것)
+                    ValueListenableBuilder<int>(
+                      valueListenable: Achieve.tick,
+                      builder: (_, _, _) => FutureBuilder<int>(
+                        future: Achieve.streak(),
+                        builder: (_, s) => (s.data ?? 0) > 0 ? StreakChip(days: s.data!) : const SizedBox.shrink(),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Container(
                       width: 36,

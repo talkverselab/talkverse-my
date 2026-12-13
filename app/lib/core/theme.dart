@@ -101,7 +101,8 @@ class AppTheme {
         outlineVariant: AppColors.gualda,
       ),
       scaffoldBackgroundColor: AppColors.cal,
-      fontFamily: 'Pretendard',
+      // 한글·라틴은 기기 기본 글꼴, 미얀마 글자는 묶어 넣은 Noto Sans Myanmar(외부 리뷰 12-13 — 넣지 않은 Pretendard 를 가리키던 것)
+      fontFamilyFallback: const ['NotoSansMyanmar'],
     );
 
     return base.copyWith(
@@ -194,7 +195,8 @@ class AppTheme {
         seedColor: AppColors.rojo,
         brightness: Brightness.dark,
       ),
-      fontFamily: 'Pretendard',
+      // 한글·라틴은 기기 기본 글꼴, 미얀마 글자는 묶어 넣은 Noto Sans Myanmar(외부 리뷰 12-13 — 넣지 않은 Pretendard 를 가리키던 것)
+      fontFamilyFallback: const ['NotoSansMyanmar'],
     );
   }
 }

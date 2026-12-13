@@ -28,6 +28,7 @@ dependencies:
   crypto: ^3.0.8
   in_app_purchase: ^3.3.1
   in_app_purchase_storekit: ^0.4.16
+  in_app_purchase_android: ^0.5.5
   url_launcher: ^6.3.3 # 약관·개인정보처리방침 링크(이미 lock 에 있던 전이 의존성을 직접 의존으로)
 
   # Util
@@ -59,6 +60,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  fonts:
+    # 미얀마 글꼴 — Noto Sans Myanmar(가변, OFL assets/fonts/OFL_notosansmyanmar.txt). 기기마다 글자 모양이 달라 묶어 넣는다(외부 리뷰 12-13)
+    - family: NotoSansMyanmar
+      fonts:
+        - asset: assets/fonts/NotoSansMyanmar.ttf
+
   assets:
     - assets/data/audio_manifest.json
     - assets/data/version.json
@@ -66,6 +73,7 @@ flutter:
     - assets/curriculum_my.json
     - assets/data/tone_drill.json
     - assets/data/l0_sentences.json
+    - assets/images/map/l0_town.jpg   # L0 동네 지도(서버 art/map/my, 12-13 L0_MAP_GUIDE)
     - assets/data/words_my.json
     - assets/data/i18n/
     # 회화 편 파일 — 주제 폴더마다 적어야 번들에 들어간다(Flutter 는 하위 폴더를 재귀로 넣지 않음). 옛 dialogues/L1.json 은 폐기(2026-11-07).

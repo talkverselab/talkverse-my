@@ -283,7 +283,7 @@ class _Script extends StatelessWidget {
                         LemmaSentence(
                           text: LearnerPrefs.fill(t.tl),
                           lemmas: t.lemmas,
-                          style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35),
+                          style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.6), // 미얀마 글자는 위아래 기호가 커서 1.6(외부 리뷰 12-13)
                           onLongPress: () => onGlyphs(t),
                           onWord: onWord,
                         ),
@@ -380,7 +380,7 @@ class _Caption extends StatelessWidget {
               LemmaSentence(
                 text: LearnerPrefs.fill(turn.tl),
                 lemmas: turn.lemmas,
-                style: TextStyle(fontSize: wide ? 20 : 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35),
+                style: TextStyle(fontSize: wide ? 20 : 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.6),
                 onLongPress: onGlyphs,
                 onWord: onWord,
               ),

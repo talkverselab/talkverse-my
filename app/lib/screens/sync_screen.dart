@@ -21,13 +21,19 @@ class SyncScreen extends StatefulWidget {
 
 class _SyncScreenState extends State<SyncScreen> {
   bool _left = false;
+  bool _started = false; // 묻고 나서 받는다 — 크기를 보이고 「지금 받기 / 나중에」(외부 리뷰 12-13)
 
-  @override
-  void initState() {
-    super.initState();
+  void _start() {
+    setState(() => _started = true);
     ContentSync.instance.download().then((_) {
       if (mounted && !_left && !SyncScreen.hold) _go();
     });
+  }
+
+  /// 「나중에」 = 받기를 정말 멈추고 앱을 연다(다음 실행 때 다시 묻는다).
+  void _later() {
+    ContentSync.instance.cancel();
+    _go();
   }
 
   void _go() {
@@ -56,22 +62,30 @@ class _SyncScreenState extends State<SyncScreen> {
                 builder: (context, p, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Center(child: GradText(tr('미얀마어유니버스'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
                   const SizedBox(height: 28),
-                  Text(tr('그림을 내려받는 중'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                  Text(_started ? tr('그림을 내려받는 중') : tr('그림 내려받기'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
                   const SizedBox(height: 8),
                   Text(tr('처음 한 번만 그림을 내려받습니다. 다음부터는 바로 열립니다.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.sumiLight, height: 1.5)),
                   const SizedBox(height: 22),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(value: p.total == 0 ? null : p.ratio, minHeight: 10, backgroundColor: AppColors.washiDeep, color: AppColors.beni),
+                    child: LinearProgressIndicator(value: !_started ? 0 : p.total == 0 ? null : p.ratio, minHeight: 10, backgroundColor: AppColors.washiDeep, color: AppColors.beni),
                   ),
                   const SizedBox(height: 10),
-                  if (p.total > 0)
-                    Text('${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  if (p.total > 0 || !_started)
+                    Text(_started ? '${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}' : trf('그림 {0}장 · 약 {1}MB', [n, mb]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 28),
+                  if (!_started) ...[
+                    FilledButton(
+                      onPressed: _start,
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.beni, foregroundColor: Colors.white, shape: const StadiumBorder()),
+                      child: Text(tr('지금 받기'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   OutlinedButton(
-                    onPressed: _go,
+                    onPressed: _later,
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.sumi, side: const BorderSide(color: AppColors.line), shape: const StadiumBorder()),
-                    child: Text(tr('나중에 — 앱 먼저 열기(뒤에서 계속 받음)'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(tr('나중에'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ]),
               ),

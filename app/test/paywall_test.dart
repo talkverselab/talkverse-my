@@ -2,6 +2,7 @@
 // 아이패드(1024×1366)·폰(390×844)에서 넘치지 않는지.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'package:burmese_universe/core/theme.dart';
 import 'package:burmese_universe/data/entitlement.dart';
@@ -40,6 +41,10 @@ void main() {
 
   for (final size in sizes) {
     testWidgets('이용권 시트 ${size.width.toInt()}×${size.height.toInt()}', (t) async {
+      // 스토어 가격을 받은 상품만 보인다(외부 리뷰 12-13) — 시험용 스토어 가격 「P<id>」
+      Purchase.products.value = {
+        for (final p in Entitlement.plans) p.id: ProductDetails(id: p.id, title: p.id, description: '', price: 'P${p.id}', rawPrice: 1, currencyCode: 'KRW'),
+      };
       t.view.physicalSize = size;
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -60,9 +65,12 @@ void main() {
       final buy = find.ancestor(of: find.text('이용권을 골라 주세요'), matching: find.byType(FilledButton));
       expect(t.widget<FilledButton>(buy).onPressed, isNull);
 
-      // 가격은 스토어 값만(PAYWALL_SPEC §3) — 테스트엔 스토어가 없어 「—」, 코드의 원화·할인 표시 없음
+      // 가격은 스토어 값만(PAYWALL_SPEC §3) — 코드의 원화·할인 표시 없음
       expect(find.textContaining('₩'), findsNothing);
-      expect(find.text('—'), findsNWidgets(6));
+      for (final p in Entitlement.plans) {
+        expect(find.text('P${p.id}'), findsOneWidget);
+      }
+      expect(find.byTooltip('닫기'), findsOneWidget); // 오른쪽 위 닫기(외부 리뷰 12-13)
       // 혜택 = 유료 목록
       expect(find.text('토크버스 커리큘럼 2단계 이상'), findsOneWidget);
       // 갱신·해지 안내
@@ -87,9 +95,25 @@ void main() {
       await t.tap(find.byKey(const ValueKey('plan_lang_my_3m')));
       await t.pump();
       expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
-      expect(find.textContaining('3개월 · — · 기간이 끝나면 같은 가격으로 자동 갱신됩니다'), findsOneWidget);
-      expect(find.text('스토어에 연결하는 중…'), findsOneWidget); // 테스트엔 스토어 없음 → 구매 버튼 꺼짐
+      expect(find.textContaining('3개월 · Plang_my_3m · 기간이 끝나면 같은 가격으로 자동 갱신됩니다'), findsOneWidget);
+      expect(find.text('구매 · Plang_my_3m'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('스토어 가격이 없으면 상품·묶음 제목·구매 단추를 그리지 않는다', (t) async {
+    await t.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      home: Scaffold(body: Builder(builder: (c) => Center(child: TextButton(onPressed: () => PaywallScreen.show(c), child: const Text('open'))))),
+    ));
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    for (final p in Entitlement.plans) {
+      expect(find.byKey(ValueKey('plan_${p.id}')), findsNothing);
+    }
+    expect(find.text('종합 패키지 — Talkverse 모든 언어 앱'), findsNothing);
+    expect(find.text('이용권을 골라 주세요'), findsNothing);
+    expect(find.text('이전 구매 복원'), findsOneWidget);
+    expect(find.byTooltip('닫기'), findsOneWidget);
+  });
 }

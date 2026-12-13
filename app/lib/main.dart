@@ -8,7 +8,11 @@ export 'embed.dart' show appDb, BurmeseUniverseApp;
 /// 단독 앱(미얀마어유니버스). 초기화와 화면은 embed.dart — 통합 앱 Talkverse 도 같은 두 함수를 쓴다(2026-11-09).
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await embedInit();
+  try {
+    await embedInit();
+  } catch (e) {
+    debugPrint('embedInit 실패: $e'); // 준비 중 오류가 나도 앱은 뜬다(외부 리뷰 12-13)
+  }
   await _setOrientations(); // 폰은 세로 고정, 태블릿·폴드 펼침(짧은 변 600 이상)은 회전 허용
   runApp(embedApp(onOrientation: _setOrientations));
 }

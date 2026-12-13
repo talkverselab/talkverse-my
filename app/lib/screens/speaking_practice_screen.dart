@@ -264,6 +264,13 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
       });
       return;
     }
+    if (!SpeechService.instance.hasLanguage) {
+      setState(() {
+        _phase = _Phase.error;
+        _error = tr('이 기기에서는 미얀마어 음성 인식을 쓸 수 없어요. 소리 내어 따라 말해 보세요.');
+      });
+      return;
+    }
     _startTurn();
   }
 

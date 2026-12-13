@@ -25,7 +25,8 @@ class _UsageRateTileState extends State<UsageRateTile> {
           return ListTile(
             leading: const Icon(Icons.menu_book_outlined, color: AppColors.muted),
             title: Text(t2('유료 화면 열람 ${v.viewed}/${v.total} ($pct%)', 'Paid screens viewed ${v.viewed}/${v.total} ($pct%)')),
-            subtitle: Text(t2('${Usage.refundLine(v.cut)} · 환불 규정', 'No refund after viewing ${v.cut}% or more of paid screens · Refund policy'), style: const TextStyle(fontSize: 12)),
+            // 「N% 열람하면 환불 안 됨」을 앱이 못 박지 않는다 — 앱 안 결제 환불은 스토어가 정한다(외부 리뷰 12-13)
+            subtitle: Text('${tr('환불은 구입한 스토어(App Store · Google Play)의 정책에 따릅니다.')} · ${tr('환불 규정')}', style: const TextStyle(fontSize: 12)),
             trailing: const Icon(Icons.open_in_new, size: 18, color: AppColors.muted),
             onTap: () => Legal.open(Usage.refundUrl),
           );

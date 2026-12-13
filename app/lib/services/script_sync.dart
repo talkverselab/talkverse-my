@@ -32,7 +32,7 @@ class ScriptSync {
 
   static const root = 'https://auth.talkverse.uk/art/script/my';
   static const _kBaseline = 'assets/data/script_rev.json';
-  static const startupWait = Duration(seconds: 15);
+  static const startupWait = Duration(seconds: 6); // 외부 리뷰 12-13: 15초 → 6초(넘으면 묶인 원고로 열고 뒤에서 받음)
 
   Directory? _testDir;
   Map<String, dynamic>? _testBaseline;
@@ -135,23 +135,35 @@ class ScriptSync {
         final text = await (_fetch ?? _get)('$root/${e.key}?v=${e.value}');
         if (text == null || !sha1.convert(utf8.encode(text)).toString().startsWith(e.value)) return false;
         json.decode(text);
-        final f = File('${_dir!.path}/files/${e.key}');
+        // 다 받을 때까지는 staging 에만 둔다 — 도중에 끊겨도 쓰던 파일·목록이 섞이지 않게(외부 리뷰 12-13)
+        final f = File('${_dir!.path}/staging/${e.key}');
         await f.parent.create(recursive: true);
-        final tmp = File('${f.path}.tmp');
-        await tmp.writeAsString(text, flush: true);
-        await tmp.rename(f.path);
+        await f.writeAsString(text, flush: true);
         return true;
       }
 
+      final staging = Directory('${_dir!.path}/staging');
+      if (await staging.exists()) await staging.delete(recursive: true);
+
       for (var i = 0; i < need.length; i += 8) {
         final part = need.sublist(i, i + 8 > need.length ? need.length : i + 8);
-        if ((await Future.wait(part.map(one))).contains(false)) return false;
-        for (final e in part) {
-          over[e.key] = e.value;
+        if ((await Future.wait(part.map(one))).contains(false)) {
+          if (await staging.exists()) await staging.delete(recursive: true);
+          return false;
         }
       }
+      // 전부 받았다 — 한꺼번에 옮기고 목록을 쓴다
+      for (final e in need) {
+        final dst = File('${_dir!.path}/files/${e.key}');
+        await dst.parent.create(recursive: true);
+        await File('${_dir!.path}/staging/${e.key}').rename(dst.path);
+        over[e.key] = e.value;
+      }
+      if (await staging.exists()) await staging.delete(recursive: true);
       final removed = {for (final p in _base.keys) if (!files.containsKey(p)) p};
-      await File('${_dir!.path}/state.json').writeAsString(json.encode({'rev': r, 'files': over, 'removed': removed.toList()}), flush: true);
+      final st = File('${_dir!.path}/state.json.tmp');
+      await st.writeAsString(json.encode({'rev': r, 'files': over, 'removed': removed.toList()}), flush: true);
+      await st.rename('${_dir!.path}/state.json');
       for (final p in _over.keys.where((p) => !over.containsKey(p))) {
         try {
           await File('${_dir!.path}/files/$p').delete();

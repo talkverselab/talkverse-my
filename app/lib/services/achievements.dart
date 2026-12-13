@@ -65,6 +65,15 @@ class Achieve {
     return n;
   }
 
+  /// 지금 연속 공부 일수(홈 불꽃 칩).
+  static Future<int> streak() async {
+    try {
+      return streakOf({...?(await Prefs.getInstance()).getStringList(_kDays)}, DateTime.now());
+    } catch (_) {
+      return 0;
+    }
+  }
+
   static Future<T> _safe<T>(Future<T> Function() f, T fallback) async {
     try {
       return await f();

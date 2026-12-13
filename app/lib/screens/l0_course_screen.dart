@@ -9,6 +9,7 @@ import '../core/pane.dart';
 import '../core/platform.dart';
 import '../core/prefs.dart';
 import '../core/theme.dart';
+import '../widgets/l0_map.dart';
 import '../services/dialogue_audio.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
@@ -45,7 +46,8 @@ class L0Unit {
   final List<L0Item> items;
   final List<L0Word> words;
   final List<L0Point> grammar;
-  const L0Unit(this.n, this.title, this.items, this.words, this.grammar);
+  final String place; // 동네 지도 장소 id(L0Place) — 없으면 지도에 안 나온다
+  const L0Unit(this.n, this.title, this.items, this.words, this.grammar, [this.place = '']);
 }
 
 typedef L0Set = ({List<L0Item> items, int perDay, List<L0Unit> units});
@@ -80,6 +82,7 @@ class L0Data {
               if (pts[g['key']] is Map)
                 L0Point(pts[g['key']]['form'] as String, pts[g['key']]['title'] as String, pts[g['key']]['note'] as String, [for (final id in ((g['ex'] as List?) ?? const [])) if (by[id] != null) by[id]!]),
           ],
+          (u['place'] as String?) ?? '',
         ),
     ];
     units = [for (final u in units) if (u.items.isNotEmpty) u];
@@ -184,7 +187,18 @@ class _L0CourseScreenState extends State<L0CourseScreen> {
                   style: const TextStyle(fontSize: 13, color: AppColors.sumiLight, height: 1.5)),
               const SizedBox(height: 12),
               _meter(d),
-              const SizedBox(height: 14),
+              if (d.units.any((u) => u.place.isNotEmpty)) ...[
+                const SizedBox(height: 14),
+                _map(d),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text(tr('장소를 누르면 그곳의 상황이 펼쳐져요'), style: const TextStyle(fontSize: 12, color: AppColors.sumiLight)),
+                ),
+              ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+                child: Text(tr('상황 목록 · 위에서부터 차례로'), style: const TextStyle(color: AppColors.sumiLight, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              ),
               for (final u in d.units) _unitTile(d, u),
             ]),
     );
@@ -206,7 +220,41 @@ class _L0CourseScreenState extends State<L0CourseScreen> {
     );
   }
 
-  Widget _unitTile(L0Set d, L0Unit u) {
+  /// 동네 지도 — 핀 = 그곳의 상황 묶음들(12-13 L0_MAP_GUIDE, 본보기 ko). 핀을 누르면 그 장소 묶음 목록.
+  Widget _map(L0Set d) {
+    final at = <String, List<L0Unit>>{};
+    for (final u in d.units) {
+      if (u.place.isNotEmpty) (at[u.place] ??= []).add(u);
+    }
+    final places = [for (final p in L0Place.all) if (at.containsKey(p.id)) p];
+    return L0PlaceMap(
+      key: const ValueKey('l0-map'),
+      places: places,
+      total: {for (final p in places) p.id: at[p.id]!.length},
+      done: {for (final p in places) p.id: at[p.id]!.where((u) => _done.contains(u.n)).length},
+      onTap: (p) => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        backgroundColor: AppColors.cal,
+        builder: (sheet) => SafeArea(
+          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(children: [
+                Text(p.emoji, style: const TextStyle(fontSize: 26)),
+                const SizedBox(width: 10),
+                Expanded(child: Text(p.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.sumi))),
+              ]),
+            ),
+            for (final u in at[p.id]!)
+              _unitTile(d, u, before: () => Navigator.pop(sheet)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _unitTile(L0Set d, L0Unit u, {VoidCallback? before}) {
     final done = _done.contains(u.n);
     final prev = L0Data.before(d, u);
     return Card(
@@ -218,6 +266,7 @@ class _L0CourseScreenState extends State<L0CourseScreen> {
         subtitle: Text(prev.isEmpty ? u.items.first.ko : trf('앞 {0}문장 복습 → 새 문장', [prev.length]), maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: const Icon(Icons.chevron_right),
         onTap: () async {
+          before?.call();
           Usage.l0Day(u.n);
           if (prev.isNotEmpty) {
             await openPane(context, (_) => L0ReviewScreen(items: prev, title: trf('{0}묶음 복습', [u.n])));
@@ -496,7 +545,10 @@ class _L0SpeakScreenState extends State<L0SpeakScreen> {
       },
     );
     if (!mounted) return;
-    if (!ok) return setState(() => _noStt = true);
+    if (!ok || !SpeechService.instance.hasLanguage) {
+      if (ok) await SpeechService.instance.stop();
+      return setState(() => _noStt = true);
+    }
     setState(() => _listening = true);
   }
 

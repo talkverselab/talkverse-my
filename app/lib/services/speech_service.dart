@@ -29,6 +29,10 @@ class SpeechService {
   String? get lastError => _lastError;
   String get localeId => _localeId;
 
+  /// 기기 음성 인식에 미얀마어가 있는지 — 없으면 다른 언어로 알아들어 늘 틀리므로 화면이 안내한다(외부 리뷰 12-13).
+  bool get hasLanguage => _hasLanguage;
+  bool _hasLanguage = false;
+
   /// 1회 초기화 (마이크 권한 요청 포함). 실패 시 false.
   Future<bool> init() async {
     if (_available != null) return _available!;
@@ -58,12 +62,16 @@ class SpeechService {
       for (final p in prefer) {
         if (locales.any((l) => l.localeId == p)) {
           _localeId = p;
+          _hasLanguage = true;
           return;
         }
       }
       final any =
           locales.where((l) => l.localeId.toLowerCase().startsWith(lang));
-      if (any.isNotEmpty) _localeId = any.first.localeId;
+      if (any.isNotEmpty) {
+        _localeId = any.first.localeId;
+        _hasLanguage = true;
+      }
     } catch (_) {
       // 목록 실패 → 기본값 유지
     }

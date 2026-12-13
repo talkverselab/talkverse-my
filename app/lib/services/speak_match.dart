@@ -3,6 +3,7 @@
 /// - 소문자화 · 문장부호 제거 · 라틴 문자 악센트 제거(é→e, ß→ss, ı→i …)
 /// - 단어 단위 LCS 비율 ≥ [threshold] 이면 통과. 3단어 이하 문장은 전부 맞아야 통과.
 /// - 라틴 문자가 아닌 언어(힌디어·페르시아어)는 악센트 제거 없이 단어로 견준다.
+/// - 미얀마 글자 문장은 띄어쓰기가 거의 없고 인식기가 띄우는 자리도 제멋대로라, 공백·문장부호를 빼고 글자 단위로 견준다(외부 리뷰 12-13).
 class SpeakMatch {
   SpeakMatch._();
 
@@ -33,19 +34,27 @@ class SpeakMatch {
     return t.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
   }
 
-  /// 0~1. 목표 단어 중 순서대로 맞힌 비율.
+  static final _myanmar = RegExp(r'[\u1000-\u109F]');
+
+  /// 미얀마 글자 문장이면 글자(코드포인트) 목록, 아니면 단어 목록.
+  static List<String> units(String s) {
+    if (!_myanmar.hasMatch(s)) return words(s);
+    return words(s).join().runes.map(String.fromCharCode).toList();
+  }
+
+  /// 0~1. 목표 단위(단어·미얀마 글자) 중 순서대로 맞힌 비율.
   static double score(String target, String heard) {
-    final a = words(target);
-    final b = words(heard);
+    final a = units(target);
+    final b = units(heard);
     if (a.isEmpty) return 0;
     if (b.isEmpty) return 0;
     return _lcs(a, b) / a.length;
   }
 
   static bool pass(String target, String heard) {
-    final a = words(target);
+    final a = units(target);
     final s = score(target, heard);
-    if (a.length <= 3) return s >= 0.999;
+    if (a.length <= (_myanmar.hasMatch(target) ? 4 : 3)) return s >= 0.999;
     return s >= threshold;
   }
 

@@ -80,7 +80,7 @@ class _LetterSoundSheetState extends State<LetterSoundSheet> {
                   child: FittedBox(
                     child: Padding(
                       padding: const EdgeInsets.all(8),
-                      child: Text(l.glyph, style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w700, color: AppColors.washi, height: 1.3)),
+                      child: Text(l.glyph, style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w700, color: AppColors.washi, height: 1.6)),
                     ),
                   ),
                 ),
