@@ -2,6 +2,7 @@
 - **지시**: `READY/TV_ESSENTIAL_ROLLOUT_20261214.md`(uk, 사용자). 앱이 편 파일(서버 원고)의 `series` 를 읽어 회화 화면 맨 위 줄 「⭐ 토크버스 필수 회화」에 「★ 필수 N」 뱃지 카드로(`Dialogue.series`·`essential`, `DialogueService.essentials`·`topicList` — 주제 줄에서는 뺌, 편 id 는 코드에 없음). 뱃지 두 문구는 vi b8ba227d 번역 그대로(vi 화면 언어는 vi 묶음에 없어 기존 값).
 - **빌드 38** https://apps.talkverse.uk/JoLGd/1466 (PC `-b38`) · 서버 원고 **rev 28**(5편 + 화면 문구). 확인 컷 `~/talkverse/READY/shots/my/tv_essential/tv_essential_row.png`(`integration_test/tv_essential_shot_test.dart` + `tools/tv_shot.sh`). series 를 빼면 내려가는 것은 `test/essential_series_test.dart` 로 확인(서버에서 직접 빼 보지는 않음).
 - **원고**: 지금 5편(tv_01 숫자·02 시간·03 요일·04 돈·05 큰 숫자, R1·free, `data/newdlg/TV/` → `tools/tv_essential_my.py` → `add_lemmas.py`)은 **Opus 초안**. 사용자 지시(12-14 11:00)로 Fable 하위 에이전트가 다시 써야 하는데 **Fable 한도(12-19 13:00 재설정)로 실패** → uk 에 알림, Opus 로 대신 쓰지 않음. 다시 쓰면 서버 원고만 올림(빌드 불필요).
+- **uk 답(12-14 12:00 NOTICES)**: Opus 판 5편은 서버에 그대로(숨기지 않음). **12-19 13:00 뒤** 같은 Fable 에이전트를 이어 돌려(SendMessage, 새 에이전트 아님) 다시 쓰고 → `tv_essential_my.py`·`add_lemmas.py`·시험 → `script_publish.py --publish` 만(빌드 없음) → uk 에 「my 필수 회화 Fable 재작성 끝」. 그림 요청서는 Fable 판이 나온 뒤에만.
 - **검수 못 함**: 제미나이(M4 9245)가 로그아웃(쿠키 복사 금지). 프롬프트 `data/newdlg/TV/gemini_prompt_20261214.md` — 다음엔 Opus 하위 에이전트로(사용자 12-14).
 - **그림 요청서 안 씀**(검수 끝난 편만). **번역 남음**: 20개 언어 정지(사용자 12-14) — 정지 전 en·ja·zh-Hant 만 초안 문구로 옮겨 둠(`content_tr/<코드>/c98.json`, 원고를 다시 쓰면 버릴 것).
 
