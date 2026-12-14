@@ -122,6 +122,10 @@ class Dialogue {
   final String status; // draft → 검수 뒤 바뀜
   final String gender; // 학습자판: '' = 남녀 공용(옛 편) · 'm' = 알렉스판 · 'f' = 스텔라판(새 회화, 사용자 12-02·12-03)
   final bool free; // 이용권 없이 열리는 편(편 파일 `free` — L1 절반 · L2·L3 여행 다섯 편씩, 사용자 12-03)
+  /// 묶음 이름(편 파일 `series`) — 값이 있는 편(「토크버스 필수 회화」)은 회화 목록 맨 위 줄에 「★ 필수」 뱃지와 함께.
+  /// 서버 원고에서 값을 넣고 빼면 빌드 없이 올라가고 내려간다(편 id 를 코드에 두지 않는다, 12-14 TV_ESSENTIAL_ROLLOUT).
+  final String series;
+  bool get essential => series.isNotEmpty;
   const Dialogue({
     required this.id,
     required this.region,
@@ -141,6 +145,7 @@ class Dialogue {
     this.status = 'draft',
     this.free = false,
     this.gender = '',
+    this.series = '',
   });
 
   /// 편 파일 하나. 턴이 없으면 null.
@@ -175,6 +180,7 @@ class Dialogue {
       status: m['status'] as String? ?? 'draft',
       free: m['free'] == true,
       gender: m['gender'] == 'f' ? 'f' : (m['gender'] == 'm' ? 'm' : ''),
+      series: m['series'] is String ? (m['series'] as String).trim() : '',
     );
   }
 
@@ -419,8 +425,18 @@ class DialogueService {
   List<Dialogue> list({String? region, String? island}) =>
       _all.where((d) => (region == null || d.region == region) && (island == null || d.island == island)).toList();
 
+  /// 「토크버스 필수 회화」 편 — 구간 순, 그 안에서 편 id 순.
+  List<Dialogue> get essentials => _all.where((d) => d.essential).toList()
+    ..sort((a, b) {
+      final r = regionOrder.indexOf(a.region).compareTo(regionOrder.indexOf(b.region));
+      return r != 0 ? r : a.id.compareTo(b.id);
+    });
+
+  /// 주제 줄의 편(필수 편은 맨 위 줄에만 — 주제 줄에서는 뺀다).
+  List<Dialogue> topicList(String region, String island) => list(region: region, island: island).where((d) => !d.essential).toList();
+
   List<String> islandsOf(String region) {
-    final has = _all.where((d) => d.region == region).map((d) => d.island).toSet();
+    final has = _all.where((d) => d.region == region && !d.essential).map((d) => d.island).toSet();
     return islands.where(has.contains).toList();
   }
 

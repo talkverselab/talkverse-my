@@ -58,6 +58,7 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
               children: [
                 const _TodayCut(),
                 const SizedBox(height: 10),
+                if (svc.essentials.isNotEmpty) const _EssentialRow(),
                 for (final lv in svc.regions)
                   if (svc.count(lv) > 0) ...[
                     _LevelHeader(lv: lv, count: svc.count(lv)),
@@ -65,7 +66,7 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
                       _IslandRow(
                         lv: lv,
                         island: isl,
-                        count: svc.list(region: lv, island: isl).length,
+                        count: svc.topicList(lv, isl).length,
                         onTap: () => openPane(context, (_) => DialogueListScreen(region: lv, island: isl)),
                       ),
                     const SizedBox(height: 10),
@@ -117,6 +118,80 @@ class _TodayCut extends StatelessWidget {
   }
 }
 
+/// 맨 위 줄 「⭐ 토크버스 필수 회화」 — 서버 원고 `series` 가 있는 편(본보기 ko 68c3d3e). 편마다 「★ 필수 N」 뱃지.
+class _EssentialRow extends StatelessWidget {
+  const _EssentialRow();
+  @override
+  Widget build(BuildContext context) {
+    final eps = DialogueService.instance.essentials;
+    return Padding(
+      key: const ValueKey('essential-row'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+          child: Row(children: [
+            Expanded(child: Text('⭐  ${tr('토크버스 필수 회화')}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppColors.sumi))),
+            Text(trf('{0}편', [eps.length]), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          ]),
+        ),
+        SizedBox(
+          height: 128,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: eps.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, i) => _EssentialCard(d: eps[i], no: i + 1),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _EssentialCard extends StatelessWidget {
+  final Dialogue d;
+  final int no;
+  const _EssentialCard({required this.d, required this.no});
+  @override
+  Widget build(BuildContext context) {
+    final open = Entitlement.dialogueOpen(d);
+    return SizedBox(
+      width: 170,
+      child: Material(
+        color: AppColors.washi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.line)),
+        child: InkWell(
+          key: ValueKey('essential-${d.id}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () async {
+            if (await Entitlement.gate(context, open) && context.mounted) openPane(context, (_) => DialogueScreen(dialogue: d));
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: const Color(0xFFC44536), borderRadius: BorderRadius.circular(10)),
+                  child: Text('★ ${tr('필수')} $no', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                ),
+                const Spacer(),
+                if (!open) const Icon(Icons.lock_outline, size: 16, color: AppColors.muted),
+                Text(d.emoji, style: const TextStyle(fontSize: 20)),
+              ]),
+              const SizedBox(height: 8),
+              Text(d.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+              const Spacer(),
+              Text('${DialogueService.levelName(d.region)} · ${trf('{0}줄', [d.turns.length])}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LevelHeader extends StatelessWidget {
   final String lv;
   final int count;
@@ -163,7 +238,7 @@ class DialogueListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = DialogueService.instance.list(region: region, island: island);
+    final list = DialogueService.instance.topicList(region, island);
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(

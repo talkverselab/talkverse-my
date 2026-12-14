@@ -1,0 +1,149 @@
+{
+ "region": "R1",
+ "free": true,
+ "kind": "short",
+ "flags": [],
+ "variant": "my_MM",
+ "status": "draft",
+ "written_by": "c",
+ "series": "토크버스 필수 회화",
+ "gender": "",
+ "id": "tv_03",
+ "island": "love",
+ "title": "요일 필수 회화 · 일주일 내내 바빠요",
+ "emoji": "📅",
+ "scene": "동네 찻집. 알렉스가 수수에게 언제 시간이 되는지 요일을 하나씩 묻는다.",
+ "speakers": {
+  "A": "အဲလက်စ်",
+  "B": "စုစု"
+ },
+ "register": "polite",
+ "twist": 13,
+ "twist_type": "reveal",
+ "purpose": [
+  "days"
+ ],
+ "domain": [
+  "love"
+ ],
+ "goal": "요일 일곱 개 · ~နေ့ · အားလား(시간 돼?)",
+ "expressions": [
+  "အားလား",
+  "ရော",
+  "ဒါဆို"
+ ],
+ "turns": [
+  {
+   "speaker": "A",
+   "my": "စုစု၊ ဒီ တနင်္ဂနွေ အားလား။",
+   "ko": "수수, 이번 일요일에 시간 있어요?",
+   "note": "တနင်္ဂနွေ = 일요일, အားလား = 시간 돼요?",
+   "emotion": "neutral",
+   "num": 1
+  },
+  {
+   "speaker": "B",
+   "my": "တနင်္ဂနွေ မအားဘူး။ အမေနဲ့ ဈေး သွားမယ်။",
+   "ko": "일요일은 안 돼요. 엄마랑 시장 가요.",
+   "note": null,
+   "emotion": "neutral",
+   "num": 2
+  },
+  {
+   "speaker": "A",
+   "my": "တနင်္လာ ရော။",
+   "ko": "월요일은요?",
+   "note": "တနင်္လာ = 월요일, ရော = ~은요?",
+   "emotion": "neutral",
+   "num": 3
+  },
+  {
+   "speaker": "B",
+   "my": "တနင်္လာ၊ အင်္ဂါ အလုပ် သွားရတယ်။",
+   "ko": "월요일, 화요일은 출근해야 해요.",
+   "note": "အင်္ဂါ = 화요일",
+   "emotion": "neutral",
+   "num": 4
+  },
+  {
+   "speaker": "A",
+   "my": "ဗုဒ္ဓဟူး ရော။",
+   "ko": "수요일은요?",
+   "note": "ဗုဒ္ဓဟူး = 수요일",
+   "emotion": "neutral",
+   "num": 5
+  },
+  {
+   "speaker": "B",
+   "my": "ဗုဒ္ဓဟူးမှာ အင်္ဂလိပ်စာ သင်တန်း ရှိတယ်။",
+   "ko": "수요일엔 영어 학원이 있어요.",
+   "note": null,
+   "emotion": "neutral",
+   "num": 6
+  },
+  {
+   "speaker": "A",
+   "my": "ကြာသပတေး၊ သောကြာ ရော။",
+   "ko": "목요일, 금요일은요?",
+   "note": "ကြာသပတေး = 목요일, သောကြာ = 금요일",
+   "emotion": "neutral",
+   "num": 7
+  },
+  {
+   "speaker": "B",
+   "my": "ကြာသပတေး ယောဂ၊ သောကြာ ညီမ မွေးနေ့။",
+   "ko": "목요일은 요가, 금요일은 여동생 생일이에요.",
+   "note": null,
+   "emotion": "neutral",
+   "num": 8
+  },
+  {
+   "speaker": "A",
+   "my": "စနေ ရော။",
+   "ko": "토요일은요?",
+   "note": "စနေ = 토요일",
+   "emotion": "neutral",
+   "num": 9
+  },
+  {
+   "speaker": "B",
+   "my": "စနေ အိမ် ရှင်းမယ်။",
+   "ko": "토요일엔 집 청소해요.",
+   "note": null,
+   "emotion": "neutral",
+   "num": 10
+  },
+  {
+   "speaker": "A",
+   "my": "ဒါဆို တစ်ပတ်လုံး မအားဘူးပေါ့။",
+   "ko": "그럼 일주일 내내 시간이 없네요.",
+   "note": null,
+   "emotion": "sad",
+   "num": 11
+  },
+  {
+   "speaker": "B",
+   "my": "ဟုတ်တယ်။ ဒါပေမဲ့ ဒီနေ့က ရုံးပိတ်ရက်လေ။",
+   "ko": "맞아요. 그런데 오늘은 공휴일이잖아요.",
+   "note": null,
+   "emotion": "neutral",
+   "num": 12
+  },
+  {
+   "speaker": "A",
+   "my": "ဒါဆို…",
+   "ko": "그럼…",
+   "note": null,
+   "emotion": "neutral",
+   "num": 13
+  },
+  {
+   "speaker": "B",
+   "my": "ဒီနေ့ အားတယ်။ အခု သွားမလား။",
+   "ko": "오늘은 시간 있어요. 지금 갈래요?",
+   "note": "반전: 일주일 내내 바쁘다더니 바로 오늘이 비어 있었다.",
+   "emotion": "playful",
+   "num": 14
+  }
+ ]
+}
