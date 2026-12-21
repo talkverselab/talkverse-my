@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from rd_my import read
 
 SRC = ROOT.parent / 'data/newdlg/TV'
-for f in sorted(SRC.glob('tv_0*.json')):
+for f in sorted(SRC.glob('tv_0[1-5].json')):
     d = json.loads(f.read_text())
     for t in d['turns']:
         t['rd'] = read(t['my'])

@@ -1,4 +1,11 @@
-## ▶ 12-14 토크버스 필수 회화 5편 + 태그를 읽는 빌드 38(이 절이 가장 새것)
+## ▶ 12-21 필수 회화 Fable 재작성(tv_01~05, 서버 rev 29) + 새 5편(tv_06~10, 원고만) — 이 절이 가장 새것
+- **tv_01~05 Fable 재작성 끝**(e7c830b): 옛 Fable 에이전트는 세션이 새로 열려 못 불러 새 Fable 에이전트로 처음부터 다시 씀 → `tv_essential_my.py`·`add_lemmas.py`·시험 141 통과 → 서버 원고 **rev 29**(빌드 없음). 옛 번역 `content_tr/{en,ja,zh-Hant}/c98.json` 지움. uk 에 보고함. 제미나이 검수 못 함(로그아웃) · 그림 요청서 안 보냄 · 20개 언어 번역 남음.
+- **tv_06~10 새로 씀**(`READY/RELAY_tv_from_ko_20261221.md`, Fable 에이전트): 06 이름(성이 없음·요일 이름) · 07 호칭(친족 말로 부르기) · 08 나와 끝말(ကျွန်တော်/ကျွန်မ·ခင်ဗျာ/ရှင်) · 09 시제(နေတယ်·ခဲ့တယ်·မယ်) · 10 시제 2(ဖူး·ပြီ·မ…သေးဘူး). 편마다 `why`(고른 까닭). **원고만 커밋 — 서버 올림·태그 반영·빌드·번역·음성·그림 요청은 사용자가 말할 때까지 안 함.** `tv_essential_my.py` 는 tv_01~05 만 읽게 묶어 둠(06~10 을 올릴 때 이 줄을 풀 것).
+- **tv_01~05 고칠 곳**(다시 쓰지 않고 적어만 둠): `data/newdlg/TV/review_tv01_05_20261221.md` 8건(tv_04 `twist` 12↔메모 13 어긋남, 조연 이름표가 한국어 등).
+- **아티팩트** 「미얀마어 필수 회화」 10편 한 장: https://claude.ai/artifact/3KAn8taydKJSSDwaYvsCwq (만드는 스크립트 `app/tools/tv_artifact.py <out.html>`, 원고가 바뀌면 다시 만들어 같은 아티팩트에 올림).
+- 12-21 밤 사용자: 하위 에이전트는 전부 Fable(`model: "fable"`).
+
+## ▶ 12-14 토크버스 필수 회화 5편 + 태그를 읽는 빌드 38
 - **지시**: `READY/TV_ESSENTIAL_ROLLOUT_20261214.md`(uk, 사용자). 앱이 편 파일(서버 원고)의 `series` 를 읽어 회화 화면 맨 위 줄 「⭐ 토크버스 필수 회화」에 「★ 필수 N」 뱃지 카드로(`Dialogue.series`·`essential`, `DialogueService.essentials`·`topicList` — 주제 줄에서는 뺌, 편 id 는 코드에 없음). 뱃지 두 문구는 vi b8ba227d 번역 그대로(vi 화면 언어는 vi 묶음에 없어 기존 값).
 - **빌드 38** https://apps.talkverse.uk/JoLGd/1466 (PC `-b38`) · 서버 원고 **rev 28**(5편 + 화면 문구). 확인 컷 `~/talkverse/READY/shots/my/tv_essential/tv_essential_row.png`(`integration_test/tv_essential_shot_test.dart` + `tools/tv_shot.sh`). series 를 빼면 내려가는 것은 `test/essential_series_test.dart` 로 확인(서버에서 직접 빼 보지는 않음).
 - **원고**: 지금 5편(tv_01 숫자·02 시간·03 요일·04 돈·05 큰 숫자, R1·free, `data/newdlg/TV/` → `tools/tv_essential_my.py` → `add_lemmas.py`)은 **Opus 초안**. 사용자 지시(12-14 11:00)로 Fable 하위 에이전트가 다시 써야 하는데 **Fable 한도(12-19 13:00 재설정)로 실패** → uk 에 알림, Opus 로 대신 쓰지 않음. 다시 쓰면 서버 원고만 올림(빌드 불필요).
