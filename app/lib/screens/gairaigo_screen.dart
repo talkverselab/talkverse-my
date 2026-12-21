@@ -221,7 +221,7 @@ class _GairaigoScreenState extends State<GairaigoScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(flex: 4, child: Text(r[0], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi))),
-                  const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Text('→', style: TextStyle(color: AppColors.sumiLight))),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text(arrowFwd, style: const TextStyle(color: AppColors.sumiLight))),
                   Expanded(flex: 5, child: Text(r[1], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.beni))),
                 ]),
                 if (r.length > 2) ...[

@@ -288,6 +288,14 @@ const _weekdays = <String, String>{
   'fr': 'lun mar mer jeu ven sam dim',
   'it': 'lun mar mer gio ven sab dom',
   'nl': 'ma di wo do vr za zo',
+  'zh-Hans': '一 二 三 四 五 六 日',
+  'ru': 'Пн Вт Ср Чт Пт Сб Вс',
+  'tr': 'Pzt Sal Çar Per Cum Cmt Paz',
+  'pl': 'pon. wt. śr. czw. pt. sob. niedz.',
+  'hu': 'H K Sze Cs P Szo V',
+  'el': 'Δευ Τρι Τετ Πεμ Παρ Σαβ Κυρ',
+  'ar': 'الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد',
+  'fa': 'دوشنبه سه‌شنبه چهارشنبه پنجشنبه جمعه شنبه یکشنبه',
 };
 
 List<String> weekdayNames(String code) => (_weekdays[code] ?? _weekdays['en']!).split(' ');
