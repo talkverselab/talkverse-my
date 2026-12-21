@@ -8,6 +8,7 @@ import 'prefs.dart';
 import 'l10n_dict.dart';
 
 /// 화면 언어(설명 언어) — 출시 43개국에서 쓰는 말 21개(사용자 2026-12-03, 베트남어 앱 기준). 원문은 한국어.
+/// + 사용자 12-13 추가 8개(간체 중국어·러시아어·튀르키예어·폴란드어·헝가리어·그리스어·아랍어·페르시아어) = 29개.
 /// 화면 문구(메뉴·버튼·안내)만 바뀐다. 처음 로그인할 때 고르고 프로필에서 바꾼다.
 /// 번역 = 묶음 `assets/data/i18n/<코드>.json`(한국어 문구 → 그 언어 문구, 서버 원고로도 받아 빌드 없이 고침) → 없으면 앱 안 사전(en·ja·zh) → 한국어.
 /// 이 앱이 가르치는 말(미얀마어)은 뺐다.
@@ -38,11 +39,22 @@ class AppLang {
     AppLang('fr', 'Français', '프랑스어'),
     AppLang('it', 'Italiano', '이탈리아어'),
     AppLang('nl', 'Nederlands', '네덜란드어'),
+    AppLang('zh-Hans', '简体中文', '중국어 간체'),
+    AppLang('ru', 'Русский', '러시아어'),
+    AppLang('tr', 'Türkçe', '튀르키예어'),
+    AppLang('pl', 'Polski', '폴란드어'),
+    AppLang('hu', 'Magyar', '헝가리어'),
+    AppLang('el', 'Ελληνικά', '그리스어'),
+    AppLang('ar', 'العربية', '아랍어'),
+    AppLang('fa', 'فارسی', '페르시아어'),
   ];
 
-  /// 저장된 코드 → 언어(옛 `zh` 는 번체로). 모르는 값은 한국어.
+  /// 오른쪽에서 왼쪽으로 쓰는 말(아랍어·페르시아어) — 앱 틀이 화면 전체를 RTL 로 그린다.
+  bool get rtl => code == 'ar' || code == 'fa';
+
+  /// 저장된 코드 → 언어(옛 `zh` 는 앱 안 中文 사전과 같은 간체로 — 12-13 간체가 생김). 모르는 값은 한국어.
   static AppLang of(String? code) {
-    final c = code == 'zh' ? 'zh-Hant' : code;
+    final c = code == 'zh' ? 'zh-Hans' : code;
     return values.firstWhere((l) => l.code == c, orElse: () => values.first);
   }
 
@@ -78,10 +90,18 @@ class AppLangPrefs {
     lang.value = l;
   }
 
-  /// 기기 언어에 맞는 화면 언어 — 목록에 없으면 영어, 한국어 기기는 한국어. 중국어는 번체 하나뿐이라 번체로.
+  /// 기기 언어에 맞는 화면 언어 — 목록에 없으면 영어, 한국어 기기는 한국어.
+  /// 중국어: 간체(글자 표시 Hans, 또는 본토·싱가포르·말레이시아) / 그 밖(대만·홍콩·마카오)은 번체.
   static AppLang deviceDefault() {
-    final c = PlatformDispatcher.instance.locale.languageCode.toLowerCase();
-    final code = switch (c) { 'zh' => 'zh-Hant', 'tl' => 'fil', 'in' => 'id', 'nb' || 'no' => 'en', _ => c };
+    final loc = PlatformDispatcher.instance.locale;
+    final c = loc.languageCode.toLowerCase();
+    final code = switch (c) {
+      'zh' => (loc.scriptCode == 'Hans' || (loc.scriptCode == null && const {'CN', 'SG', 'MY'}.contains(loc.countryCode))) ? 'zh-Hans' : 'zh-Hant',
+      'tl' => 'fil',
+      'in' => 'id',
+      'nb' || 'no' => 'en',
+      _ => c,
+    };
     return AppLang.values.firstWhere((l) => l.code == code, orElse: () => AppLang.of('en'));
   }
 
@@ -144,8 +164,12 @@ Map<String, String>? _dictFor(AppLang l) => switch (l.code) {
       'en' => kDictEn,
       'ja' => kDictJa,
       'zh-Hant' => kDictZh,
+      'zh-Hans' => kDictZh, // 앱 안 中文 사전 = 간체
       _ => null,
     };
+
+/// 「A → B」 화살표(위젯 사이에 따로 놓인 것) — 오른쪽에서 왼쪽으로 쓰는 화면(아랍어·페르시아어)에서는 차례가 거꾸로 그려지므로 ←.
+String get arrowFwd => AppLangPrefs.lang.value.rtl ? '←' : '→';
 
 /// 학습 자료 뜻풀이 한 줄 — 번역이 있으면 그것, 없으면 한국어 그대로.
 String trc(String ko) => AppLangPrefs._content[ko] ?? ko;

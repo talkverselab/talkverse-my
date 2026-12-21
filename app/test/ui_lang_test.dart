@@ -4,11 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   tearDown(() => AppLangPrefs.debugSet(AppLang.values.first, const {}));
 
-  test('화면 언어 21개 — 한국어 + 20개, 가르치는 말(my)은 없고 옛 zh 는 번체로', () {
-    expect(AppLang.values.length, 21);
-    expect({for (final l in AppLang.values) l.code}.length, 21);
+  test('화면 언어 29개 — 한국어 + 28개, 가르치는 말(my)은 없고 옛 zh 는 간체로', () {
+    expect(AppLang.values.length, 29);
+    expect({for (final l in AppLang.values) l.code}.length, 29);
     expect(AppLang.values.any((l) => l.code == 'my'), isFalse);
-    expect(AppLang.of('zh').code, 'zh-Hant');
+    expect(AppLang.values.skip(21).map((l) => l.code).toList(), ['zh-Hans', 'ru', 'tr', 'pl', 'hu', 'el', 'ar', 'fa']);
+    expect(AppLang.values.where((l) => l.rtl).map((l) => l.code).toList(), ['ar', 'fa']);
+    expect(AppLang.of('zh').code, 'zh-Hans');
+    expect(AppLang.of('zh-Hant').code, 'zh-Hant');
     expect(AppLang.of('없는말').code, 'ko');
     expect(AppLang.of(null).code, 'ko');
   });
