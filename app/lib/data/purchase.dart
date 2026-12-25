@@ -7,7 +7,7 @@ import 'dart:math' show max;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show PurchaseStateWrapper, ReplacementMode;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/prefs.dart';
@@ -145,7 +145,22 @@ class Purchase {
     status.value = 'pending';
     // 자동 갱신 구독도 이 호출로 산다(in_app_purchase 는 구독·비소모성을 같은 경로로 처리).
     try {
-      final ok = await InAppPurchase.instance.buyNonConsumable(purchaseParam: _param(d));
+      // 안드로이드: 다른 기간 구독이 살아 있으면 그 구독을 「바꾸는」 것으로 산다(안 넘기면 구독이 두 개).
+      // 살아 있는지는 사기 직전에 Play 에 묻는다 — Play 의 구매 시각은 자동 갱신돼도 첫 구매 때 그대로라 기기 기록으로는 알 수 없다(12-25).
+      GooglePlayPurchaseDetails? old;
+      if (!kIsWeb && Platform.isAndroid && !id.endsWith('_life')) {
+        final past = await InAppPurchase.instance.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases().timeout(const Duration(seconds: 10));
+        if (past.error != null) {
+          status.value = 'error'; // 옛 구독이 있는지 모르는 채로 새 구독을 팔지 않는다
+          return false;
+        }
+        old = subToReplace(id, past.pastPurchases);
+      }
+      final ok = await InAppPurchase.instance.buyNonConsumable(
+          purchaseParam: old == null
+              ? PurchaseParam(productDetails: d)
+              : GooglePlayPurchaseParam(
+                  productDetails: d, changeSubscriptionParam: ChangeSubscriptionParam(oldPurchaseDetails: old, replacementMode: ReplacementMode.withTimeProration)));
       if (!ok) status.value = 'error';
       return ok;
     } catch (_) {
@@ -154,22 +169,22 @@ class Purchase {
     }
   }
 
-  /// 안드로이드에서 다른 구독(1개월↔1년 등)으로 바꿀 때는 지금 구독을 넘겨 줘야 Play 가 「바꾸기」로 처리한다(안 넘기면 구독이 두 개).
-  static final Map<String, GooglePlayPurchaseDetails> _playSubs = {};
-  static PurchaseParam _param(ProductDetails d) {
-    final p = plan(d.id);
-    if (!kIsWeb && Platform.isAndroid && p != null && p.months > 0 && d is GooglePlayProductDetails) {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      final old = _playSubs.entries
-          .where((e) => e.key != d.id && (plan(e.key)?.months ?? 0) > 0 && (owned.value[e.key] ?? 0) > now)
-          .map((e) => e.value)
-          .firstOrNull;
-      if (old != null) {
-        return GooglePlayPurchaseParam(
-            productDetails: d, changeSubscriptionParam: ChangeSubscriptionParam(oldPurchaseDetails: old, replacementMode: ReplacementMode.withTimeProration));
-      }
-    }
-    return PurchaseParam(productDetails: d);
+  /// [id] 를 살 때 대신 끝내야 할 지금 살아 있는 구독([live] = 스토어가 방금 돌려준 것) — 없으면 null.
+  /// 이 언어 구독은 이 언어의 다른 기간으로 바꿀 때와 종합으로 올릴 때, 종합 구독은 종합의 다른 기간으로 바꿀 때 넘긴다.
+  /// 다른 언어 구독·평생·결제 대기는 넘기지 않고, 평생을 살 때는 바꾸기가 아니다.
+  @visibleForTesting
+  static GooglePlayPurchaseDetails? subToReplace(String id, List<GooglePlayPurchaseDetails> live) {
+    bool sub(String x, String head) => x.startsWith(head) && !x.endsWith('_life');
+    final mine = 'lang_${lang}_';
+    if (!sub(id, mine) && !sub(id, 'all_')) return null;
+    final subs = [
+      for (final p in live)
+        if (p.productID != id &&
+            (sub(p.productID, mine) || (id.startsWith('all_') && sub(p.productID, 'all_'))) &&
+            p.billingClientPurchase.purchaseState == PurchaseStateWrapper.purchased)
+          p,
+    ]..sort((a, b) => b.billingClientPurchase.purchaseTime.compareTo(a.billingClientPurchase.purchaseTime));
+    return subs.firstOrNull;
   }
 
   /// 구매 복원(스토어 심사 요구). 결과는 [status] 로: 'restored' 또는 'nothing'.
@@ -226,7 +241,6 @@ class Purchase {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           if (id != null) {
-            if (pd is GooglePlayPurchaseDetails) _playSubs[id] = pd;
             await _grant(id, pd);
             final exp = owned.value[id] ?? 0;
             if (pd.status == PurchaseStatus.restored && exp != 0 && exp <= DateTime.now().millisecondsSinceEpoch) {
