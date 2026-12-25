@@ -105,10 +105,9 @@ class SeedLoader {
   /// 「문장 말하기」·「문장 카드」·청크 검색·홈 「오늘의 학습」이 이 표를 쓴다(회화 리더는 DialogueService 를 직접 읽음).
   /// level = 구간(R1~R3), episodeId = 편 id, es = 미얀마어(`my`). 옛 L1.json 은 폐기.
   Future<void> _seedTurns() async {
-    final svc = DialogueService.instance;
-    await svc.ensureLoaded();
+    final all = await DialogueService.instance.readKo(); // 뜻은 한국어로 넣는다(화면 언어를 바꿔도 같은 값)
     final batch = <Insertable<TurnRow>>[];
-    for (final d in svc.all) {
+    for (final d in all) {
       for (final t in d.turns) {
         batch.add(TurnsCompanion.insert(
           level: d.region,

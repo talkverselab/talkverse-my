@@ -43,8 +43,11 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
     }
   }
 
+  /// 켠 뒤에 온 서버 원고도 열려 있는 목록에 바로 보이게 [DialogueService.revision] 을 듣는다.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(valueListenable: DialogueService.instance.revision, builder: (context, rev, _) => _body(context, rev));
+
+  Widget _body(BuildContext context, int rev) {
     final svc = DialogueService.instance;
     return Scaffold(
       backgroundColor: AppColors.washi,
@@ -56,9 +59,9 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
           : ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset(context)),
               children: [
-                const _TodayCut(),
+                _TodayCut(rev),
                 const SizedBox(height: 10),
-                if (svc.essentials.isNotEmpty) const _EssentialRow(),
+                if (svc.essentials.isNotEmpty) _EssentialRow(rev),
                 for (final lv in svc.regions)
                   if (svc.count(lv) > 0) ...[
                     _LevelHeader(lv: lv, count: svc.count(lv)),
@@ -79,7 +82,8 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
 
 /// 「오늘의 컷」 — 마지막으로 열었던 편(없으면 현재 레벨 첫 편)의 장면 컷 + 읽기 시작(시안 02 홈). 말풍선 없음(사용자 결정 2026-11-03).
 class _TodayCut extends StatelessWidget {
-  const _TodayCut();
+  final int rev; // 원고 판 — 바뀌면 다시 그린다
+  const _TodayCut(this.rev);
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +124,8 @@ class _TodayCut extends StatelessWidget {
 
 /// 맨 위 줄 「⭐ 토크버스 필수 회화」 — 서버 원고 `series` 가 있는 편(본보기 ko 68c3d3e). 편마다 「★ 필수 N」 뱃지.
 class _EssentialRow extends StatelessWidget {
-  const _EssentialRow();
+  final int rev; // 원고 판 — 바뀌면 다시 그린다
+  const _EssentialRow(this.rev);
   @override
   Widget build(BuildContext context) {
     final eps = DialogueService.instance.essentials;
@@ -237,7 +242,9 @@ class DialogueListScreen extends StatelessWidget {
   const DialogueListScreen({super.key, required this.region, required this.island});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(valueListenable: DialogueService.instance.revision, builder: (context, _, _) => _body(context));
+
+  Widget _body(BuildContext context) {
     final list = DialogueService.instance.topicList(region, island);
     return Scaffold(
       backgroundColor: AppColors.washi,

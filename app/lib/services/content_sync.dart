@@ -80,10 +80,10 @@ class ContentSync {
 
   Future<bool> _fetchManifests(Prefs prefs) async {
     try {
-      final w = await _get(wordsManifestUrl);
+      final (w, sc) = await (_get(wordsManifestUrl), _get(sceneManifestUrl)).wait; // 둘을 함께 받는다
       if (w == null) return false; // 단어 그림 목록이 없으면 오프라인으로 본다
       // 장면 컷 목록은 아직 없을 수 있다(404·빈 목록) — 그때는 빈 목록으로 계속
-      final s = await _get(sceneManifestUrl) ?? '{"items":[]}';
+      final s = sc ?? '{"items":[]}';
       _wanted.clear();
       final wj = json.decode(w) as Map<String, dynamic>;
       _base = (wj['base'] as String? ?? _base).replaceAll(RegExp(r'/$'), '');
@@ -237,7 +237,7 @@ class ContentSync {
       req.headers.set(HttpHeaders.userAgentHeader, _ua);
       final res = await req.close().timeout(const Duration(seconds: 12));
       if (res.statusCode != 200) return null;
-      return await res.transform(utf8.decoder).join();
+      return await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 20));
     } finally {
       client.close(force: true);
     }

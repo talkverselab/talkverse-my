@@ -2,6 +2,7 @@ import 'services/word_book.dart';
 import 'services/dialogue_service.dart';
 import 'services/pitch_coach.dart';
 import 'services/achievements.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'core/platform.dart';
 import 'screens/profile_screen.dart' show AppVersion;
@@ -18,6 +19,7 @@ import 'data/db/seed_loader.dart';
 import 'data/entitlement.dart';
 import 'data/purchase.dart';
 import 'screens/main_screen.dart';
+import 'screens/start_screen.dart';
 import 'screens/sync_screen.dart';
 import 'screens/topic_vocab_screen.dart' show VocabCatalog;
 import 'screens/ui_lang_select_screen.dart';
@@ -35,22 +37,43 @@ export 'core/embed_env.dart' show embedded;
 
 late final AppDatabase appDb;
 bool _inited = false;
-bool _syncFirst = false;
 
 /// 「다른 언어 배우기」 — 통합 앱이 넘긴 콜백(없으면 메뉴를 안 보인다).
 VoidCallback? switchLanguage;
 
+/// 켤 때 시간이 걸리는 일(자료 넣기·서버 원고·그림 목록)의 결과 — null = 하는 중(시작 화면), 끝나면 그림 내려받기 화면을 띄울지.
+ValueNotifier<bool?> _startup = ValueNotifier(false);
+
+/// 그림 목록은 이만큼만 기다린다 — 넘으면 그림은 네트워크로 보이고, 내려받기는 다음에 켤 때 묻는다.
+const artWait = Duration(seconds: 5);
+
+/// 시험용 — DB 를 바꿔 끼운다.
+@visibleForTesting
+AppDatabase Function() openDb = AppDatabase.new;
+
+/// 시험용 — 초기화를 처음부터 다시.
+@visibleForTesting
+void resetEmbedForTest() => _inited = false;
+
+Future<void> _safe(String what, Future<void> Function() f) async {
+  try {
+    await f();
+  } catch (e) {
+    debugPrint('embedInit: $what 실패 $e'); // 하나가 실패해도 앱은 열린다
+  }
+}
+
 /// 초기화 전부(화면 방향·runApp 제외). 여러 번 불러도 한 번만 한다.
+/// 기기 안 설정만 기다리고 돌아온다 — 오래 걸리는 일은 [_startupWork] 가 시작 화면 뒤에서 한다(통합 앱도 같다, 2026-12-25).
 Future<void> embedInit({bool embedded = false}) async {
   if (_inited) return;
   _inited = true;
   setEmbedded(embedded);
   WidgetsFlutterBinding.ensureInitialized();
-  await migrateLegacyFiles(); // 단독 앱만: 옛 DB 파일·그림 폴더 → my_ 접두 위치(한 번)
-  appDb = AppDatabase();
-  await SeedLoader(appDb).seedIfNeeded();
+  await _safe('옛 파일 옮기기', migrateLegacyFiles); // 단독 앱만: 옛 DB 파일·그림 폴더 → my_ 접두 위치(한 번)
+  appDb = openDb();
   Usage.init().ignore(); // 화면 열람 기록(환불 규정의 열람률) — 실패해도 앱에는 영향 없음
-  await KoReadingPrefs.load();
+  await _safe('독음 설정', KoReadingPrefs.load);
   AppLangPrefs.onContentChange.add(() {
     SenseCourse.clear();
     L0Data.clear();
@@ -59,47 +82,51 @@ Future<void> embedInit({bool embedded = false}) async {
     VocabCatalog.instance.clear();
     DialogueService.instance.reloadGloss();
   });
-  await AppLangPrefs.load();
-  await LearnerPrefs.load();
+  // 서버 원고가 언제 다 받아지든(기다린 뒤라도) 번역 묶음·회화·언어감각을 새 판으로 다시 읽는다
+  ScriptSync.instance.applied.addListener(() => AppLangPrefs.reload().ignore());
+  await _safe('화면 언어', AppLangPrefs.load);
+  await _safe('학습자', LearnerPrefs.load);
   LearnerPrefs.gender.addListener(() => DialogueService.instance.reloadGloss()); // 알렉스판 ↔ 스텔라판 다시 고름
-  await AchievementService.instance.load();
+  await _safe('성과', AchievementService.instance.load);
   Achieve.touch(); // 공부한 날(연속 일수)
   AppVersion.load().ignore(); // 프로필의 앱 버전 글자
   Account.load(); // 저장된 로그인 표시 + 뒤에서 토큰 갱신(기다리지 않음)
   // 가격·상품 ID = Talkverse 공통(talkverse/PRICING.md). 통합 앱이면 구매 스트림은 공용 결제가 넘겨준다(Purchase.onPurchaseUpdates).
   Purchase.configure(Entitlement.lang, Entitlement.plans);
-  // 회화 원고는 켤 때마다 무조건 서버 판을 확인해 받는다 — 그림·음성 내려받기(선택·「나중에」)와 따로(일본어앱 빌드 114, 사용자 지시 2026-11-17).
-  // 느린 망에서는 startupWait 까지만 기다리고 앱을 연다(받기는 뒤에서 이어지고, 끝나면 회화 목록을 다시 읽는다).
-  try {
-    final changed = await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
-    if (changed) {
-      SenseCourse.clear(); // 언어감각 새 회차
-      L0Data.clear();
-      AppLangPrefs.reload(); // 화면 문구 번역 묶음
-    }
-  } catch (_) {}
-  // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작
-  final v = WidgetsBinding.instance.platformDispatcher.views.first;
-  final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
-  try {
-    // 느린 망에서 시작 화면에 오래 머물지 않게 10초까지만(외부 리뷰 12-13) — 넘으면 묶인 내용으로 먼저 연다
-    _syncFirst = await ContentSync.instance.init(large: wide).timeout(const Duration(seconds: 10));
-  } catch (_) {
-    _syncFirst = false;
-  }
+  final startup = _startup = ValueNotifier<bool?>(null);
+  _startupWork().then((v) => startup.value = v, onError: (Object _) => startup.value = false);
+}
+
+/// 시간이 걸리는 시작 일 셋을 함께 한다. 느린 망에서도 [ScriptSync.startupWait]·[artWait] 까지만 기다린다.
+Future<bool> _startupWork() async {
+  var syncFirst = false;
+  await Future.wait([
+    _safe('자료 넣기', () => SeedLoader(appDb).seedIfNeeded()),
+    // 회화 원고는 켤 때마다 무조건 서버 판을 확인해 받는다 — 그림·음성 내려받기(선택·「나중에」)와 따로(일본어앱 빌드 114, 사용자 지시 2026-11-17).
+    // 못 끝내면 앱을 먼저 열고 뒤에서 이어 받는다.
+    _safe('서버 원고', () => ScriptSync.instance.refresh().timeout(ScriptSync.startupWait)),
+    // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작
+    _safe('그림 목록', () async {
+      final v = WidgetsBinding.instance.platformDispatcher.views.first;
+      final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
+      syncFirst = await ContentSync.instance.init(large: wide).timeout(artWait);
+    }),
+  ]);
+  return syncFirst;
 }
 
 /// runApp 에 넘기는 위젯(통합 앱은 이 언어 화면으로). [onSwitchLanguage] 가 있으면 설정 맨 위에 「다른 언어 배우기」.
 /// [onOrientation] = 단독 앱이 화면 방향을 다시 계산할 때(통합 앱은 넘기지 않는다).
 Widget embedApp({VoidCallback? onSwitchLanguage, void Function(double shortest)? onOrientation}) {
   switchLanguage = onSwitchLanguage;
-  return BurmeseUniverseApp(syncFirst: _syncFirst, onOrientation: onOrientation);
+  return BurmeseUniverseApp(startup: _startup, onOrientation: onOrientation);
 }
 
 class BurmeseUniverseApp extends StatelessWidget {
-  final bool syncFirst;
+  /// 켤 때 할 일의 결과(null = 하는 중 → 시작 화면). 없으면 바로 연다.
+  final ValueListenable<bool?>? startup;
   final void Function(double shortest)? onOrientation;
-  const BurmeseUniverseApp({super.key, this.syncFirst = false, this.onOrientation});
+  const BurmeseUniverseApp({super.key, this.startup, this.onOrientation});
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +153,10 @@ class BurmeseUniverseApp extends StatelessWidget {
         // 처음 켤 때: 내려받기 → 화면 언어 고르기 → 홈(uk 12-08). 통합 앱 안에서는 언어를 고르지 않는다.
         home: Builder(builder: (_) {
           final main = embedded ? const MainScreen() : const FirstLangGate(next: MainScreen());
-          return syncFirst && !ContentSync.instance.downloaded ? SyncScreen(next: main) : main;
+          Widget open(bool sync) => sync && !SyncScreen.passed && !ContentSync.instance.downloaded ? SyncScreen(next: main) : main;
+          final st = startup;
+          if (st == null) return open(false);
+          return ValueListenableBuilder<bool?>(valueListenable: st, builder: (_, sync, _) => sync == null ? const StartScreen() : open(sync));
         }),
       ),
     );

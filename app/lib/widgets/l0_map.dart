@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/embed_env.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
 
@@ -58,7 +59,7 @@ class L0PlaceMap extends StatelessWidget {
             final label = c.maxWidth * 0.2;
             final h = pin + 22;
             return Stack(children: [
-              Positioned.fill(child: Image.asset('assets/images/map/l0_town.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())),
+              Positioned.fill(child: Image.asset(assetPath('assets/images/map/l0_town.jpg'), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())),
               for (final p in places)
                 Positioned(
                   left: (p.x * c.maxWidth - label / 2).clamp(0.0, c.maxWidth - label),

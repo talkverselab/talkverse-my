@@ -21,12 +21,14 @@ class _AchievementDeskState extends State<AchievementDesk> {
   void initState() {
     super.initState();
     _a.changes.addListener(_reload);
+    DialogueService.instance.revision.addListener(_reload);
     _reload();
   }
 
   @override
   void dispose() {
     _a.changes.removeListener(_reload);
+    DialogueService.instance.revision.removeListener(_reload);
     super.dispose();
   }
 

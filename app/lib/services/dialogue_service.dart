@@ -1,7 +1,5 @@
 import '../core/l10n.dart';
 import '../core/embed_env.dart';
-import '../screens/sense_course_screen.dart' show SenseCourse;
-import '../screens/l0_course_screen.dart' show L0Data;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
@@ -293,6 +291,8 @@ class DialogueService {
   final List<Dialogue> _all = [];
   Future<void>? _loading;
   bool _loaded = false;
+  bool _stale = false;
+  int _gen = 0;
 
   /// 읽기가 끝났는지(화면이 스피너 없이 바로 그릴 수 있는지).
   bool get isLoaded => _loaded;
@@ -308,42 +308,55 @@ class DialogueService {
 
   Future<void> _load() async {
     _lastOpened = (await Prefs.getInstance()).getString(_prefLast);
-    await _readAll();
-    _loaded = true;
-    // 서버에 더 새 원고가 있으면 뒤에서 받아 다시 읽는다(없거나 실패하면 그대로) — 일본어앱 빌드 113·114 와 같음
-    ScriptSync.instance.refresh().then((changed) async {
-      if (!changed) return;
-      SenseCourse.clear(); // 언어감각·L0 도 서버 원고로 다시 읽는다
-      L0Data.clear();
-      AppLangPrefs.reload(); // 화면 문구 번역 묶음
+    do {
+      _stale = false;
       await _readAll();
-      revision.value++;
-    });
+    } while (_stale); // 읽는 사이에 화면 언어·성별·서버 원고가 바뀌었으면 다시
+    _loaded = true;
+    // 켤 때 서버 확인이 실패했으면 한 번 더. 새 판이 적용되면 embed.dart 가 번역 묶음을 다시 읽고 [reloadGloss] 를 부른다.
+    ScriptSync.instance.refresh().ignore();
   }
 
   /// 화면 언어가 바뀌어 뜻풀이를 다시 읽는다. 학습자 성별이 바뀌어 판을 다시 고를 때도 쓴다.
   Future<void> reloadGloss() async {
-    if (!_loaded) return;
-    await _readAll();
-    revision.value++;
+    if (!_loaded) {
+      _stale = true; // 처음 읽는 중이면 끝나고 다시 읽는다
+      return;
+    }
+    if (await _readAll()) revision.value++;
   }
 
   /// 원고가 서버 판으로 바뀌어 다시 읽힐 때마다 오른다.
   final ValueNotifier<int> revision = ValueNotifier(0);
 
   /// 앱 안 편 + 서버에서 받은 새 편 − 서버에서 빠진 편. 각 파일은 덮어쓴 판이 있으면 그것([ScriptSync]).
-  Future<void> _readAll() async {
+  /// 더 늦게 시작한 읽기가 있으면 버리고 false.
+  Future<bool> _readAll() async {
+    final gen = ++_gen;
+    final loaded = await _read(translate: true);
+    if (gen != _gen) return false;
+    _all
+      ..clear()
+      ..addAll(loaded);
+    return true;
+  }
+
+  /// 뜻을 번역하지 않은(한국어) 편 — DB 에 넣을 때(SeedLoader). 화면용 목록은 건드리지 않는다.
+  Future<List<Dialogue>> readKo() => _read(translate: false);
+
+  Future<List<Dialogue>> _read({required bool translate}) async {
     final sync = ScriptSync.instance;
     await sync.init();
     const data = 'assets/data/';
     final rels = <String>{
       for (final k in await episodeAssetKeys()) k.substring(data.length),
-      ...episodeKeysFrom(sync.added.map((p) => '$data$p')).map((k) => k.substring(data.length)),
+      ...episodeKeysFrom(sync.added.map((p) => assetPath('$data$p'))).map((k) => k.substring(data.length)),
     }..removeAll(sync.removed);
     final loaded = <Dialogue>[];
     for (final rel in rels) {
       try {
-        final j = gloss(json.decode(await sync.load(rel)) as Map<String, dynamic>);
+        final raw = json.decode(await sync.load(rel)) as Map<String, dynamic>;
+        final j = translate ? gloss(raw) : raw;
         final d = Dialogue.fromJson(j, fallbackId: rel.split('/').last.replaceAll('.json', ''));
         // 학습자판이 나뉜 편은 프로필 성별에 맞는 판만(알렉스판 / 스텔라판)
         if (d != null && (d.gender.isEmpty || d.gender == (LearnerPrefs.isFemale ? 'f' : 'm'))) loaded.add(d);
@@ -352,9 +365,7 @@ class DialogueService {
       }
     }
     loaded.sort(compare);
-    _all
-      ..clear()
-      ..addAll(loaded);
+    return loaded;
   }
 
   /// 번들 안 편 파일 경로(`assets/data/dialogues/R*/…/*.json`) — AssetManifest 에서. 매니페스트를 못 읽으면 빈 목록.

@@ -96,4 +96,15 @@ void main() {
     expect(Directory('${dir.path}/art').existsSync(), isFalse);
     resetDataDirCache();
   });
+
+  test('그림·자료 경로에 assetPath 가 빠진 곳이 없다(빠지면 통합 앱에서만 빈다)', () {
+    final bad = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (RegExp(r'Image\.asset\(|AssetImage\(|rootBundle\.load').hasMatch(lines[i]) && !lines[i].contains('assetPath(')) bad.add('${f.path}:${i + 1}');
+      }
+    }
+    expect(bad, isEmpty);
+  });
 }

@@ -74,6 +74,7 @@ class AppLangPrefs {
     final v = p.getString(_key);
     chosen = v != null;
     final l = v != null ? AppLang.of(v) : deviceDefault(); // 처음 켤 때 = 기기 언어를 미리 골라 둔다(uk 12-08 첫 실행 통일)
+    _target = l;
     await _loadBundle(l);
     lang.value = l;
   }
@@ -86,6 +87,7 @@ class AppLangPrefs {
   }
 
   static Future<void> set(AppLang l) async {
+    _target = l;
     await _loadBundle(l);
     chosen = true;
     lang.value = l;
@@ -94,33 +96,42 @@ class AppLangPrefs {
   }
 
   /// 서버 원고가 바뀌었을 때 — 지금 언어의 묶음을 다시 읽는다.
-  static Future<void> reload() => _loadBundle(lang.value);
+  static Future<void> reload() => _loadBundle(_target ?? lang.value);
+  static AppLang? _target; // 고르는 중이면 새 언어
+  static int _seq = 0; // 겹쳐 읽으면 마지막 것만 쓴다
 
   static Future<void> _loadBundle(AppLang l) async {
-    _content = const {};
-    _words = const {};
+    // 다 읽은 뒤 한 번에 바꾼다 — 화면이 떠 있는 동안 다시 읽어도 한국어가 비치지 않게
+    final seq = ++_seq;
+    var bundle = const <String, String>{}, content = const <String, String>{}, words = const <String, String>{};
     if (l.code == 'ko') {
-      _bundle = const {};
+      _bundle = bundle;
+      _content = content;
+      _words = words;
       _fire();
       return;
     }
     try {
       final j = json.decode(await ScriptSync.instance.load('i18n/${l.code}.json')) as Map<String, dynamic>;
-      _bundle = {for (final e in ((j['s'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) e.key as String: e.value as String};
+      bundle = {for (final e in ((j['s'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) e.key as String: e.value as String};
     } catch (_) {
-      _bundle = const {}; // 묶음이 아직 없는 언어 — 앱 안 사전이나 한국어로
+      // 묶음이 아직 없는 언어 — 앱 안 사전이나 한국어로
     }
     try {
       // 뜻풀이 묶음이 아직 없는 언어는 영어 뜻풀이로(베트남어 앱 기준)
       for (final c in {l.code, 'en'}) {
         try {
           final j = json.decode(await ScriptSync.instance.load('i18n/content_$c.json')) as Map<String, dynamic>;
-          _content = {for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String};
-          _words = {for (final e in ((j['__w'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) e.key as String: e.value as String};
-          if (_content.isNotEmpty) break;
+          content = {for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String};
+          words = {for (final e in ((j['__w'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) e.key as String: e.value as String};
+          if (content.isNotEmpty) break;
         } catch (_) {}
       }
     } catch (_) {}
+    if (seq != _seq) return;
+    _bundle = bundle;
+    _content = content;
+    _words = words;
     _fire(); // 뜻풀이·독음 표시가 화면 언어를 따라가므로 언어가 바뀌면 늘 다시 읽게 한다
   }
 

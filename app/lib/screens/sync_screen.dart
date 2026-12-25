@@ -15,6 +15,9 @@ class SyncScreen extends StatefulWidget {
   @visibleForTesting
   static bool hold = false;
 
+  /// 이번 실행에서 이 화면을 지나갔는지 — 「나중에」 뒤 화면 언어를 골라 앱이 다시 그려져도 또 묻지 않는다.
+  static bool passed = false;
+
   @override
   State<SyncScreen> createState() => _SyncScreenState();
 }
@@ -39,6 +42,7 @@ class _SyncScreenState extends State<SyncScreen> {
   void _go() {
     if (_left) return;
     _left = true;
+    SyncScreen.passed = true;
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       pageBuilder: (_, _, _) => widget.next,
       transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
