@@ -70,15 +70,23 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
     }
 
+    // 기계가 바쁘면 고정 시간으로는 모자란다 — 될 때까지(최대 10초) 기다린 뒤 한 번 더 두고 본다(더 받는지 보려고)
+    Future<void> until(bool Function() ok) async {
+      for (var i = 0; i < 50 && !ok(); i++) {
+        await settle(200);
+      }
+      await settle();
+    }
+
     final sync = ContentSync.instance;
     expect(await t.runAsync(sync.init), isTrue); // 처음 = 물어야 한다
     await t.pumpWidget(const MaterialApp(home: SyncScreen(next: Text('HOME'))));
-    await settle();
+    await until(() => find.text('그림 40장 · 약 1MB').evaluate().isNotEmpty);
     expect(find.text('그림 40장 · 약 1MB'), findsOneWidget);
     expect(images, 0, reason: '누르기 전에는 받지 않는다');
 
     await t.runAsync(() => t.tap(find.text('나중에')));
-    await settle();
+    await until(() => find.text('HOME').evaluate().isNotEmpty);
     expect(find.text('HOME'), findsOneWidget);
     expect(images, 0);
     expect(await t.runAsync(sync.init), isFalse, reason: '같은 그림이면 다시 묻지 않는다');
@@ -89,12 +97,13 @@ void main() {
     unawaited(nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SyncScreen())));
     await settle();
     await t.runAsync(() => t.tap(find.text('지금 받기')));
-    await settle();
+    await until(() => images >= 6);
     expect(images, 6); // 한 번에 여섯 장
     await t.runAsync(() => t.tap(find.text('그만 받기')));
     await settle();
     gate.complete();
     await settle(600);
+    await until(() => sync.missing == total - 6);
     expect(find.text('SET'), findsOneWidget);
     expect(images, 6, reason: '그만두면 더 받지 않는다');
     expect(sync.missing, total - 6);
@@ -105,7 +114,7 @@ void main() {
     await t.runAsync(() async {
       first = sync.download();
     });
-    await settle();
+    await until(() => images >= 12);
     expect(images, 12);
     await t.runAsync(() async {
       sync.cancel();
@@ -121,7 +130,7 @@ void main() {
     await t.runAsync(() async {
       first = sync.download();
     });
-    await settle();
+    await until(() => images >= 18);
     expect(images, 18);
     await t.runAsync(() async {
       sync.cancel();
@@ -130,7 +139,7 @@ void main() {
       gate = Completer<void>();
       await first;
     });
-    await settle();
+    await until(() => images >= 24);
     expect(images, 24, reason: '멈춤 직후 다시 눌러도 새로 받는다');
     await t.runAsync(() async {
       sync.cancel();
@@ -141,7 +150,7 @@ void main() {
     // 이어 받으면 나머지만 받고 저절로 닫힌다
     gate = Completer<void>()..complete();
     unawaited(nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SyncScreen())));
-    await settle();
+    await until(() => find.textContaining('그림 16장').evaluate().isNotEmpty);
     expect(find.textContaining('그림 16장'), findsOneWidget);
     await t.runAsync(() => t.tap(find.text('지금 받기')));
     for (var i = 0; i < 20 && sync.missing > 0; i++) {

@@ -107,7 +107,7 @@ class Achieve {
     final l1 = all.where((d) => d.region == 'R1').toList();
     final l1Done = l1.where((d) => AchievementService.instance.isDone(d.id)).length;
 
-    // 문장 말하기 — 통과한 문장 수(저장 키 speak_best_<턴 id>)
+    // 문장 말하기 — 통과한 문장 수(저장 키 speak_best_<구간/편/턴 번호>)
     final spoken = p.getKeys().where((k) => k.startsWith('speak_best_')).length;
     final turns = DialogueService.instance.turnTotal;
     final glyphs = AchievementService.instance.glyphsSeen;

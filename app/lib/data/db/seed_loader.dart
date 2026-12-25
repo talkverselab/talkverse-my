@@ -22,6 +22,7 @@ class SeedLoader {
   Future<void> seedIfNeeded() async {
     final prefs = await Prefs.getInstance();
     final bundled = await bundledVersion();
+    await _moveSpeakBest(prefs);
     if (prefs.getInt(kDbVersionKey) == bundled) return;
 
     await _seedWords();
@@ -123,10 +124,59 @@ class SeedLoader {
         ));
       }
     }
-    // 재시딩: 이전 버전 턴·진행 기록 제거 후 삽입 (turnId 재발급)
-    await db.delete(db.userProgress).go();
-    await db.delete(db.turns).go();
-    if (batch.isNotEmpty) await db.batch((b) => b.insertAll(db.turns, batch));
+    if (batch.isEmpty) return; // 편을 하나도 못 읽었으면 있던 턴·기록을 그대로 둔다
+    // 다시 채우면 턴 id 가 새로 매겨진다 → 학습 기록을 (구간·편·턴 번호)로 기억했다가 새 id 에 되붙인다(사용자 12-26).
+    // 한 트랜잭션이라 중간에 앱이 꺼지면 전부 옛 상태로 남는다.
+    await db.transaction(() async {
+      final saved = await _snapshotProgress();
+      await db.delete(db.userProgress).go();
+      await db.delete(db.turns).go();
+      await db.batch((b) => b.insertAll(db.turns, batch));
+      await _restoreProgress(saved);
+    });
+  }
+
+  /// 자료를 다시 채워도 바뀌지 않는 턴 이름.
+  static String turnKey(TurnRow t) => '${t.level}/${t.episodeId}/${t.num}';
+
+  /// 「문장 말하기」 통과 단계 저장 키 — 턴 id 는 다시 채울 때 바뀌므로 쓰지 않는다.
+  static String speakBestKey(TurnRow t) => '$_speakBest${turnKey(t)}';
+  static const _speakBest = 'speak_best_';
+
+  Future<Map<String, UserProgressRow>> _snapshotProgress() async {
+    final byId = {for (final t in await db.select(db.turns).get()) t.id: t};
+    return {
+      for (final p in await db.select(db.userProgress).get())
+        if (byId[p.turnId] != null) turnKey(byId[p.turnId]!): p,
+    };
+  }
+
+  Future<void> _restoreProgress(Map<String, UserProgressRow> saved) async {
+    if (saved.isEmpty) return;
+    final rows = <UserProgressRow>[];
+    for (final t in await db.select(db.turns).get()) {
+      final p = saved[turnKey(t)];
+      if (p != null) rows.add(p.copyWith(turnId: t.id)); // 없어진 턴의 기록만 버린다
+    }
+    await db.batch((b) => b.insertAll(db.userProgress, rows));
+  }
+
+  /// 옛 말하기 기록(`speak_best_<턴 id>`)을 [speakBestKey] 로 옮긴다 — 턴을 지우기 전에, 번호가 같은 켜기에서도. 옮길 것이 없으면 표를 읽지 않는다.
+  Future<void> _moveSpeakBest(Prefs prefs) async {
+    final old = <int, String>{};
+    for (final k in prefs.getKeys()) {
+      if (!k.startsWith(_speakBest)) continue;
+      final id = int.tryParse(k.substring(_speakBest.length));
+      if (id != null) old[id] = k;
+    }
+    if (old.isEmpty) return;
+    for (final t in await db.select(db.turns).get()) {
+      final k = old[t.id];
+      if (k == null) continue;
+      final v = prefs.getInt(k) ?? 0, to = speakBestKey(t);
+      if (v > (prefs.getInt(to) ?? 0)) await prefs.setInt(to, v);
+      await prefs.remove(k);
+    }
   }
 
   Future<int> turnCount() => db.turns.count().getSingle();
