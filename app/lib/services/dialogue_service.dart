@@ -202,7 +202,12 @@ class Dialogue {
       'စုစု' => tr('수수'),
       'မေ' => tr('메'),
       'ဇော်' => tr('조'),
-      _ => raw.replaceAll(RegExp(r'[{}]'), ''),
+      // 필수 회화 조연(12-25 사용자 「흔한 이름으로」)
+      'ဒေါ်ခင်မာ' => tr('도 킨마'),
+      'ဦးထွန်း' => tr('우 툰'),
+      'ဒေါ်တင်တင်' => tr('도 틴틴'),
+      'ဒေါ်မြ' => tr('도 먀'),
+      _ => trc(raw.replaceAll(RegExp(r'[{}]'), '')), // 역할명(직원·상인 …)은 한국어 데이터 — 화면 언어 뜻풀이로
     };
   }
 
@@ -280,9 +285,9 @@ class DialogueService {
   /// 회화 구간의 단계 번호(R1 → 1 …). 모르는 값은 null.
   static int? stageNo(String r) => RegExp(r'^R\d+$').hasMatch(r) ? int.parse(r.substring(1)) : null;
 
-  /// 화자 이름 → 목소리 성별. 고정 인물(`docs/CHARACTERS.md`) + 역할명(직원·기사·상인·스님 … 은 남자, 여성 낱말이 들어가면 여자).
+  /// 화자 이름 → 목소리 성별. 고정 인물(`docs/CHARACTERS.md`) + 역할명(직원·기사·상인·스님 … 은 남자, 여성 낱말이 들어가거나 이름 앞이 ဒေါ်·မ 면 여자).
   static const _nameGender = {'စုစု': 'female', 'မေ': 'female', 'ကိုကို': 'male', 'ဇော်': 'male'};
-  static final _femaleRole = RegExp('어머니|할머니|언니|누나|이모|아주머니|여');
+  static final _femaleRole = RegExp('어머니|할머니|언니|누나|이모|아주머니|여|^ဒေါ်|^မ');
   static String nameGender(String name) {
     final n = name.replaceAll(RegExp(r'[{}]'), '').trim();
     return _nameGender[n] ?? (_femaleRole.hasMatch(n) ? 'female' : 'male');
