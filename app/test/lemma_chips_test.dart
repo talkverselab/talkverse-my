@@ -46,7 +46,7 @@ void main() {
         expect(l.surface.contains(l.base), isTrue, reason: '기본형이 어절 밖: ${l.base} ∉ ${l.surface}');
         expect(l.base.contains(RegExp(r'[။၊…\s]')), isFalse, reason: '문장부호가 토큰에 남음: ${l.base}');
       }
-      final words = t.tl.replaceAll(RegExp(r'\{[a-z_]+\}'), ' ').replaceAll(RegExp(r'[။၊…?!,.;:()]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty && RegExp(r'[\u1000-\u109F]').hasMatch(w)).toList();
+      final words = t.tl.replaceAll(RegExp(r'\{[a-z_]+\}'), ' ').replaceAll(RegExp(r'[။၊…?!,.;:()"]'), ' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty && RegExp(r'[\u1000-\u109F]').hasMatch(w)).toList();
       // 어절마다 lemmas 가 조각 수만큼 같은 표면형으로 이어진다 — 이어진 중복을 합친 열이 어절 열(같은 처리)과 같아야 한다
       List<String> squeeze(Iterable<String> xs) {
         final out = <String>[];

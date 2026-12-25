@@ -84,7 +84,7 @@ out = f'''<!DOCTYPE html>
 <meta name="claude:search" content="미얀마어 필수 회화 {len(eps)}편을 한 화면에 한 편씩 채팅 모양으로 보여 주는 원고 보기. 편마다 주제와 고른 까닭, 장면, 미얀마어 원문과 한국어 뜻, 반전 줄 표시가 있다. 좌우로 넘겨 가며 읽는다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap">
 <style>{CSS}</style></head><body>
-<div class="top"><h1>미얀마어 필수 회화</h1><span class="sub">{len(eps)}편 · 원고 검토용 (검수 전)</span><nav aria-label="편 고르기">{''.join(nav)}</nav></div>
+<div class="top"><h1>미얀마어 필수 회화</h1><span class="sub">{len(eps)}편 · 원고 검토용 (12-25 검수 반영)</span><nav aria-label="편 고르기">{''.join(nav)}</nav></div>
 <main class="deck">{''.join(secs)}</main>
 <div class="foot"><button id="prev" type="button">← 앞 편</button><button id="next" type="button">다음 편 →</button></div>
 <script>{JS}</script></body></html>'''

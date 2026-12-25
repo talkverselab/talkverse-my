@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:burmese_universe/services/dialogue_service.dart';
 
 void main() {
-  final files = Directory('assets/data/dialogues/R1').listSync(recursive: true).whereType<File>().where((f) => f.path.contains('/tv_0')).toList();
+  final files = Directory('assets/data/dialogues/R1').listSync(recursive: true).whereType<File>().where((f) => f.path.contains('/tv_')).toList();
 
-  test('tv_01~05 다섯 편, 모두 series 와 free', () {
-    expect(files.length, 5);
+  test('tv_01~10 열 편, 모두 series 와 free', () {
+    expect(files.length, 10);
     for (final f in files) {
       final j = json.decode(f.readAsStringSync()) as Map<String, dynamic>;
       expect(j['series'], '토크버스 필수 회화');
