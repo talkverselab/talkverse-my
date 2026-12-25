@@ -4,6 +4,7 @@ import '../core/prefs.dart';
 
 import 'about_screen.dart';
 import 'login_screen.dart';
+import 'sync_screen.dart';
 
 import '../core/pane.dart';
 import '../core/theme.dart';
@@ -19,6 +20,7 @@ import '../data/account.dart';
 import '../data/entitlement.dart';
 import '../data/purchase.dart';
 import '../services/achievement_service.dart';
+import '../services/content_sync.dart';
 import '../services/learner_prefs.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -136,9 +138,13 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 18),
           _SectionTitle(tr('설정')),
           const SizedBox(height: 8),
-          ValueListenableBuilder<bool>(
-            valueListenable: LearnerPrefs.readingAid,
-            builder: (context, aid, _) => _SettingsGroup(items: [
+          ListenableBuilder(
+            listenable: Listenable.merge([LearnerPrefs.readingAid, ContentSync.instance.progress]),
+            builder: (context, _) {
+              final aid = LearnerPrefs.readingAid.value;
+              final sync = ContentSync.instance;
+              final (n, mb) = sync.estimate;
+              return _SettingsGroup(items: [
               // 통합 앱(Talkverse)에서만: 다른 언어로(2026-11-09, EMBED_GUIDE 6)
               if (switchLanguage != null)
                 _SettingItem(icon: Icons.swap_horiz, title: tr('다른 언어 배우기'), subtitle: tr('Talkverse 의 다른 언어로 이동'), onTap: switchLanguage),
@@ -152,7 +158,14 @@ class ProfileScreen extends StatelessWidget {
                   title: tr('읽기 보조'),
                   subtitle: aid ? tr('표시 — 탭하면 숨김') : tr('미표시(기본) — 힘들어도 보지 않고 익혀보세요'),
                   onTap: () => ReadingToggleAction.toggle(context)),
-            ]),
+              // 처음에 「나중에」를 골랐거나 받다 멈춘 그림을 이어 받는다(12-25)
+              _SettingItem(
+                  icon: Icons.download_outlined,
+                  title: tr('그림 내려받기'),
+                  subtitle: !sync.listed ? tr('탭해서 확인') : n == 0 ? tr('그림을 모두 받았어요.') : trf('그림 {0}장 · 약 {1}MB', [n, mb]),
+                  onTap: sync.listed && n == 0 ? null : () => openFull(context, (_) => const SyncScreen())),
+              ]);
+            },
           ),
           const SizedBox(height: 16),
           _SectionTitle(tr('정보')),

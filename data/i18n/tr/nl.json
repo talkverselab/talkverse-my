@@ -661,6 +661,15 @@
 "환불은 구입한 스토어(App Store · Google Play)의 정책에 따릅니다.": "Terugbetalingen volgen het beleid van de store waar je hebt gekocht (App Store · Google Play).",
 "회사": "Bedrijf",
 "필수": "Verplicht",
-"토크버스 필수 회화": "Talkverse essentiële dialogen"
+"토크버스 필수 회화": "Talkverse essentiële dialogen",
+"와이파이에서 받기를 권해요.": "We raden aan via wifi te downloaden.",
+"「나중에」를 고르면 받지 않고 앱을 엽니다. 프로필의 「그림 내려받기」에서 언제든 받을 수 있어요.": "Kies je ‘Later’, dan opent de app zonder te downloaden. Je kunt altijd nog downloaden via ‘Afbeeldingen downloaden’ in Profiel.",
+"그림 목록을 받지 못했어요. 인터넷 연결을 확인해 주세요.": "De lijst met afbeeldingen kon niet worden opgehaald. Controleer je internetverbinding.",
+"그림을 모두 받았어요.": "Alle afbeeldingen zijn gedownload.",
+"그림 {0}장을 받지 못했어요.": "{0} afbeeldingen konden niet worden gedownload.",
+"다시 받기": "Opnieuw downloaden",
+"그만 받기": "Stoppen met downloaden",
+"앱 열기": "App openen",
+"그만 받고 앱 열기": "Stoppen met downloaden en de app openen"
 }
 }
