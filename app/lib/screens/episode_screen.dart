@@ -1,3 +1,4 @@
+import '../services/turn_text.dart';
 import '../data/entitlement.dart';
 import '../widgets/locked_episode.dart';
 import 'dart:convert';
@@ -287,7 +288,7 @@ class _EpisodeBubble extends StatelessWidget {
                     if (showKo && turn.ko != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        turn.ko!,
+                        turn.koShown,
                         style: const TextStyle(fontSize: 13, color: AppColors.tintaLight),
                       ),
                     ],
@@ -300,7 +301,7 @@ class _EpisodeBubble extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          '✎ ${turn.note}',
+                          '✎ ${turn.noteShown}',
                           style: const TextStyle(fontSize: 11, color: AppColors.tinta),
                         ),
                       ),

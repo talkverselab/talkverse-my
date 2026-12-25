@@ -2,6 +2,7 @@ import '../main.dart';
 import '../screens/episode_screen.dart';
 import '../screens/grammar_lesson_screen.dart';
 import 'speak_match.dart';
+import 'turn_text.dart';
 import '../core/l10n.dart';
 
 /// 검색 대상 문장 — 회화 턴 + 문법 예문.
@@ -33,8 +34,17 @@ class ChunkIndexService {
 
   List<IndexedSentence> get all => _all;
 
-  Future<void> ensureLoaded() async {
-    if (_loaded) return;
+  Future<void>? _loading;
+
+  /// 화면 언어·학습자가 바뀌면 다음에 열 때 다시 읽는다(열려 있는 화면은 읽던 것을 그대로 쓴다).
+  void markStale() => _loaded = false;
+
+  Future<void> ensureLoaded() => _loaded ? Future.value() : (_loading ??= _load().whenComplete(() => _loading = null));
+
+  Future<void> _load() async {
+    _all.clear();
+    _index.clear();
+    _surface.clear();
     await EpisodeCatalog.instance.ensureLoaded();
     final titles = {
       for (final m in EpisodeCatalog.instance.all) '${m.level}/${m.id}': m.title,
@@ -44,7 +54,7 @@ class ChunkIndexService {
       _add(IndexedSentence(
         t.es,
         t.rd ?? '',
-        t.ko ?? '',
+        t.koShown,
         trf('회화 · {0}', [titles['${t.level}/${t.episodeId}'] ?? t.level]),
         EpisodeCatalog.instance.speaker(t.level, t.speaker, episodeId: t.episodeId).gender,
       ));
@@ -82,6 +92,8 @@ class ChunkIndexService {
 
   static String _norm(String s) => SpeakMatch.words(s).join(' ');
 
+  static bool _hasBurmese(String s) => RegExp(r'[\u1000-\u109F\uAA60-\uAA7F]').hasMatch(s);
+
   static bool _hasHangul(String s) => RegExp(r'[가-힣]').hasMatch(s);
 
   String _display(String key) {
@@ -100,13 +112,14 @@ class ChunkIndexService {
   List<ChunkHit> search(String query) {
     final q = query.trim();
     if (q.isEmpty) return const [];
-    // 한글 → 뜻·독음에서 찾는다.
-    if (_hasHangul(q)) {
+    // 미얀마 글자가 없으면 → 화면에 보이는 뜻(화면 언어)에서 찾는다. 한글이면 독음에서도.
+    if (!_hasBurmese(q)) {
+      final low = q.toLowerCase(), hangul = _hasHangul(q);
       final hits = [
         for (final s in _all)
-          if (s.ko.contains(q) || s.rd.contains(q)) s,
+          if (s.ko.toLowerCase().contains(low) || (hangul && s.rd.contains(q))) s,
       ];
-      return hits.isEmpty ? const [] : [ChunkHit(q, hits)];
+      if (hits.isNotEmpty || hangul) return hits.isEmpty ? const [] : [ChunkHit(q, hits)];
     }
     final nq = _norm(q);
     if (nq.isEmpty) return const [];

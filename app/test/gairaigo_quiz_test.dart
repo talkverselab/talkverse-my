@@ -16,6 +16,12 @@ void main() {
     expect(gairaigoMisspellings('ကော်ဖီ', {'ကော်ဖီ'}).length, greaterThanOrEqualTo(3));
   });
 
+  test('뜻이 겹치는 낱말은 보기에 같이 나오지 않는다', () {
+    expect(sharesMeaning('차 · 버스', '버스'), isTrue);
+    expect(sharesMeaning('안녕 (헤어질 때)', '여보세요 · 안녕'), isTrue);
+    expect(sharesMeaning('소파 (긴 의자)', '킬로 (무게)'), isFalse);
+  });
+
   testWidgets('퀴즈 복습 — 보기 4개, 10문제 뒤 결과, 폭 320 넘침 없음', (t) async {
     t.view.physicalSize = const Size(320, 700);
     t.view.devicePixelRatio = 1;

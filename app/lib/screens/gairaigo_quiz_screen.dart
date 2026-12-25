@@ -31,6 +31,14 @@ const _swapGroups = [
 /// 받침 자리에서 서로 바꿔 보는 자음(뒤에 ် 가 붙는 자리).
 const _finals = ['က', 'တ', 'ပ', 'န', 'မ', 'င'];
 
+/// 뜻이 하나라도 겹치는가(「차 · 버스」와 「버스」) — 한 문제의 보기에 같이 나오면 답이 둘이 된다. 괄호 속 풀이는 빼고 견준다.
+bool sharesMeaning(String a, String b) {
+  Set<String> parts(String s) => {
+        for (final p in s.replaceAll(RegExp(r'[(（].*?[)）]'), '').split(RegExp(r'[,;·/、，；]'))) if (p.trim().isNotEmpty) p.trim().toLowerCase(),
+      };
+  return a == b || parts(a).intersection(parts(b)).isNotEmpty;
+}
+
 /// 규칙을 어긴 꼴들(실제 단어와 겹치는 것은 뺀다).
 List<String> gairaigoMisspellings(String my, Set<String> real) {
   final c = my.runes.map(String.fromCharCode).toList();
@@ -109,7 +117,7 @@ class _GairaigoQuizScreenState extends State<GairaigoQuizScreen> {
       if (k.isEven && miss.length == 3) {
         qs.add(_Q(w, true, [w.my, ...miss]..shuffle(_rnd)));
       } else {
-        final others = ({for (final o in uniq) if (o.ko != w.ko) o.ko}.toList()..shuffle(_rnd)).take(3);
+        final others = ({for (final o in uniq) if (!sharesMeaning(o.ko, w.ko)) o.ko}.toList()..shuffle(_rnd)).take(3);
         qs.add(_Q(w, false, [w.ko, ...others]..shuffle(_rnd)));
       }
     }

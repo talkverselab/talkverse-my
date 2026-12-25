@@ -75,6 +75,7 @@ class KoReadingText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!showHangulReading) return const SizedBox.shrink(); // 한글 독음은 한국어 화면에서만(12-26)
     return ValueListenableBuilder<bool>(
       valueListenable: KoReadingPrefs.show,
       builder: (context, on, _) {

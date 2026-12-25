@@ -1,3 +1,4 @@
+import 'services/chunk_index_service.dart';
 import 'services/word_book.dart';
 import 'services/dialogue_service.dart';
 import 'services/pitch_coach.dart';
@@ -79,6 +80,7 @@ Future<void> embedInit({bool embedded = false}) async {
     L0Data.clear();
     PitchCoach.instance.clearData();
     WordBook.clear();
+    ChunkIndexService.instance.markStale();
     VocabCatalog.instance.clear();
     DialogueService.instance.reloadGloss();
   });
@@ -86,6 +88,7 @@ Future<void> embedInit({bool embedded = false}) async {
   ScriptSync.instance.applied.addListener(() => AppLangPrefs.reload().ignore());
   await _safe('화면 언어', AppLangPrefs.load);
   await _safe('학습자', LearnerPrefs.load);
+  LearnerPrefs.name.addListener(ChunkIndexService.instance.markStale);
   LearnerPrefs.gender.addListener(() => DialogueService.instance.reloadGloss()); // 알렉스판 ↔ 스텔라판 다시 고름
   await _safe('성과', AchievementService.instance.load);
   Achieve.touch(); // 공부한 날(연속 일수)
