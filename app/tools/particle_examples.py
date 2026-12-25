@@ -62,7 +62,7 @@ def load_turns():
                 continue
             turns.append({"my": my, "rd": t.get("rd") or read(my), "ko": t["ko"], "region": region,
                           "ep": d.get("id") or os.path.basename(f)[:-5],
-                          "bases": {b for _, b, _ in (t.get("lemmas") or [])}})
+                          "bases": {l[1] for l in (t.get("lemmas") or [])}})
     return turns
 
 

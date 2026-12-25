@@ -97,7 +97,7 @@ class _LemmaSentenceState extends State<LemmaSentence> {
         children.add(GestureDetector(
           onTap: () {
             widget.onWord?.call();
-            showWordSheet(context, row, reading: p.lemma!.reading);
+            showWordSheet(context, row, reading: p.lemma!.reading, sense: p.lemma!.sense);
           },
           child: Container(
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.ai, width: 1.2))),

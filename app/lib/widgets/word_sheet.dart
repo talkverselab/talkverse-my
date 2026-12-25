@@ -10,7 +10,7 @@ import '../services/word_service.dart';
 
 /// 단어 한 개의 작은 시트 — 단어·라틴 읽기(있으면)·뜻·품사·절벽 구간. 문장 레마·칩에서 연다(2026-11-04).
 /// 읽기는 레마 칸을 먼저, 비어 있으면 읽기표(`WordService.readings`).
-Future<void> showWordSheet(BuildContext context, WordRow word, {String reading = ''}) async {
+Future<void> showWordSheet(BuildContext context, WordRow word, {String reading = '', String sense = ''}) async {
   final r = reading.isNotEmpty ? reading : (await WordService.instance.readings())[word.word] ?? '';
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
@@ -18,14 +18,15 @@ Future<void> showWordSheet(BuildContext context, WordRow word, {String reading =
     backgroundColor: AppColors.washi,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-    builder: (_) => WordSheet(word: word, reading: r),
+    builder: (_) => WordSheet(word: word, reading: r, sense: sense),
   );
 }
 
 class WordSheet extends StatelessWidget {
   final WordRow word;
   final String reading;
-  const WordSheet({super.key, required this.word, this.reading = ''});
+  final String sense; // 이 문장에서의 뜻(단어장 뜻과 다를 때만) — 크게 먼저, 단어장 뜻은 아래에 작게
+  const WordSheet({super.key, required this.word, this.reading = '', this.sense = ''});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +56,11 @@ class WordSheet extends StatelessWidget {
                 if (_pos(w.pos) != null) _chip(_pos(w.pos)!, AppColors.muted),
               ]),
               const SizedBox(height: 12),
-              Text((w.meaningKo ?? '').isEmpty ? '—' : trw(w.meaningKo!), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.sumi, height: 1.35)),
+              if (sense.isNotEmpty) ...[
+                Text(trw(sense), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.sumi, height: 1.35)),
+                if ((w.meaningKo ?? '').isNotEmpty) Text(trw(w.meaningKo!), style: const TextStyle(fontSize: 14, color: AppColors.sumiLight, height: 1.5)),
+              ] else
+                Text((w.meaningKo ?? '').isEmpty ? '—' : trw(w.meaningKo!), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.sumi, height: 1.35)),
             ]),
           ),
         ),

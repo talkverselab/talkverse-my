@@ -17,7 +17,7 @@ class LemmaChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final seen = <String>{};
-    final lemmas = [for (final l in turn.lemmas) if (seen.add(l.base)) l];
+    final lemmas = [for (final l in turn.lemmas) if (seen.add('${l.base}|${l.sense}')) l];
     if (lemmas.isEmpty) return const SizedBox.shrink();
     return FutureBuilder<Map<String, WordRow>>(
       key: ValueKey('${turn.num}:${turn.tl}'),
@@ -32,9 +32,9 @@ class LemmaChips extends StatelessWidget {
             for (final l in lemmas)
               LemmaChip(
                 label: l.base,
-                gloss: found[l.base]?.meaningKo == null ? null : trw(found[l.base]!.meaningKo!),
+                gloss: l.sense.isNotEmpty ? trw(l.sense) : (found[l.base]?.meaningKo == null ? null : trw(found[l.base]!.meaningKo!)),
                 compact: compact,
-                onTap: found[l.base] == null ? null : () => showWordSheet(context, found[l.base]!, reading: l.reading),
+                onTap: found[l.base] == null ? null : () => showWordSheet(context, found[l.base]!, reading: l.reading, sense: l.sense),
               ),
             if (snap.connectionState == ConnectionState.done && found.isEmpty)
               Text(tr('단어장에 없는 말'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),

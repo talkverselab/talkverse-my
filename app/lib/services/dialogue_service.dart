@@ -22,7 +22,8 @@ import 'learner_prefs.dart';
 /// 문장 어절 한 개(턴 `lemmas`, `tools/add_lemmas.py` — 아직 안 채운 편은 비어 있음): 표면형·기본형·라틴 읽기.
 class Lemma {
   final String surface, base, reading;
-  const Lemma(this.surface, this.base, this.reading);
+  final String sense; // 이 문장에서의 뜻(한국어) — 단어장 뜻과 다를 때만(넷째 칸, uk 12-26). 화면에는 trw() 로
+  const Lemma(this.surface, this.base, this.reading, [this.sense = '']);
 }
 
 class DialogueTurn {
@@ -77,7 +78,7 @@ class DialogueTurn {
       tags: tags,
       newWords: _strings(j['new']),
       art: j['art'] as String?,
-      lemmas: [for (final l in (j['lemmas'] as List? ?? const [])) if (l is List && l.length >= 2) Lemma('${l[0]}', '${l[1]}', l.length > 2 ? '${l[2]}' : '')],
+      lemmas: [for (final l in (j['lemmas'] as List? ?? const [])) if (l is List && l.length >= 2) Lemma('${l[0]}', '${l[1]}', l.length > 2 ? '${l[2]}' : '', l.length > 3 ? '${l[3]}' : '')],
       ui: j['ui'] as String? ?? '',
       at: j['at'] as String? ?? '',
       stamp: j['stamp'] as String? ?? '',

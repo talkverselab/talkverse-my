@@ -22,7 +22,8 @@ class WordBook {
     if (_m != null) return _m!;
     final m = <String, (int, L0Word)>{};
     try {
-      final j = gloss<Map<String, dynamic>>(json.decode(await ScriptSync.instance.load('words_my.json')) as Map<String, dynamic>);
+      // 여기서 gloss() 로 옮기지 않는다 — 아래 trw() 가 한 번만 옮긴다(두 번 찾으면 다른 뜻이 나올 수 있다, uk 12-26)
+      final j = json.decode(await ScriptSync.instance.load('words_my.json')) as Map<String, dynamic>;
       l0End = ((j['ends'] as List).first as num).toInt();
       var r = 0;
       for (final w in (j['words'] as List).cast<List>()) {
@@ -41,7 +42,7 @@ class WordBook {
     for (final t in d.turns) {
       for (final l in t.lemmas) {
         final e = m[l.base];
-        if (e == null || e.$1 <= l0End || !seen.add(l.base)) continue;
+        if (e == null || l.sense.isNotEmpty || e.$1 <= l0End || !seen.add(l.base)) continue; // 이 문장에서 다른 뜻이면 새 단어로 소개하지 않는다
         out.add(e.$2);
         if (out.length >= max) return out;
       }

@@ -83,6 +83,37 @@ def lemmas_for(text: str, readings: dict, known: set = frozenset()):
     return out
 
 
+# 단어장에 없지만 한 낱말인 것 — 조각으로 나누면 엉뚱한 뜻이 나온다(ကိုရင် 사미승 → 「~을/를」+「~하면」). 한 어절 안에서만 잇는다(12-26)
+JOIN = {"ကနေ", "မလို့", "မနှစ်က", "ကိုရင်", "ကန်တော့", "ဆူးလေ", "ခဏခဏ", "မြေပဲ"}
+# 문장마다 바로잡은 것 {문장: [[몇째 칩, 기본형, 뜻]]} — 뜻이 있으면 넷째 칸(단어장 뜻과 다른 이 문장의 뜻), 기본형이 여럿이면 다시 나눔
+SENSE = json.loads((ROOT / "tools/lemma_sense_my.json").read_text(encoding="utf-8")) if (ROOT / "tools/lemma_sense_my.json").exists() else {}
+
+
+def join(ls, readings):
+    out, i = [], 0
+    while i < len(ls):
+        for n in (3, 2):
+            g = ls[i:i + n]
+            w = "".join(x[1] for x in g)
+            if len(g) == n and len({x[0] for x in g}) == 1 and w in JOIN and w in g[0][0]:
+                out.append([g[0][0], w, readings.get(w) or " ".join(x[2] for x in g if x[2])])
+                i += n
+                break
+        else:
+            out.append(ls[i])
+            i += 1
+    return out
+
+
+def refine(text, ls, readings):
+    """JOIN 으로 잇고, SENSE 에 적힌 문장은 칩의 기본형·뜻을 바로잡는다."""
+    out = join(ls, readings)
+    for i, bases, sense in sorted(SENSE.get(text, []), reverse=True):
+        x = out[i]
+        out[i:i + 1] = [[x[0], b, readings.get(b, "")] for b in bases] if len(bases) > 1 or bases[0] != x[1] else [x[:3] + [sense]]
+    return out
+
+
 def episode_files(targets=None):
     """편 파일 목록 — 기본은 dialogues/R*/<주제>/*.json 전부, 인자로 폴더·파일을 주면 그 범위만. 정렬된 리스트."""
     if not targets:
@@ -144,8 +175,9 @@ def run(targets=None, words_csv: Path | None = None, verbose: bool = True) -> tu
     for f, doc in docs.items():
         changed = False
         for t in doc.get("turns", []):
-            ls = lemmas_for(t.get("my") or t.get("es") or "", readings, known)
-            for _, base, _ in ls:
+            text = t.get("my") or t.get("es") or ""
+            ls = refine(text, lemmas_for(text, readings, known), readings)
+            for _, base, *_ in ls:
                 total += 1
                 if base in known:
                     hit += 1

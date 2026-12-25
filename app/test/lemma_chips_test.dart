@@ -62,6 +62,14 @@ void main() {
     expect(turns.every((t) => t.lemmas.isEmpty || t.lemmas.every((l) => l.surface.isNotEmpty && l.base.isNotEmpty)), isTrue);
   });
 
+  test('문장에 맞는 뜻(넷째 칸) — 「~하지 마」의 နဲ့ 는 「~와/과」가 아니고, 한 낱말은 나누지 않는다', () {
+    final turns = DialogueService.instance.all.expand((d) => d.turns).toList();
+    final neg = [for (final t in turns) for (final l in t.lemmas) if (l.base == 'နဲ့' && l.surface.startsWith('မ') && l.surface.endsWith('နဲ့')) l];
+    expect(neg, isNotEmpty);
+    expect(neg.where((l) => l.sense != '~하지 마(금지)').map((l) => l.surface), isEmpty);
+    expect(turns.expand((t) => t.lemmas).where((l) => l.base == 'ဆူး' && l.surface.startsWith('ဆူးလေ')), isEmpty);
+  });
+
   test('WordService.byLemmas — 있는 말만, 중복은 순위 높은 것', () async {
     final r = await WordService.instance.byLemmas(['ကို', 'ဘယ်လောက်လဲ', 'မင်္ဂလာပါ', '']);
     expect(r.keys.toSet(), {'ကို', 'ဘယ်လောက်လဲ'});
