@@ -74,8 +74,8 @@ void main() {
     expect(DialogueService.nameGender('택시 기사'), 'male');
     expect(DialogueService.nameGender('수수 어머니'), 'female');
     expect(DialogueService.nameGender('여자 상인'), 'female');
-    expect(DialogueService.nameGender('ဒေါ်မြ'), 'female');
-    expect(DialogueService.nameGender('ဦးထွန်း'), 'male');
+    expect(DialogueService.nameGender('도 먀'), 'female');
+    expect(DialogueService.nameGender('우 툰'), 'male');
     final sample = DialogueService.instance.byId('r1_friends_a1');
     if (sample != null) {
       expect(sample.speakerName('B'), '수수'); // 화면 이름(데이터는 စုစု)
