@@ -79,7 +79,7 @@ void main() {
     await settle(t, find.byKey(const ValueKey('sense-finish')));
     expect(t.takeException(), isNull);
     expect(find.byKey(const ValueKey('legend-1')), findsOneWidget);
-    expect(find.textContaining('몽힝가가 정치보다 격하다'), findsOneWidget);
+    expect(find.textContaining('몽힝가가 권투보다 격하다'), findsOneWidget);
     expect(find.textContaining('{', findRichText: true), findsNothing);
     expect(plainMarked('ဆိုင် {မှာ|3}'), 'ဆိုင် မှာ');
     await t.tap(find.byKey(const ValueKey('sense-finish')));
