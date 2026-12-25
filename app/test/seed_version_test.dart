@@ -29,7 +29,7 @@ void main() {
     expect(prefs.containsKey('words_cliff_v1'), isFalse);
     final words = await loader.wordCount();
     final turns = await loader.turnCount();
-    expect(words, 1517); // 절벽 1,500 + uk 세션 보충 19(rank 3001~) − 문화 점검으로 뺀 2(비속어·잘못 적힌 겹침, 12-25)
+    expect(words, 1497); // 절벽 1,500 + uk 세션 보충 19(rank 3001~) − 뺀 22(비속어·깎아내리는 말·겹친 낱말, 12-25·12-26)
     // 회화 턴 = 편 파일 전부(dialogues/R*/, 2026-11-07) — 편 수는 작가 세션이 늘리므로 DialogueService 와 같은지만
     await DialogueService.instance.ensureLoaded();
     expect(turns, DialogueService.instance.turnTotal);

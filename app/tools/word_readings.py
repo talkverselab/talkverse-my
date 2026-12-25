@@ -28,6 +28,7 @@ def source() -> str:
 def main():
     known = [r["word"] for r in csv.DictReader(WORDS_CSV.open(encoding="utf-8-sig"))]
     src = {r["word"]: (r.get("reading") or "").strip() for r in csv.DictReader(io.StringIO(source()))}
+    src.update(json.loads((ROOT / "tools/reading_fix_my.json").read_text(encoding="utf-8")))  # 이 앱에서 고친 읽기(12-26) — 목록 것보다 먼저
     out = {w: src[w] for w in known if src.get(w)}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     print(f"{len(out)} / {len(known)} 어 읽기 → {OUT.relative_to(ROOT)}")

@@ -107,7 +107,7 @@ def load_readings(path: Path | None = None, fallback_docs=()) -> dict:
                 raw = r.read().decode("utf-8")
         except Exception as e:  # 오프라인
             print(f"add_lemmas: 읽기 목록을 받지 못함({e}) — 기존 lemmas 의 읽기를 재사용", file=sys.stderr)
-    out = {}
+    out = json.loads((ROOT / "tools/reading_fix_my.json").read_text(encoding="utf-8"))  # 이 앱에서 고친 읽기(12-26)가 목록 것보다 먼저
     if raw:
         for row in csv.DictReader(io.StringIO(raw)):
             w, rd = (row.get("word") or "").strip(), (row.get("reading") or "").strip()

@@ -33,6 +33,8 @@ SRC -= RD
 import csv
 WORDS = list(dict.fromkeys(r['ko'] for r in csv.DictReader((APP / 'assets/data/freq/lang_es_top.csv').open(encoding='utf-8')) if r['ko']))
 WORDS += [w[2] for w in json.load(open(APP / 'assets/data/words_my.json', encoding='utf-8'))['words'] if w[2] and w[2] not in WORDS]
+# 단어표에서 바꾸거나 뺀 옛 뜻(12-26) — 단어표는 앱 안에만 있고 번역은 서버로 가므로, 옛 앱(빌드 39 까지)에서 한국어로 보이지 않게 번역을 남긴다
+WORDS += [k for k in json.load(open(GIT / 'data/i18n/old_word_glosses.json', encoding='utf-8')) if k not in WORDS]
 for d in sorted(glob.glob(str(GIT / 'data/i18n/content_tr/*/'))):
     code = Path(d).name; ok = {}; bad = {'한글': 0, '자리표': 0, '미얀마 글자': 0}
     for f in sorted(glob.glob(d + '/c*.json') + glob.glob(d + '/n*.json')):

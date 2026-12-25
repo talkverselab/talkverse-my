@@ -31,6 +31,8 @@ class ArtService {
 
   String _base = '';
   final Map<String, String> _byWord = {}; // word → key_512
+  /// 단어표에서 철자를 바로잡은 낱말 → 서버 그림 목록에 있는 옛 철자(12-26).
+  static const _oldSpelling = {'တစ်ခုခု': 'တခုခု', 'ဥက္ကဋ္ဌ': 'ဥက္ကဌ'};
   Future<void>? _loading;
   bool get isLoaded => _byWord.isNotEmpty;
 
@@ -38,7 +40,7 @@ class ArtService {
   /// 순위로는 찾지 않는다 — 그림 목록의 순위가 낱말표와 달라 엉뚱한 그림이 붙는다(ကို → 모힝가, uk 12-26).
   Future<String?> urlFor(String word) async {
     await _ensure();
-    final key = _byWord[word];
+    final key = _byWord[word] ?? _byWord[_oldSpelling[word]];
     if (key == null || _base.isEmpty) return null;
     return _base.endsWith('/') ? '$_base$key' : '$_base/$key';
   }
@@ -112,7 +114,7 @@ class ArtService {
 
   /// 로드 없이 즉시 조회(이미 받아 둔 경우만).
   String? urlForSync(String word) {
-    final key = _byWord[word];
+    final key = _byWord[word] ?? _byWord[_oldSpelling[word]];
     if (key == null || _base.isEmpty) return null;
     return _base.endsWith('/') ? '$_base$key' : '$_base/$key';
   }

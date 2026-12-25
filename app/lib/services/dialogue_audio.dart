@@ -29,7 +29,8 @@ class DialogueAudio {
   int _gen = 0;
 
   static String _norm(String s) =>
-      s.replaceAll(RegExp(r'\([^)]*\)|（[^）]*）|\{[a-z_]+\}'), '').replaceAll(RegExp(r'[\s…။၊!?.,~♪「」' "'" r'"]'), '');
+      // 철자만 바로잡은 줄(အံ့သြ → အံ့ဩ, 12-26)은 소리가 같으므로 옛 녹음을 그대로 쓴다
+      s.replaceAll('အံ့သြ', 'အံ့ဩ').replaceAll(RegExp(r'\([^)]*\)|（[^）]*）|\{[a-z_]+\}'), '').replaceAll(RegExp(r'[\s…။၊!?.,~♪「」' "'" r'"]'), '');
 
   Future<void> _load() => _loading ??= () async {
         try {
