@@ -3,7 +3,7 @@
   python3 tools/grok/scene_prompts_my.py <편id>:<컷,컷> ...    예) r1_survival_s1:1,2,3,4 r1_culture_a1:1,4
   → data/review/scenes/<편id>_<n>_prompt.md (경로 출력)
 보내기 = grok_req.py <요청문> data/review/scenes/<편id>_<n>.jpg <캐릭터 시트> [<같은 편 1번 컷>] — 「빠른」, 새 챗, 컷마다 한 요청.
-컷 n = 턴 (2n-1, 2n) 한 쌍의 순간. 학습자 = 남자판(CHARACTERS.md), 결과 1168×784 로 맞춤은 올릴 때."""
+편마다 컷 4장(대사가 8줄보다 적으면 두 줄에 한 장), 컷 n = 대사를 컷 수로 고르게 나눈 n번째 부분(앱 art_service.dart cutNo 와 같은 규칙, 12-26). 학습자 = 남자판(CHARACTERS.md), 결과 1168×784 로 맞춤은 올릴 때."""
 import glob, json, sys
 from pathlib import Path
 APP = Path(__file__).resolve().parents[2]
@@ -23,7 +23,7 @@ def ep_of(eid):
 
 
 def prompt(e, n):
-    t = e['turns']; pr = t[2 * n - 2:2 * n]; total = (len(t) + 1) // 2
+    t = e['turns']; total = min(4, (len(t) + 1) // 2); pr = [x for i, x in enumerate(t) if i * total // len(t) + 1 == n]
     who = [DESC['A']] + [DESC.get(v) or SIDE.get(v) or f'{v}(조연, 같은 점토 화풍, 컷마다 같은 얼굴·옷)' for k, v in e['speakers'].items() if k != 'A']
     twist = any(x['num'] == e.get('twist') for x in pr)
     ref = '두 번째 첨부 = 이 편의 1번 컷 — 장소·조명·인물 차림을 이 컷과 똑같이.\n' if n > 1 else ''

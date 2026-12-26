@@ -15,7 +15,7 @@ import 'learner_prefs.dart';
 ///   → `{lang, level, count, base, items:[{id, rank, level, word, reading, ko, en, pos, key_1024, key_512}]}`
 /// - 그림 = `base + key` (512·1024 webp, 1년 캐시). 
 /// 매니페스트는 Prefs 에 하루 캐시하고, 없으면 그림 없이 카드가 그대로 나온다(실패해도 화면은 멀쩡해야 한다).
-/// 장면 컷(2026-11-04): `GET /art/my/scene/manifest?episode=<편id>` → `{base, items:[{episode, cut, key_1168, key_584}]}`, 턴 → 컷 (num+1)÷2.
+/// 장면 컷(2026-11-04): `GET /art/my/scene/manifest?episode=<편id>` → `{base, items:[{episode, cut, key_1168, key_584}]}`, 턴 → 컷은 [cutNo].
 /// 시작 때 `ContentSync` 가 받아 둔 전체 장면 색인을 먼저 보고, 없을 때만 편 단위로 네트워크. 학습자가 여자면 `<편id>_f` 컷을 먼저 찾는다.
 class ArtService {
   ArtService._();
@@ -61,17 +61,25 @@ class ArtService {
     return MapEntry(best, _base.endsWith('/') ? '$_base$key' : '$_base/$key');
   }
 
-  /// 편의 장면 컷(A·B 한 쌍당 1장) — 턴 번호 → 컷 (num+1)÷2. 없으면 가장 가까운 컷, 편에 컷이 하나도 없으면 null.
-  /// 학습자 성별이 여자면 여자판 컷(`<편id>_f`)을 먼저 — 없으면 기본 컷(코드만, 컷 제작은 Grok 보류 중).
-  Future<String?> sceneCut(String episodeId, int turnNum, {bool large = false}) async {
-    final n = (turnNum + 1) ~/ 2;
-    if (LearnerPrefs.isFemale) {
-      final f = await _sceneCuts('${episodeId}_f', large: large);
-      if (f[n] != null) return f[n];
-    }
-    final cuts = await _sceneCuts(episodeId, large: large);
+  /// 대사 [turnNum](1부터)에 보일 컷 번호 — 대사 [total]줄을 컷 [cuts]장으로 고르게 나눈다(모든 앱 같은 규칙, 12-26).
+  /// 그림은 대화 전체를 넷으로 나눠 그렸다. 두 줄에 한 컷씩 넘기면 12줄짜리 편은 그림이 대사보다 앞서간다. 8줄·4컷은 두 줄에 한 컷 그대로.
+  static int cutNo(int turnNum, int total, int cuts) => total < 1 ? 1 : ((turnNum - 1) * cuts ~/ total + 1).clamp(1, cuts);
+
+  /// [cuts](컷 번호 → 주소) 가운데 이 대사의 것. 빠진 번호면 가장 가까운 컷, 하나도 없으면 null.
+  static String? pickCut(Map<int, String> cuts, int turnNum, int total) {
     if (cuts.isEmpty) return null;
+    final n = cutNo(turnNum, total, cuts.keys.reduce((a, b) => a > b ? a : b));
     return cuts[n] ?? cuts[cuts.keys.reduce((a, b) => (a - n).abs() <= (b - n).abs() ? a : b)];
+  }
+
+  /// 편의 장면 컷 — [total] = 그 편의 대사 줄 수. 편에 컷이 하나도 없으면 null.
+  /// 학습자 성별이 여자면 여자판 컷(`<편id>_f`)을 먼저(컷 수도 여자판 것으로) — 없으면 기본 컷.
+  Future<String?> sceneCut(String episodeId, int turnNum, {required int total, bool large = false}) async {
+    if (LearnerPrefs.isFemale) {
+      final f = pickCut(await _sceneCuts('${episodeId}_f', large: large), turnNum, total);
+      if (f != null) return f;
+    }
+    return pickCut(await _sceneCuts(episodeId, large: large), turnNum, total);
   }
 
   Future<Map<int, String>> _sceneCuts(String episodeId, {bool large = false}) async {
