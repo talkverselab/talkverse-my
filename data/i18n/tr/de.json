@@ -670,6 +670,14 @@
 "다시 받기": "Erneut herunterladen",
 "그만 받기": "Download stoppen",
 "앱 열기": "App öffnen",
-"그만 받고 앱 열기": "Download stoppen und App öffnen"
+"그만 받고 앱 열기": "Download stoppen und App öffnen",
+"학습 자료 내려받기": "Lernmaterial herunterladen",
+"학습 자료를 내려받는 중": "Lernmaterial wird heruntergeladen",
+"모두 받았어요.": "Alles ist heruntergeladen.",
+"{0}개를 받지 못했어요.": "Nicht heruntergeladen: {0}",
+"그림 {0}장": "{0} Bilder",
+"회화 음성 {0}개": "{0} Dialog-Audios",
+"약 {0}MB": "ca. {0} MB",
+"「나중에」를 고르면 받지 않고 앱을 엽니다. 「프로필 · 설정」에서 언제든 받을 수 있어요.": "Wenn du „Später“ wählst, öffnet sich die App ohne Download. Unter „Profil · Einstellungen“ kannst du jederzeit herunterladen."
 }
 }

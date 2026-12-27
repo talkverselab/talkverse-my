@@ -90,6 +90,7 @@ Future<void> embedInit({bool embedded = false}) async {
   await _safe('학습자', LearnerPrefs.load);
   LearnerPrefs.name.addListener(ChunkIndexService.instance.markStale);
   LearnerPrefs.gender.addListener(() => DialogueService.instance.reloadGloss()); // 알렉스판 ↔ 스텔라판 다시 고름
+  LearnerPrefs.gender.addListener(() => ContentSync.instance.setVoice(LearnerPrefs.isFemale)); // 받을 음성도 그 성별 판으로
   await _safe('성과', AchievementService.instance.load);
   Achieve.touch(); // 공부한 날(연속 일수)
   AppVersion.load().ignore(); // 프로필의 앱 버전 글자
@@ -112,7 +113,7 @@ Future<bool> _startupWork() async {
     _safe('그림 목록', () async {
       final v = WidgetsBinding.instance.platformDispatcher.views.first;
       final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
-      syncFirst = await ContentSync.instance.init(large: wide).timeout(artWait);
+      syncFirst = await ContentSync.instance.init(large: wide, female: LearnerPrefs.isFemale).timeout(artWait);
     }),
   ]);
   return syncFirst;

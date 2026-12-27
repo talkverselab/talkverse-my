@@ -5,7 +5,7 @@ import '../core/theme.dart';
 import '../services/content_sync.dart';
 import '../widgets/spanish_decor.dart';
 
-/// 그림(장면 컷·단어 그림) 내려받기 — 개수·크기를 먼저 보이고 「지금 받기 / 나중에」를 묻는다. 누르기 전에는 받지 않는다.
+/// 학습 자료(회화 음성·장면 컷·단어 그림) 내려받기 — 개수·크기를 먼저 보이고 「지금 받기 / 나중에」를 묻는다. 누르기 전에는 받지 않는다.
 /// 「나중에」·「그만 받기」는 정말 멈추고, 같은 그림이면 켤 때 다시 묻지 않는다(사용자 승인 2026-12-25).
 /// [next] 가 있으면 켤 때(끝나면 그 화면으로), 없으면 프로필 → 설정에서 연 것(끝나면 닫는다).
 class SyncScreen extends StatefulWidget {
@@ -19,6 +19,16 @@ class SyncScreen extends StatefulWidget {
   /// 이번 실행에서 이 화면을 지나갔는지 — 「나중에」 뒤 화면 언어를 골라 앱이 다시 그려져도 또 묻지 않는다.
   static bool passed = false;
 
+  /// 「회화 음성 2976개 · 그림 40장 · 약 64MB」 — 남은 것만 적는다. 남은 것이 없으면 빈 글.
+  static String sizeText() {
+    final r = ContentSync.instance.estimate;
+    return [
+      if (r.audio > 0) trf('회화 음성 {0}개', [r.audio]),
+      if (r.pics > 0) trf('그림 {0}장', [r.pics]),
+      if (r.audio + r.pics > 0) trf('약 {0}MB', [r.mb]),
+    ].join(' · ');
+  }
+
   @override
   State<SyncScreen> createState() => _SyncScreenState();
 }
@@ -29,7 +39,7 @@ class _SyncScreenState extends State<SyncScreen> {
   bool _started = false;
   bool _listing = false; // 설정에서 열었는데 목록이 아직 없어 받는 중
   int _failed = 0;
-  late (int, int) _size = _sync.estimate; // 받는 동안 줄어들지 않게 시작할 때 값
+  late String _size = SyncScreen.sizeText(); // 받는 동안 줄어들지 않게 시작할 때 값
 
   bool get _settings => widget.next == null;
 
@@ -56,7 +66,7 @@ class _SyncScreenState extends State<SyncScreen> {
     if (!mounted) return;
     setState(() {
       _listing = false;
-      _size = _sync.estimate;
+      _size = SyncScreen.sizeText();
     });
   }
 
@@ -64,7 +74,7 @@ class _SyncScreenState extends State<SyncScreen> {
     setState(() {
       _started = true;
       _failed = 0;
-      _size = _sync.estimate;
+      _size = SyncScreen.sizeText();
     });
     await _sync.download();
     if (!mounted || _left || SyncScreen.hold) return;
@@ -122,14 +132,12 @@ class _SyncScreenState extends State<SyncScreen> {
         _sub(tr('닫기'), _go),
       ];
     }
-    final (n, mb) = _size;
-    if (_settings && n == 0) return [_note(tr('그림을 모두 받았어요.')), const SizedBox(height: 22), _sub(tr('닫기'), _go)];
+    if (_settings && _size.isEmpty) return [_note(tr('모두 받았어요.')), const SizedBox(height: 22), _sub(tr('닫기'), _go)];
     return [
-      if (!_settings) ...[_note(tr('처음 한 번만 그림을 내려받습니다. 다음부터는 바로 열립니다.')), const SizedBox(height: 14)],
-      Text(trf('그림 {0}장 · 약 {1}MB', [n, mb]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+      Text(_size, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       const SizedBox(height: 6),
       _note(tr('와이파이에서 받기를 권해요.')),
-      if (!_settings) _note(tr('「나중에」를 고르면 받지 않고 앱을 엽니다. 프로필의 「그림 내려받기」에서 언제든 받을 수 있어요.')),
+      if (!_settings) _note(tr('「나중에」를 고르면 받지 않고 앱을 엽니다. 「프로필 · 설정」에서 언제든 받을 수 있어요.')),
       const SizedBox(height: 22),
       _main(tr('지금 받기'), _start),
       const SizedBox(height: 10),
@@ -138,17 +146,16 @@ class _SyncScreenState extends State<SyncScreen> {
   }
 
   List<Widget> _progress(SyncProgress p) {
-    final (n, mb) = _size;
     return [
       ClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: LinearProgressIndicator(value: p.total == 0 ? null : p.ratio, minHeight: 10, backgroundColor: AppColors.washiDeep, color: AppColors.beni),
       ),
       const SizedBox(height: 10),
-      Text('${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text('${p.done} / ${p.total}   ·   $_size', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
       const SizedBox(height: 28),
       if (_failed > 0) ...[
-        _note(trf('그림 {0}장을 받지 못했어요.', [_failed]), color: AppColors.beni),
+        _note(trf('{0}개를 받지 못했어요.', [_failed]), color: AppColors.beni),
         const SizedBox(height: 10),
         _main(tr('다시 받기'), _start),
         const SizedBox(height: 10),
@@ -171,7 +178,7 @@ class _SyncScreenState extends State<SyncScreen> {
                   builder: (context, p, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Center(child: GradText(tr('미얀마어유니버스'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
                     const SizedBox(height: 28),
-                    Text(_started && _failed == 0 ? tr('그림을 내려받는 중') : tr('그림 내려받기'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                    Text(_started && _failed == 0 ? tr('학습 자료를 내려받는 중') : tr('학습 자료 내려받기'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
                     const SizedBox(height: 14),
                     ...(_started ? _progress(p) : _ask()),
                   ]),

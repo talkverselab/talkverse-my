@@ -17,6 +17,8 @@ for f in sorted(glob.glob(str(APP / 'lib/**/*.dart'), recursive=True)):
         k = un(m.group(1) if m.group(1) is not None else m.group(2))
         if HAN.search(k) and '$' not in k and k not in keys: keys.append(k)
 out = GIT / 'data/i18n'; out.mkdir(parents=True, exist_ok=True)
+# 코드에서는 없어졌지만 이미 설치된 앱이 쓰는 문구 — 서버 묶음에서 빠지면 그 앱에 한국어로 보인다(12-27)
+keys += [k for k in json.load(open(out / 'keep_keys.json', encoding='utf-8')) if k not in keys]
 json.dump({'s': keys}, open(out / 'ui_src.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print('문구', len(keys), '틀', sum('{0}' in k for k in keys))
 if '--seed' in sys.argv:   # 앱 안 사전 → 번역 원고 밑감(없는 파일만)

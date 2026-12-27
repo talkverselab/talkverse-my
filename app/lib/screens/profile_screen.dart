@@ -143,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
             builder: (context, _) {
               final aid = LearnerPrefs.readingAid.value;
               final sync = ContentSync.instance;
-              final (n, mb) = sync.estimate;
+              final size = SyncScreen.sizeText();
               return _SettingsGroup(items: [
               // 통합 앱(Talkverse)에서만: 다른 언어로(2026-11-09, EMBED_GUIDE 6)
               if (switchLanguage != null)
@@ -161,9 +161,9 @@ class ProfileScreen extends StatelessWidget {
               // 처음에 「나중에」를 골랐거나 받다 멈춘 그림을 이어 받는다(12-25)
               _SettingItem(
                   icon: Icons.download_outlined,
-                  title: tr('그림 내려받기'),
-                  subtitle: !sync.listed ? tr('탭해서 확인') : n == 0 ? tr('그림을 모두 받았어요.') : trf('그림 {0}장 · 약 {1}MB', [n, mb]),
-                  onTap: sync.listed && n == 0 ? null : () => openFull(context, (_) => const SyncScreen())),
+                  title: tr('학습 자료 내려받기'),
+                  subtitle: !sync.listed ? tr('탭해서 확인') : size.isEmpty ? tr('모두 받았어요.') : size,
+                  onTap: sync.listed && size.isEmpty ? null : () => openFull(context, (_) => const SyncScreen())),
               ]);
             },
           ),
