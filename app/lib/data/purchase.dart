@@ -71,7 +71,7 @@ class Purchase {
     for (final r in [p.getString(entKey), (await SharedPreferences.getInstance()).getString(allKey)]) {
       if (r == null) continue;
       try {
-        (jsonDecode(r) as Map).forEach((k, v) => m['$k'] = (v as num).toInt());
+        (jsonDecode(r) as Map).forEach((k, v) => m['$k'] = (m['$k'] == 0 || v == 0) ? 0 : max(m['$k'] ?? 0, (v as num).toInt())); // 더 긴 기한·평생 우선
       } catch (_) {}
     }
     owned.value = m;
