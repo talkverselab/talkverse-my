@@ -49,7 +49,10 @@ class Account {
       final r = await http.get(Uri.parse('$base/providers')).timeout(const Duration(seconds: 6));
       final j = jsonDecode(r.body) as Map<String, dynamic>;
       out.addAll((j['web'] as List).cast<String>());
-    } catch (_) {}
+    } catch (_) {
+      // 목록을 못 받으면(오프라인 등) 네 가지 모두 시도하게 둔다 — 「준비 중」만 뜨는 단추가 없게(mn 에서 옮김 12-29)
+      out.addAll(const ['google', 'kakao', 'naver', 'apple']);
+    }
     if (_iosNativeApple && !out.contains('apple')) out.add('apple');
     const order = ['apple', 'google', 'kakao', 'naver'];
     out.sort((a, b) => order.indexOf(a).compareTo(order.indexOf(b)));

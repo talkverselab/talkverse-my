@@ -35,7 +35,7 @@ class SpeechService {
 
   /// 1회 초기화 (마이크 권한 요청 포함). 실패 시 false.
   Future<bool> init() async {
-    if (_available != null) return _available!;
+    if (_available == true) return true; // 실패는 기억하지 않는다 — 설정에서 권한을 켜고 오면 다시 시도(mn 에서 옮김 12-29)
     try {
       final ok = await _stt.initialize(
         onError: (SpeechRecognitionError e) => _lastError = e.errorMsg,
@@ -50,7 +50,9 @@ class SpeechService {
     } catch (_) {
       _available = false;
     }
-    return _available!;
+    final ok = _available!;
+    if (!ok) _available = null;
+    return ok;
   }
 
   Future<void> _pickLocale() async {

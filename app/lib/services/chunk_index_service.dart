@@ -3,6 +3,8 @@ import '../screens/episode_screen.dart';
 import '../screens/grammar_lesson_screen.dart';
 import 'speak_match.dart';
 import 'turn_text.dart';
+import '../data/db/app_database.dart' show TurnRow;
+import '../data/entitlement.dart';
 import '../core/l10n.dart';
 
 /// 검색 대상 문장 — 회화 턴 + 문법 예문.
@@ -12,7 +14,8 @@ class IndexedSentence {
   final String ko; // 뜻
   final String source; // '회화 · 제목' | '문법 · 강의'
   final String gender; // TTS 음성
-  const IndexedSentence(this.tl, this.rd, this.ko, this.source, this.gender);
+  final TurnRow? row; // 회화 줄이면 DB 의 그 줄(문법 예문은 null)
+  const IndexedSentence(this.tl, this.rd, this.ko, this.source, this.gender, {this.row});
 }
 
 /// 청크 = 단어 1개 또는 이어진 단어 2~3개. 검색어가 들어간 청크별로 문장을 모은다.
@@ -57,6 +60,7 @@ class ChunkIndexService {
         t.koShown,
         trf('회화 · {0}', [titles['${t.level}/${t.episodeId}'] ?? t.level]),
         EpisodeCatalog.instance.speaker(t.level, t.speaker, episodeId: t.episodeId).gender,
+        row: t,
       ));
     }
     for (final l in await GrammarLesson.loadAll()) {
@@ -109,7 +113,21 @@ class ChunkIndexService {
     return [for (final e in singles.take(n)) _display(e.key)];
   }
 
+  /// 찾기 — 이용권이 없으면 잠긴 회화의 문장은 뺀다(12-29).
   List<ChunkHit> search(String query) {
+    final memo = <String, bool>{};
+    bool open(IndexedSentence s) {
+      final r = s.row;
+      return r == null || !(memo['${r.level}/${r.episodeId}'] ??= r.episodeId != null && !Entitlement.idOpen(r.episodeId!));
+    }
+
+    return [
+      for (final h in _search(query))
+        if (h.sentences.where(open).toList() case final list when list.isNotEmpty) ChunkHit(h.chunk, list),
+    ];
+  }
+
+  List<ChunkHit> _search(String query) {
     final q = query.trim();
     if (q.isEmpty) return const [];
     // 미얀마 글자가 없으면 → 화면에 보이는 뜻(화면 언어)에서 찾는다. 한글이면 독음에서도.

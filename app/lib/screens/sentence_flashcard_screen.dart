@@ -2,12 +2,12 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import '../services/turn_text.dart';
 import '../core/prefs.dart';
+import '../data/entitlement.dart';
 
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../main.dart';
 import '../services/ko_reading.dart';
-import '../services/tts_service.dart';
 import '../widgets/spanish_decor.dart';
 import 'episode_screen.dart';
 import '../core/platform.dart';
@@ -66,7 +66,12 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
       q.where((t) => t.episodeId.equals(widget.episodeId!));
     }
     q.orderBy([(t) => OrderingTerm(expression: t.id)]);
-    final turns = await q.get();
+    // 잠긴 편의 문장은 카드에 넣지 않는다 — 문장 말하기·회화와 같은 판정(12-29)
+    final open = <String, bool>{};
+    final turns = [
+      for (final t in await q.get())
+        if (t.episodeId == null || (open[t.episodeId!] ??= Entitlement.idOpen(t.episodeId!))) t,
+    ];
 
     final progress = await appDb.select(appDb.userProgress).get();
     final byId = {for (final p in progress) p.turnId: p};
@@ -125,11 +130,12 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
     await prefs.setBool(_kShowHint, _showHint);
   }
 
-  void _speak(TurnRow t) {
-    final gender = EpisodeCatalog.instance
-        .speaker(t.level, t.speaker, episodeId: t.episodeId)
-        .gender;
-    TtsService.instance.speakAs(t.es, gender: gender);
+  void _speak(TurnRow t) => speakRow(t);
+
+  @override
+  void dispose() {
+    stopRow();
+    super.dispose();
   }
 
   @override

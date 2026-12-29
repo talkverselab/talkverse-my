@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../core/platform.dart';
 
@@ -10,6 +11,9 @@ class TtsService {
   static final TtsService instance = TtsService._();
 
   static const String locale = 'my-MM';
+
+  /// 눌렀는데 이 기기에 미얀마어 음성이 없을 때 하나씩 늘어난다 — 앱 틀이 듣고 한 줄로 알린다(mn 에서 옮김 12-29).
+  static final noAudio = ValueNotifier<int>(0);
 
   final FlutterTts _tts = FlutterTts();
   bool _initialized = false;
@@ -74,7 +78,7 @@ class TtsService {
 
   /// 기기에 미얀마어(my-MM) TTS 음성이 있는가(앱 실행마다 한 번 확인). 없으면 TTS 줄은 소리가 나지 않는다.
   Future<bool> available() async {
-    if (_available != null) return _available!;
+    if (_available == true) return true; // 없다는 답은 기억하지 않는다 — 음성을 깔고 돌아오면 바로 소리가 난다
     try {
       final r = await _tts.isLanguageAvailable(locale);
       _available = r == true || r == 1;
@@ -86,11 +90,22 @@ class TtsService {
 
   bool isSpeaking(String text) => _speaking == text;
 
-  Future<void> speak(String text) => _speakWith(text, null, 1.0);
+  Future<void> speak(String text) async {
+    if (!await available()) {
+      noAudio.value++;
+      return;
+    }
+    await _speakWith(text, null, 1.0);
+  }
 
   /// 화자 성별에 맞춰 읽기. gender: 'male' | 'female'
   /// rate: 말 속도(기본 0.45) — 회화 재생 패널의 속도 칩이 바꾼다.
   Future<void> speakAs(String text, {required String gender, double? rate}) async {
+    // 속도 없이 부르는 곳 = 사람이 누른 듣기. 회화 연속 재생(rate 있음)은 재생 화면이 따로 안내한다.
+    if (rate == null && !await available()) {
+      noAudio.value++;
+      return;
+    }
     await _scanVoices();
     final male = gender == 'male';
     final voice = male ? _maleVoice : _femaleVoice;

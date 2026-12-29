@@ -25,9 +25,12 @@ class SeedLoader {
     await _moveSpeakBest(prefs);
     if (prefs.getInt(kDbVersionKey) == bundled) return;
 
-    await _seedWords();
-    await _seedVerbs();
-    await _seedTurns();
+    // 한 트랜잭션 — 중간에 앱이 꺼지거나 실패하면 통째로 옛 상태로 남고 다음에 켤 때 다시 한다(mn 에서 옮김 12-29).
+    await db.transaction(() async {
+      await _seedWords();
+      await _seedVerbs();
+      await _seedTurns();
+    });
 
     await prefs.setInt(kDbVersionKey, bundled);
     for (final k in _legacyKeys) {
